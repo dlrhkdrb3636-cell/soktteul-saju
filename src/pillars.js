@@ -4,6 +4,7 @@ import { calculateFourPillars } from 'manseryeok';
 const fmt = (p) => `${p.heavenlyStem}${p.earthlyBranch}`;
 
 export function getPillars({ year, month, day, hour, minute = 0 }) {
-  const r = calculateFourPillars({ year, month, day, hour, minute });
+  // 자시(23시대)는 야자시: 일주는 당일, 시주 천간은 당일 일간 기준으로 계산한다 (서비스 정책)
+  const r = calculateFourPillars({ year, month, day, hour, minute, dayBoundary: 'midnight' });
   return { year: fmt(r.year), month: fmt(r.month), day: fmt(r.day), hour: fmt(r.hour) };
 }
