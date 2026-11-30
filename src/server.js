@@ -100,7 +100,7 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
         const id = randomUUID(); // 추측 불가능한 값이라 주문 열람 열쇠로도 쓴다
         store.set(id, {
           id, product: body.product, pillars, chart, partnerChart,
-          profile: pr.value, partner, message,
+          profile: pr.value, partner, message, birthYear: v.value.year,
           status: 'pending', reading: null, createdAt: Date.now(),
         });
         return send(res, 201, { orderId: id, status: 'pending', pillars });
@@ -123,6 +123,7 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
               product: order.product, chart: order.chart, partnerChart: order.partnerChart,
               profile: order.profile, partner: order.partner, message: order.message,
               yearFlow: order.product === 'newyear' ? getYearFlow(2027) : null,
+              birthYear: order.birthYear,
             });
             order.status = 'paid';
           }

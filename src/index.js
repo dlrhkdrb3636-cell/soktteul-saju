@@ -9,7 +9,7 @@ const keyName = env.ANTHROPIC_API_KEY ? 'ANTHROPIC_API_KEY'
   : Object.keys(env).find((k) => typeof env[k] === 'string' && env[k].trim().startsWith('sk-ant-'));
 const apiKey = keyName ? env[keyName].trim() : '';
 const reader = apiKey
-  ? createAiReader({ apiKey, ...(env.ANTHROPIC_MODEL ? { model: env.ANTHROPIC_MODEL } : {}) })
+  ? createAiReader({ apiKey, ...(env.ANTHROPIC_MODEL ? { model: env.ANTHROPIC_MODEL } : {}), ...(env.AI_CONCURRENCY ? { concurrency: Number(env.AI_CONCURRENCY) } : {}) })
   : mockReader;
 if (keyName) console.log(`AI 키 사용: 환경변수 이름 ${keyName}`); // 이름만 찍고 값은 절대 찍지 않는다.
 
