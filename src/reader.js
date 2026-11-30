@@ -113,7 +113,7 @@ export function createAiReader({
   model = 'claude-sonnet-5-5',
   version = '2023-06-01',
   fetchImpl = fetch,
-  maxTokens = 6000,
+  maxTokens = 16000,
 } = {}) {
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY가 없습니다.');
   return async function aiReader(input) {
@@ -139,6 +139,11 @@ export function createAiReader({
       }
       const data = await res.json();
       const text = (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
+      if (data.stop_reason === 'max_tokens') {
+        // 글이 길어 중간에 잘렸다. 같은 조건으로 다시 해도 또 잘리므로 재시도하지 않는다.
+        lastError = new Error(`AI 응답이 길이 제한에서 잘렸습니다 (출력 ${data.usage?.output_tokens ?? '?'}토큰)`);
+        break;
+      }
       try {
         const j = parseReading(text, count);
         return {
@@ -150,7 +155,7 @@ export function createAiReader({
           usage: data.usage ?? null, // 건당 비용 계산용 (입력·출력 토큰 수)
         };
       } catch (e) {
-        lastError = e;
+        lastError = new Error(`${e.message} (멈춘 이유: ${data.stop_reason ?? '?'}, 출력 ${data.usage?.output_tokens ?? '?'}토큰)`);
       }
     }
     throw lastError;
