@@ -73,3 +73,16 @@ test('오행 개수와 대운이 계산된다', () => {
   assert.deepEqual(chart.elements, { 목: 2, 화: 2, 토: 0, 금: 3, 수: 1 });
   assert.equal(chart.luck[2].pillar, '임오');
 });
+
+test('길이 제한에서 잘리면 재시도하지 않고 이유를 알린다', async () => {
+  const f = fakeFetch([{ status: 200, body: { content: [{ type: 'text', text: '{"summary":"자르' }], stop_reason: 'max_tokens', usage: { output_tokens: 16000 } } }]);
+  const read = createAiReader({ apiKey: 'k', fetchImpl: f });
+  await assert.rejects(read({ product: 'basic', chart }), /길이 제한/);
+  assert.equal(f.calls.length, 1);
+});
+
+test('기본 출력 한도는 16000토큰', async () => {
+  const f = fakeFetch([{ status: 200, body: okBody(CHAPTERS.basic.length) }]);
+  await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'basic', chart });
+  assert.equal(JSON.parse(f.calls[0].init.body).max_tokens, 16000);
+});
