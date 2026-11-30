@@ -55,7 +55,13 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
         if (!isProduct(body.product)) return send(res, 400, { error: '알 수 없는 상품입니다.' });
         const v = validateBirth(body.birth);
         if (!v.ok) return send(res, 400, { error: v.error });
-        const pillars = getPillars(v.value);
+        let pillars;
+        try {
+          pillars = getPillars(v.value);
+        } catch {
+          // 존재하지 않는 음력 날짜(없는 윤달, 29일까지인 달의 30일 등)
+          return send(res, 400, { error: '존재하지 않는 음력 날짜입니다. 음력·윤달 여부를 확인해 주세요.' });
+        }
         const id = randomUUID(); // 추측 불가능한 값이라 주문 열람 열쇠로도 쓴다
         store.set(id, { id, product: body.product, pillars, status: 'pending', reading: null, createdAt: Date.now() });
         return send(res, 201, { orderId: id, status: 'pending', pillars });
