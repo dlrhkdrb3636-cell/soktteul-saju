@@ -23,14 +23,14 @@ const okBody = (n) => ({
 test('키는 헤더로만 보내고, 장 구성과 계산값을 프롬프트에 넣는다', async () => {
   const f = fakeFetch([{ status: 200, body: okBody(6) }]);
   const reader = createAiReader({ apiKey: 'test-key', fetchImpl: f });
-  const r = await reader({ product: 'newyear', chart, profile: { name: '광규', gender: 'male' }, message: '', yearFlow: getYearFlow(2027) });
+  const r = await reader({ product: 'deep', chart, profile: { name: '광규', gender: 'male' }, message: '', yearFlow: getYearFlow(2027) });
   assert.equal(r.sections.length, 6);
   assert.equal(r.answer, '');
   const init = f.calls[0].init;
   assert.equal(init.headers['x-api-key'], 'test-key');
   const sent = JSON.parse(init.body);
   assert.ok(!init.body.includes('test-key'));
-  assert.match(sent.messages[0].content, /월별 흐름/);
+  assert.match(sent.messages[0].content, /가면 뒤의 진짜 기질/);
   assert.match(sent.messages[0].content, /정미/);
   assert.match(sent.messages[0].content, /경오/);
 });

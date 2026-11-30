@@ -2,6 +2,7 @@
 // - mockReader: API 키가 없을 때(개발·테스트) 쓰는 가짜 풀이
 // - createAiReader: Claude API로 실제 풀이를 쓴다. 키는 코드에 적지 않고 서버 환경변수 ANTHROPIC_API_KEY로만 받는다.
 import { PRODUCTS } from './products.js';
+import { createNewyearWriter } from './newyear.js';
 
 // 상품별 장 구성 (디자인 시안의 리포트 구성과 같다)
 export const CHAPTERS = {
@@ -114,9 +115,35 @@ export function createAiReader({
   version = '2023-06-01',
   fetchImpl = fetch,
   maxTokens = 16000,
+  concurrency = 3,
 } = {}) {
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY가 없습니다.');
+  // 신년운세는 장별로 나눠 여러 번 요청해 합친다 (청월당형 9장 구성, 4만 자대)
+  const call = async ({ system, user }) => {
+    const res = await fetchImpl('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': apiKey, 'anthropic-version': version, 'content-type': 'application/json' },
+      body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] }),
+    });
+    if (!res.ok) { const e = new Error(`AI 요청 실패 (${res.status})`); e.status = res.status; throw e; }
+    const data = await res.json();
+    return {
+      text: (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join(''),
+      stopReason: data.stop_reason, usage: data.usage,
+    };
+  };
+  const writeNewyear = createNewyearWriter({ call, concurrency });
   return async function aiReader(input) {
+    if (input.product === 'newyear' && input.yearFlow) {
+      const r = await writeNewyear(input);
+      return {
+        product: PRODUCTS.newyear.name, format: 'newyear-v2',
+        data: r.data, chapters: r.chapters,
+        summary: r.chapters.ch1?.preview || '', sections: [], answer: '',
+        crisisNotice: hasCrisisSignal(input.message) ? CRISIS_NOTICE : null,
+        usage: r.usage,
+      };
+    }
     const count = CHAPTERS[input.product].length;
     const body = JSON.stringify({
       model,
