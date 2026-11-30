@@ -39,7 +39,7 @@ test('결제 전에는 풀이를 내주지 않는다 (402)', async () => {
 
 test('가짜 결제가 꺼져 있으면 결제 처리가 거절된다 (403)', async () => {
   const s = await start({});
-  const o = await s.call('POST', '/api/orders', { product: 'love', birth });
+  const o = await s.call('POST', '/api/orders', { product: 'basic', birth });
   const r = await s.call('POST', `/api/orders/${o.json.orderId}/mock-pay`);
   assert.equal(r.status, 403);
   const again = await s.call('GET', `/api/orders/${o.json.orderId}/reading`);
@@ -84,5 +84,28 @@ test('없는 주문은 404', async () => {
   const s = await start();
   const r = await s.call('GET', '/api/orders/00000000-0000-0000-0000-000000000000/reading');
   assert.equal(r.status, 404);
+  await s.close();
+});
+
+test('연애운은 상대방 정보가 없으면 400, 있으면 두 사람 원국으로 주문된다', async () => {
+  const s = await start();
+  const no = await s.call('POST', '/api/orders', { product: 'love', birth });
+  assert.equal(no.status, 400);
+  const ok = await s.call('POST', '/api/orders', {
+    product: 'love', birth, profile: { name: '광규', gender: 'male' },
+    partner: { name: '상대', gender: 'female', birth: { year: 1996, month: 3, day: 2, sijin: 'o' } },
+  });
+  assert.equal(ok.status, 201);
+  await s.close();
+});
+
+test('하고 싶은 말은 300자까지만 받는다', async () => {
+  const s = await start();
+  const ok = await s.call('POST', '/api/orders', { product: 'basic', birth, message: '가'.repeat(300) });
+  assert.equal(ok.status, 201);
+  const long = await s.call('POST', '/api/orders', { product: 'basic', birth, message: '가'.repeat(301) });
+  assert.equal(long.status, 400);
+  const bad = await s.call('POST', '/api/orders', { product: 'basic', birth, profile: { gender: 'x' } });
+  assert.equal(bad.status, 400);
   await s.close();
 });
