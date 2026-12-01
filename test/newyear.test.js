@@ -58,3 +58,13 @@ test('신년운세 한 부분이 길이 제한에서 잘리면 다시 요청한�
   const r = await createAiReader({ apiKey: 'k', fetchImpl: f, concurrency: 1 })({ product: 'newyear', chart, profile: {}, message: '', yearFlow: getYearFlow(2027), birthYear: 1995 });
   assert.ok(r.chapters.ch1);
 });
+
+test('모든 풀이 지시문에 공감 먼저 말투가 들어간다', async () => {
+  const f = partFetch();
+  const chart = getChart({ year: 1995, month: 10, day: 6, hour: 10, minute: 30 }, 'male');
+  await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'newyear', chart, profile: {}, message: '', yearFlow: getYearFlow(2027), birthYear: 1995 });
+  assert.ok(f.calls.every((c) => JSON.parse(c.body).system.includes('가면 쓰고 사느라 얼마나 힘드셨어요')));
+  const g = partFetch();
+  await createAiReader({ apiKey: 'k', fetchImpl: async (u, i) => { g.calls.push(i); return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: '{"summary":"s","sections":[],"answer":""}' }], stop_reason: 'end_turn', usage: {} }) }; } })({ product: 'basic', chart, profile: {}, message: '' }).catch(() => {});
+  assert.ok(JSON.parse(g.calls[0].body).system.includes('가면 쓰고 사느라 얼마나 힘드셨어요'));
+});
