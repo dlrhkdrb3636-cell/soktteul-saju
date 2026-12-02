@@ -31,6 +31,13 @@ export function createDb(url, { PoolImpl = pg.Pool } = {}) {
       const r = await pool.query('SELECT data FROM orders WHERE id = $1', [id]);
       return r.rows[0]?.data ?? null;
     },
+    // 보관 기간이 지난 주문 삭제: 결제된 주문은 1년, 결제 안 된 주문은 7일 (개인정보처리방침과 같게)
+    async purgeExpired() {
+      const r = await pool.query(`DELETE FROM orders
+        WHERE (data->>'paidAt' IS NOT NULL AND created_at < now() - interval '1 year')
+           OR (data->>'paidAt' IS NULL AND created_at < now() - interval '7 days')`);
+      return r.rowCount;
+    },
     end: () => pool.end(),
   };
 }

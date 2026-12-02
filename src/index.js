@@ -24,6 +24,10 @@ if (env.DATABASE_URL) {
   db = createDb(env.DATABASE_URL.trim());
   await db.init();
   console.log('주문 저장소: 데이터베이스');
+  // 하루 한 번 보관 기간이 지난 주문을 지운다 (서버 시작 직후 1번 + 24시간마다)
+  const purge = () => db.purgeExpired().then((n) => n && console.log(`기간 지난 주문 ${n}건 삭제`)).catch((e) => console.error('주문 삭제 실패:', e.message));
+  purge();
+  setInterval(purge, 24 * 60 * 60 * 1000).unref();
 } else {
   console.log('주문 저장소: 메모리 (재시작하면 사라짐)');
 }
