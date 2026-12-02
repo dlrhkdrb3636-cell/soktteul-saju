@@ -1,40 +1,47 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>속뜰사주 · 사주 보기</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<style>:root{--navy:#1F2B45;--ink:#2a2622;--hanji:#F6F0E4;--paper:#FFFDF8;--red:#A8322D;--gold:#B8935A;--line:#E3D8C3;--gray:#7a7066}
-*{box-sizing:border-box}body{margin:0;background:var(--hanji);color:var(--ink);font-family:'Gowun Dodum',sans-serif;line-height:1.75;word-break:keep-all}
-.sd-wrap{max-width:640px;margin:0 auto;padding:0 18px 80px}
-.sd-top{background:var(--navy);color:#fff;text-align:center;padding:14px}.sd-top a{color:#fff;text-decoration:none;font-family:'Gowun Batang',serif;font-size:20px;font-weight:700}
-h1,h2,h3{font-family:'Gowun Batang',serif;color:var(--navy);line-height:1.4}
-.sd-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}
-.sd-btn{display:block;width:100%;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 18px 'Gowun Batang',serif;padding:16px;cursor:pointer}
-.sd-btn:disabled{opacity:.5;cursor:default}.sd-btn.sub{background:var(--navy)}
-.sd-note{font-size:13px;color:var(--gray)}
-.sd-err{color:var(--red);font-weight:700;min-height:1.5em}
-.sd-foot{text-align:center;font-size:12px;color:var(--gray);padding:30px 18px}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
 <style>
-.hero{text-align:center;padding:28px 0 6px}.hero .tag{font-family:'Gowun Batang',serif;font-size:21px;color:var(--navy);margin:6px 0 14px}
-.price{display:flex;gap:10px;align-items:baseline;justify-content:center}.price s{color:var(--gray)}.price .off{color:var(--red);font-weight:700}.price b{font:700 30px 'Gowun Batang',serif;color:var(--red)}
-.toc li{margin:4px 0}.notice{background:#fff8ea;border-color:#ead7ae}
-label.f{display:block;font-weight:700;margin:14px 0 6px;color:var(--navy)}
-input[type=text],input[type=tel],input[type=email],input[type=number],select,textarea{width:100%;font:16px 'Gowun Dodum',sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
-.row{display:flex;gap:8px}.row>*{flex:1}.seg{display:flex;gap:8px}.seg label{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;cursor:pointer}
-.seg input{display:none}.seg input:checked+span{color:var(--red);font-weight:700}
-.agree{font-size:14px;margin:8px 0}.pillars{display:flex;justify-content:center;gap:10px;margin:14px 0}
-.pillars div{width:64px;text-align:center;border:1px solid var(--gold);border-radius:12px;background:#fff;padding:8px 0;font:700 26px 'Gowun Batang',serif;color:var(--navy);line-height:1.3}
+:root{--navy:#1F2B45;--ink:#2a2622;--hanji:#F3EBDD;--paper:#FFFDF8;--red:#A8322D;--gold:#B8935A;--line:#E3D8C3;--gray:#7a7066}
+*{box-sizing:border-box}body{margin:0;background:var(--hanji);color:var(--ink);font-family:'Gowun Dodum',sans-serif;line-height:1.75;word-break:keep-all}
+.top{position:sticky;top:0;z-index:20;background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+.top a{color:#fff;text-decoration:none;font:700 19px 'Gowun Batang',serif;display:flex;align-items:center;gap:8px}.seal{display:inline-grid;place-items:center;width:26px;height:26px;border:2px solid #E8D9A8;color:#E8D9A8;border-radius:4px;font:700 13px 'Noto Serif KR',serif}
+.top .back{font:14px 'Gowun Dodum';color:#E8D9A8}
+.sd-wrap{max-width:640px;margin:0 auto;padding:0 16px 110px}
+h1,h2,h3{font-family:'Gowun Batang',serif;color:var(--navy);line-height:1.4}
+.phero{margin:0 -16px;background:linear-gradient(180deg,#1F2B45,#2c3a5c 65%,var(--hanji));padding:22px 20px 26px;text-align:center;color:#fff}
+.phero img{width:200px;height:200px;object-fit:cover;border-radius:22px;border:3px solid #E8D9A8;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.phero h1{color:#fff;font-size:27px;margin:16px 0 4px}.phero .tag{font:700 17px/1.6 'Gowun Batang',serif;color:#F2E6C8;margin:4px 0 14px}
+.price{display:inline-flex;gap:10px;align-items:baseline;background:var(--paper);border-radius:999px;padding:6px 18px}.price s{color:var(--gray)}.price .off{color:var(--red);font-weight:700}.price b{font:700 26px 'Gowun Batang',serif;color:var(--red)}
+.steps{display:flex;justify-content:center;gap:6px;margin:18px 0 4px;font-size:13px;color:var(--gray)}.steps span{padding:6px 12px;border-radius:99px;background:#fff;border:1px solid var(--line)}.steps span.on{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+.sd-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+.sd-card h3{margin:0 0 12px;font-size:19px}
+.toc{list-style:none;padding:0;margin:0;display:grid;gap:8px}.toc li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:15px}.toc li i{flex:none;width:26px;height:26px;border-radius:6px;background:var(--red);color:#fff;display:grid;place-items:center;font:700 13px 'Noto Serif KR',serif;font-style:normal}
+.notice{background:#fff8ea;border-color:#ead7ae}.notice ul{margin:0;padding-left:18px}.notice li{margin:6px 0;font-size:14.5px}
+label.f{display:block;font-weight:700;margin:16px 0 6px;color:var(--navy)}
+input[type=text],input[type=tel],input[type=email],input[type=number],select,textarea{width:100%;font:16px 'Gowun Dodum',sans-serif;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.row{display:flex;gap:8px}.row>*{flex:1}.seg{display:flex;gap:8px}.seg label{flex:1;text-align:center;border:1px solid var(--line);border-radius:12px;padding:11px;background:#fff;cursor:pointer}
+.seg input{display:none}.seg label:has(input:checked){border-color:var(--red);background:#fdf1ef}.seg input:checked+span{color:var(--red);font-weight:700}
+.agree{display:block;font-size:14px;margin:10px 0;line-height:1.6}
+.sd-btn{display:block;width:100%;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 18px 'Gowun Batang',serif;padding:16px;cursor:pointer;margin-top:8px}.sd-btn:disabled{opacity:.5}
+.sd-err{color:var(--red);font-weight:700;min-height:1.4em}.sd-note{font-size:13px;color:var(--gray)}
+.pillars{display:flex;justify-content:center;gap:10px;margin:14px 0}
+.pillars div{width:66px;text-align:center;border:1px solid var(--gold);border-radius:12px;background:#fff;padding:8px 0;font:700 26px 'Gowun Batang',serif;color:var(--navy);line-height:1.3}
 .pillars small{display:block;font:12px 'Gowun Dodum';color:var(--gray)}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:#FBF7EF;border-top:1px solid #D9D0BC;display:grid;grid-template-columns:repeat(4,1fr);z-index:30}
+.tabbar a{text-align:center;padding:9px 0 11px;font-size:11px;color:var(--gray);text-decoration:none}.tabbar a b{display:block;font-size:18px;line-height:1.2;color:var(--navy)}
+.foot{text-align:center;font-size:12px;color:var(--gray);padding:24px 16px 90px}
 </style></head>
 <body>
-<div class="sd-top"><a href="/">속뜰사주</a></div>
+<header class="top"><a href="/"><span class="seal">印</span>속뜰사주</a><a class="back" href="/#sdProducts">다른 상품 보기</a></header>
 <main class="sd-wrap">
-  <section class="hero"><h1 id="pName"></h1><p class="tag" id="pTag"></p>
+  <section class="phero"><img id="pImg" alt=""><h1 id="pName"></h1><p class="tag" id="pTag"></p>
     <div class="price"><s id="pList"></s><span class="off">50%</span><b id="pPrice"></b></div></section>
-
+  <div class="steps"><span class="on" id="st1">① 정보 입력</span><span id="st2">② 여덟 글자 확인</span><span id="st3">③ 결제·풀이</span></div>
   <section class="sd-card"><h3>이런 내용을 받아 보세요</h3><ul class="toc" id="pToc"></ul></section>
-
   <section class="sd-card notice"><h3>풀이는 이렇게 드려요</h3>
     <ul>
       <li><b>결제 즉시</b> AI가 명리학 계산(원국·오행·십성·대운·세운)을 바탕으로 풀이를 작성해 <b>이 화면에서 바로</b> 보여 드립니다.</li>
@@ -43,7 +50,6 @@ input[type=text],input[type=tel],input[type=email],input[type=number],select,tex
       <li>디지털 콘텐츠 특성상 풀이 작성이 시작된 뒤에는 청약철회(환불)가 제한됩니다. (전자상거래법 제17조 제2항 제5호)</li>
       <li>풀이는 명리학 해석을 바탕으로 한 참고용 콘텐츠이며, 의료·법률·투자 판단을 대신하지 않습니다.</li>
     </ul></section>
-
   <form class="sd-card" id="f" novalidate><h3>내 정보 입력</h3>
     <label class="f">이름(닉네임)</label><input type="text" id="nm" maxlength="20" placeholder="풀이에서 불러 드릴 이름">
     <label class="f">성별</label><div class="seg"><label><input type="radio" name="g" value="female" checked><span>여성</span></label><label><input type="radio" name="g" value="male"><span>남성</span></label></div>
@@ -68,7 +74,6 @@ input[type=text],input[type=tel],input[type=email],input[type=number],select,tex
     <p class="sd-err" id="err"></p>
     <button class="sd-btn" id="go" type="submit">내 사주 확인하고 결제하기</button>
   </form>
-
   <section class="sd-card" id="pre" style="display:none;text-align:center">
     <h3>당신의 여덟 글자</h3><div class="pillars" id="pil"></div>
     <p>이 글자들로 <b id="pName2"></b> 풀이를 바로 작성해 드릴게요.</p>
@@ -76,7 +81,8 @@ input[type=text],input[type=tel],input[type=email],input[type=number],select,tex
     <button class="sd-btn" id="pay">결제하기 <span id="pPrice2"></span></button>
   </section>
 </main>
-<footer class="sd-foot">에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810<br>속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠 서비스입니다.</footer>
+<footer class="foot">속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠이며, 참고용입니다.<br>에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810</footer>
+<nav class="tabbar"><a href="/"><b>⌂</b>홈</a><a href="/saju/result.html"><b>❏</b>내 리포트</a><a href="/#sdProducts"><b>☯</b>사주 보기</a><a href="/member/login.html"><b>☺</b>내 정보</a></nav>
 <script>
 const API='https://soktteul-saju.onrender.com';
 const PORTONE={storeId:'store-ba8e8717-0c99-4bc9-9b0a-40bb6a189725',channelKey:'channel-key-da7928a0-a0ab-47c3-9da3-c8bf04af4882'};
@@ -90,7 +96,7 @@ const P={
 const key=new URLSearchParams(location.search).get('p');const prod=P[key]?key:'newyear';const pr=P[prod];
 const won=n=>n.toLocaleString('ko-KR')+'원';
 pName.textContent=pr.name;pTag.innerHTML=pr.tag;pList.textContent=won(pr.list);pPrice.textContent=won(pr.price);pTime.textContent=pr.time;pName2.textContent=pr.name;pPrice2.textContent=won(pr.price);
-pToc.innerHTML=pr.toc.map(t=>'<li>'+t+'</li>').join('');document.title='속뜰사주 · '+pr.name;
+pToc.innerHTML=pr.toc.map((t,i)=>'<li><i>'+['一','二','三','四','五','六','七','八','九','十'][i]+'</i>'+t+'</li>').join('');pImg.src='https://raw.githubusercontent.com/dlrhkdrb3636-cell/soktteul-saju/site-assets/saju/'+({newyear:'p_new',basic:'p_basic',deep:'p_deep',love:'p_love_couple'}[prod])+'.jpg';document.title='속뜰사주 · '+pr.name;
 const SJ=[['','태어난 시간을 몰라요'],['joja','조자시 (00:00~01:29)'],['chuk','축시 (01:30~03:29)'],['in','인시 (03:30~05:29)'],['myo','묘시 (05:30~07:29)'],['jin','진시 (07:30~09:29)'],['sa','사시 (09:30~11:29)'],['o','오시 (11:30~13:29)'],['mi','미시 (13:30~15:29)'],['sin','신시 (15:30~17:29)'],['yu','유시 (17:30~19:29)'],['sul','술시 (19:30~21:29)'],['hae','해시 (21:30~23:29)'],['yaja','야자시 (23:30~23:59)']];
 for(const s of [sijin,psijin]) s.innerHTML=SJ.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 if(prod==='love') partnerBox.style.display='block';
@@ -110,9 +116,9 @@ f.onsubmit=async e=>{e.preventDefault();err.textContent='';
   if(!r.ok) throw new Error(j.error||'주문을 만들지 못했어요.');order=j;
   const lab=['시','일','월','년'],k=['hour','day','month','year'];
   pil.innerHTML=k.map((x,i)=>{const p=j.pillars[x];return `<div>${p?p[0]+'<br>'+p[1]:'?<br>?'}<small>${lab[i]}주</small></div>`}).join('');
-  f.style.display='none';pre.style.display='block';pre.scrollIntoView({behavior:'smooth'});
+  f.style.display='none';pre.style.display='block';st1.classList.remove('on');st2.classList.add('on');pre.scrollIntoView({behavior:'smooth'});
  }catch(x){err.textContent=x.message}finally{go.disabled=false;go.textContent='내 사주 확인하고 결제하기'}};
-pay.onclick=async()=>{err2.textContent='';pay.disabled=true;
+pay.onclick=async()=>{err2.textContent='';pay.disabled=true;st2.classList.remove('on');st3.classList.add('on');
  const paymentId=order.paymentId;
  const back=location.origin+'/saju/result.html?id='+order.orderId;
  try{localStorage.setItem('sdOrders',JSON.stringify([{id:order.orderId,p:prod,t:Date.now()},...JSON.parse(localStorage.getItem('sdOrders')||'[]')].slice(0,20)))}catch(e){}
