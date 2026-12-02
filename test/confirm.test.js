@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp } from '../src/server.js';
+
+async function start(verify, env = { PORTONE_API_SECRET: 'x' }) {
+  const server = createApp({ env, verifyPayment: verify });
+  await new Promise((r) => server.listen(0, r));
+  const base = `http://localhost:${server.address().port}`;
+  const call = async (method, path, body, headers = {}) => {
+    const res = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...headers }, body: body ? JSON.stringify(body) : undefined });
+    return { status: res.status, json: res.status === 204 ? null : await res.json(), headers: res.headers };
+  };
+  return { call, close: () => new Promise((r) => server.close(r)) };
+}
+const order = { product: 'newyear', birth: { year: 1995, month: 10, day: 6, hour: 9, minute: 30 } };
+
+test('포트원 조회 결과가 PAID·금액·주문번호 모두 맞을 때만 풀이를 시작한다', async () => {
+  let ret;
+  const s = await start(async () => ret);
+  const o = await s.call('POST', '/api/orders', order);
+  assert.equal(o.json.amount, 29900);
+  const id = o.json.orderId;
+  ret = { ok: true, status: 'PAID', total: 100, orderId: id };
+  assert.equal((await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: 'pay_12345678' })).status, 409);
+  ret = { ok: true, status: 'READY', total: 29900, orderId: id };
+  assert.equal((await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: 'pay_12345678' })).status, 402);
+  ret = { ok: true, status: 'PAID', total: 29900, orderId: 'other' };
+  assert.equal((await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: 'pay_12345678' })).status, 409);
+  ret = { ok: true, status: 'PAID', total: 29900, orderId: id };
+  const ok = await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: 'pay_12345678' });
+  assert.equal(ok.json.status, 'generating');
+  let r;
+  for (let i = 0; i < 50; i++) { r = await s.call('GET', `/api/orders/${id}/reading`); if (r.status !== 202) break; await new Promise((z) => setTimeout(z, 20)); }
+  assert.equal(r.status, 200);
+  await s.close();
+});
+
+test('결제 확인 키가 없으면 결제를 확인하지 않는다', async () => {
+  const s = await start(async () => ({ ok: true, status: 'PAID', total: 29900 }), {});
+  const o = await s.call('POST', '/api/orders', order);
+  assert.equal((await s.call('POST', `/api/orders/${o.json.orderId}/confirm`, { paymentId: 'pay_12345678' })).status, 503);
+  await s.close();
+});
+
+test('우리 도메인에서 온 요청만 브라우저 호출을 허용한다', async () => {
+  const s = await start(async () => ({}));
+  const a = await s.call('GET', '/api/health', null, { Origin: 'https://soktteul.shop' });
+  assert.equal(a.headers.get('access-control-allow-origin'), 'https://soktteul.shop');
+  const b = await s.call('GET', '/api/health', null, { Origin: 'https://evil.example' });
+  assert.equal(b.headers.get('access-control-allow-origin'), null);
+  await s.close();
+});
