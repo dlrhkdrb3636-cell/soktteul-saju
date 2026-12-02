@@ -1,5 +1,6 @@
 import { createApp } from './server.js';
 import { mockReader, createAiReader } from './reader.js';
+import { createDb } from './db.js';
 
 // 서버 환경변수에 ANTHROPIC_API_KEY가 있으면 실제 AI 풀이, 없으면 가짜 풀이로 돈다.
 // 키는 코드나 저장소에 절대 적지 않는다.
@@ -13,7 +14,17 @@ const reader = apiKey
   : mockReader;
 if (keyName) console.log(`AI 키 사용: 환경변수 이름 ${keyName}`); // 이름만 찍고 값은 절대 찍지 않는다.
 
+// DATABASE_URL이 있으면 주문을 영구 저장, 없으면 메모리에만 (재시작 시 사라짐)
+let db = null;
+if (env.DATABASE_URL) {
+  db = createDb(env.DATABASE_URL.trim());
+  await db.init();
+  console.log('주문 저장소: 데이터베이스');
+} else {
+  console.log('주문 저장소: 메모리 (재시작하면 사라짐)');
+}
+
 const port = Number(env.PORT ?? 3000);
-createApp({ reader }).listen(port, () =>
+createApp({ reader, db }).listen(port, () =>
   console.log(`속뜰사주 서버 시작: http://localhost:${port} (풀이: ${reader === mockReader ? '가짜' : 'AI'})`),
 );
