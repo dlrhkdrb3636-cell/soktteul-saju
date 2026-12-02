@@ -68,7 +68,22 @@ export async function verifyPortonePayment({ paymentId, secret, fetchImpl = fetc
 }
 const safeJson = (t) => { try { return typeof t === 'string' ? JSON.parse(t) : t; } catch { return null; } };
 
-export function createApp({ store = new Map(), reader = mockReader, env = process.env, verifyPayment = verifyPortonePayment } = {}) {
+export function createApp({ store = new Map(), reader = mockReader, env = process.env, verifyPayment = verifyPortonePayment, db = null } = {}) {
+  // 주문이 바뀔 때마다 DB에도 저장한다. DB가 잠깐 안 돼도 손님 화면은 멈추지 않게 오류만 기록한다.
+  const persist = (order) => (db ? db.save(order).catch((e) => console.error('DB 저장 실패:', e.message)) : Promise.resolve());
+  // 메모리에 없으면(서버 재시작 후) DB에서 불러온다. 재시작 때문에 중단된 생성은 '실패'로 바꿔 다시 시도할 수 있게 한다.
+  async function getOrder(id) {
+    let o = store.get(id);
+    if (!o && db) {
+      o = await db.load(id).catch((e) => { console.error('DB 조회 실패:', e.message); return null; });
+      if (o) {
+        if (o.status === 'generating') o.status = 'failed';
+        store.set(id, o);
+      }
+    }
+    return o ?? null;
+  }
+
   // 결제 확인 후 풀이를 뒤에서 만든다. 신년운세는 몇 분 걸리므로 요청을 붙잡고 있지 않는다.
   function startReading(order) {
     if (order.status === 'generating' || order.status === 'done') return;
@@ -80,7 +95,9 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
       yearFlow: order.product === 'newyear' ? getYearFlow(2027) : null,
       birthYear: order.birthYear,
     }).then((reading) => { order.reading = reading; order.status = 'done'; })
-      .catch((e) => { console.error('풀이 생성 실패:', e.message); order.status = 'failed'; });
+      .catch((e) => { console.error('풀이 생성 실패:', e.message); order.status = 'failed'; })
+      .finally(() => persist(order));
+    persist(order);
   }
 
   return http.createServer(async (req, res) => {
@@ -144,12 +161,13 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
         // 결제 번호를 서버가 미리 정해 준다. 결제 확인 때 이 번호의 결제인지로 주문을 맞춘다.
         const paymentId = `sd${id.replace(/-/g, '')}`;
         store.get(id).paymentId = paymentId;
+        await persist(store.get(id));
         return send(res, 201, { orderId: id, status: 'pending', pillars, product: prod.id, orderName: prod.name, amount: prod.price, paymentId });
       }
 
       const m = path.match(/^\/api\/orders\/([0-9a-f-]{36})(\/(reading|mock-pay|confirm|retry))?$/);
       if (m) {
-        const order = store.get(m[1]);
+        const order = await getOrder(m[1]);
         if (!order) return send(res, 404, { error: '주문을 찾을 수 없습니다.' });
 
         if (req.method === 'GET' && !m[2]) {

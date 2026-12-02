@@ -1,0 +1,28 @@
+// 주문 영구 저장소 (Postgres, 예: Neon 무료). 서버가 재시작돼도 주문과 풀이가 남아 1년간 다시 볼 수 있게 한다.
+// 접속 주소(DATABASE_URL)는 환경변수로만 받고 코드에 적지 않는다.
+import pg from 'pg';
+
+export function createDb(url, { PoolImpl = pg.Pool } = {}) {
+  const pool = new PoolImpl({ connectionString: url, ssl: { rejectUnauthorized: false }, max: 5 });
+  return {
+    async init() {
+      await pool.query(`CREATE TABLE IF NOT EXISTS orders (
+        id uuid PRIMARY KEY,
+        data jsonb NOT NULL,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        updated_at timestamptz NOT NULL DEFAULT now())`);
+    },
+    async save(order) {
+      await pool.query(
+        `INSERT INTO orders (id, data) VALUES ($1, $2)
+         ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
+        [order.id, JSON.stringify(order)],
+      );
+    },
+    async load(id) {
+      const r = await pool.query('SELECT data FROM orders WHERE id = $1', [id]);
+      return r.rows[0]?.data ?? null;
+    },
+    end: () => pool.end(),
+  };
+}
