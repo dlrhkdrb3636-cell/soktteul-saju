@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>속뜰사주 | 가면 뒤에 숨은 진짜 속마음</title>
+<meta name="description" content="가면을 벗고 마주하는 내 진짜 속마음, 명리학 기반 사주 리포트 속뜰사주">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Brush+Script&family=Noto+Serif+KR:wght@700&display=swap">
+<style>
+:root{--bg:#0E1322;--bg2:#151C30;--card:#1A2238;--line:#2C3654;--gold:#D9B877;--gold2:#F2DFAE;--txt:#ECE5D5;--sub:#A39B8B;--red:#C9483F;--hanji:#F3EBDD}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#080B15}
+a{color:inherit;text-decoration:none}
+.v2{width:100%;max-width:480px;margin:0 auto;min-height:100vh;font-family:'Gowun Dodum',sans-serif;color:var(--txt);background:var(--bg);word-break:keep-all;position:relative;padding-bottom:70px}
+.serif{font-family:'Gowun Batang',serif}.brush{font-family:'Nanum Brush Script',cursive}
+.seal{display:inline-flex;align-items:center;justify-content:center;background:#A3402F;color:#F8F5EE;border-radius:3px;font-family:'Gowun Batang',serif;font-weight:700;box-shadow:inset 0 0 0 2px #A3402F,inset 0 0 0 3px rgba(248,245,238,.55)}
+.sec{padding:48px 20px}.sec.alt{background:var(--bg2)}
+.eyebrow{font-family:'Gowun Batang',serif;color:var(--gold);font-size:13px;letter-spacing:4px;margin-bottom:8px}
+.sec h2{font-family:'Gowun Batang',serif;font-size:25px;line-height:1.4;margin:0;color:#fff}
+.lead{color:var(--sub);font-size:14.5px;margin:8px 0 0}
+/* 오프닝 */
+.sd-img-gc{background:url(DATAURI0) center top/cover no-repeat}
+.sd-img-go{background:url(DATAURI1) center top/cover no-repeat}
+.sd-op{position:fixed;inset:0;z-index:999;background:#141B2E;display:flex;justify-content:center;transition:opacity .6s}
+.sd-op-in{position:relative;width:100%;max-width:480px;height:100%;overflow:hidden}
+.sd-op-pic{position:absolute;left:0;right:0;top:0;height:72%}
+.sd-op-pic.go{opacity:0;transition:opacity 1.2s}.sd-op.open .sd-op-pic.go{opacity:1}
+.sd-btn{display:flex;align-items:center;justify-content:center;min-height:52px;border:0;border-radius:26px;background:#E8D9A8;color:#141B2E;font:700 17px 'Gowun Dodum',sans-serif;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.sd-op,.sd-op-pic.go{transition:none}}
+/* 히어로 */
+.hero{position:relative;height:600px;background:url('DATAURI2') center 30%/cover no-repeat}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,19,34,.65) 0%,rgba(14,19,34,0) 22%,rgba(14,19,34,0) 55%,var(--bg) 100%)}
+.hero header{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:16px 18px}
+.hero .brush{position:absolute;z-index:2;left:24px;top:76px;font-size:48px;line-height:1.05;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.hin{position:relative;z-index:2;padding:0 22px 44px;margin-top:-150px}
+.hin h1{font-family:'Gowun Batang',serif;font-size:31px;line-height:1.35;margin:0 0 12px;color:#fff}
+.hin p{font-size:15px;line-height:1.75;margin:0 0 24px;color:#D8D2C3}
+.cta1{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:14px;background:linear-gradient(180deg,#D8574D,#B23A32);color:#fff;font:700 17px 'Gowun Batang',serif;box-shadow:0 8px 22px rgba(201,72,63,.35)}
+.cta2{display:block;text-align:center;margin-top:14px;color:var(--gold2);font-size:14px}
+.trust{display:flex;justify-content:center;gap:16px;margin-top:22px;font-size:12.5px;color:var(--sub)}.trust b{color:var(--gold2)}
+/* 안내자 말풍선 */
+.guide{display:flex;gap:12px;align-items:flex-start;margin-top:22px}
+.guide img{width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--gold);flex:none}
+.bubs{display:flex;flex-direction:column;gap:9px}
+.bub{background:var(--card);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:11px 14px;font-size:15px;line-height:1.6;opacity:0;transform:translateY(12px);transition:.6s}
+.bub.show{opacity:1;transform:none}
+/* 상품 포스터 */
+.chips{display:flex;gap:6px;overflow-x:auto;margin:20px -20px 18px;padding:0 20px;scrollbar-width:none}
+.chips a{flex:none;border:1px solid var(--line);border-radius:99px;padding:7px 15px;font-size:14px;color:var(--sub)}.chips a.on{background:var(--gold);border-color:var(--gold);color:#1a1a1a;font-weight:700}
+.poster{display:block;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);margin-bottom:16px}
+.poster .pi{position:relative;height:230px;background-size:cover;background-position:center 28%}
+.poster.big .pi{height:330px}
+.poster .pi:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,19,34,0) 50%,var(--card) 100%)}
+.poster .bd{position:absolute;z-index:2;top:12px;left:12px;display:flex;gap:6px}
+.poster .bd span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--red);color:#fff}.poster .bd span.g{background:rgba(14,19,34,.6);border:1px solid var(--gold);color:var(--gold2)}
+.poster .vt{position:absolute;z-index:2;right:16px;top:12px;writing-mode:vertical-rl;font-size:40px;color:#F8F5EE;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.poster .pb{padding:4px 18px 18px;margin-top:-6px;position:relative;z-index:2}
+.poster .no{font-family:'Gowun Batang',serif;font-size:12px;letter-spacing:3px;color:var(--gold)}
+.poster h3{font-family:'Gowun Batang',serif;font-size:22px;margin:4px 0 6px;color:#fff}
+.poster .tg{font-size:14px;color:#C9C2B1;line-height:1.65}
+.poster .meta{font-size:12.5px;color:var(--sub);margin-top:8px}
+.poster .pr{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+.poster .pr .off{color:#FF7A6E;font-weight:700}.poster .pr s{color:var(--sub);font-size:13px}.poster .pr b{font:700 22px 'Gowun Batang',serif;color:#fff}
+.poster .pr em{margin-left:auto;font-style:normal;font-size:14px;color:#fff;background:linear-gradient(180deg,#D8574D,#B23A32);padding:8px 14px;border-radius:10px;font-weight:700}
+/* 샘플 */
+.stack{position:relative;height:330px;margin-top:24px}
+.sheet{position:absolute;background:var(--hanji);color:#2a2622;border-radius:6px;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.sheet .serif{color:#1F2B45}
+.pil{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.pil small{font-size:11px;color:#7A7262}.pil div.c{font-family:'Gowun Batang',serif;background:#E6DCC8;padding:8px 0;font-size:22px;line-height:1.25;color:#1F2B45}.pil div.c.me{background:#1F2B45;color:#F8F5EE}
+.btn-line{display:flex;align-items:center;justify-content:center;height:52px;margin-top:34px;border:1px solid var(--gold);color:var(--gold2);font-size:16px;font-weight:700;border-radius:14px}
+/* 약속 */
+.prom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.prom div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px}
+.prom b{display:block;font-family:'Gowun Batang',serif;font-size:16px;line-height:1.4;color:#fff}
+.prom p{font-size:13px;color:var(--sub);line-height:1.6;margin:6px 0 0}
+.help{margin-top:18px;background:var(--card);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--sub);line-height:1.65}
+footer{padding:26px 20px 30px;background:#090D18;color:#8A8597;font-size:12.5px;line-height:1.75}
+.sd-biz summary::-webkit-details-marker{display:none}.sd-biz summary svg{transition:transform .2s}.sd-biz[open] summary svg{transform:rotate(180deg)}
+.tab{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:64px;background:rgba(21,28,48,.97);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:50;font-size:11px;backdrop-filter:blur(8px)}
+.sd-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--sub)}.sd-tab.on{color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="sd-op" id="sdOpening" role="dialog" aria-label="속뜰사주 오프닝">
+<div class="sd-op-in">
+<div class="sd-op-pic sd-img-gc" role="img" aria-label="달밤, 장승 두 개 사이의 닫힌 한옥 대문"></div>
+<div class="sd-op-pic sd-img-go go" role="img" aria-label="열린 대문 안쪽 뜰에서 하회탈을 든 한복 여성이 맞이하는 모습"></div>
+<div style="position:absolute;left:0;right:0;top:56%;height:17%;background:linear-gradient(rgba(20,27,46,0),#141B2E)"></div>
+<button type="button" id="sdSkip" style="position:absolute;top:16px;right:16px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(20,27,46,.55);color:#E8D9A8;font:14px 'Gowun Dodum',sans-serif;cursor:pointer">건너뛰기</button>
+<div style="position:absolute;left:0;right:0;top:74%;display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 24px">
+<p style="margin:0;font:700 23px/1.5 'Gowun Batang',serif;text-align:center;color:#F3EEE2">가면을 내려놓고<br>속뜰로 들어오세요</p>
+<button type="button" class="sd-btn" id="sdOpen" style="width:240px">대문 열기</button>
+</div>
+</div>
+</div>
+<div class="v2">
+
+<!-- 1. 히어로 -->
+<section>
+ <div class="hero">
+  <header>
+   <div style="display:flex;align-items:center;gap:10px">
+    <span class="seal" style="width:34px;height:34px;font-size:13px;line-height:1.05;writing-mode:vertical-rl">속뜰</span>
+    <span class="serif" style="font-size:15px;letter-spacing:6px;color:#fff">속뜰사주</span>
+   </div>
+   <a href="/member/login.html" style="font-size:14px;color:var(--gold2)">로그인</a>
+  </header>
+  <div class="brush">가면 뒤에 숨은<br>진짜 속마음...</div>
+ </div>
+ <div class="hin">
+  <div class="eyebrow">명리 리포트 · 四柱八字</div>
+  <h1>가면을 벗고 마주하는<br>내 진짜 "속마음"</h1>
+  <p>누구에게도 터놓지 못한, 깊은 내 속마음<br>"속뜰사주"가 명리학 기반으로 풀어드리겠습니다.</p>
+  <a class="cta1" href="#sdProducts"><span class="seal" style="width:22px;height:22px;font-size:11px">印</span>내 사주 들여다보기</a>
+  <a class="cta2" href="#sdSample">결제 전에 샘플 리포트 먼저 보기 →</a>
+  <div class="trust"><span><b>즉시</b> 결제 후 바로</span><span><b>1년</b> 다시 보기</span><span><b>50%</b> 오픈 할인</span></div>
+ </div>
+</section>
+
+<!-- 2. 안내자 인사 -->
+<section class="sec alt">
+ <div class="eyebrow">속뜰의 인사</div>
+ <h2>오늘도 가면을 쓰고<br>버틴 당신에게</h2>
+ <div class="guide">
+  <img src="DATAURI3" alt="탈을 든 속뜰 안내자">
+  <div class="bubs" id="sdBubs">
+   <div class="bub">오늘도 사회 속에서, "가면"을 쓰고<br>사람을 상대한 당신.</div>
+   <div class="bub">잠시 가면을 내려놓고, 내 진짜<br>속마음을 확인해 보세요.</div>
+   <div class="bub">누구에게도 말 못했던 비밀, 고민들<br>속뜰이가 명리학 기반으로 낱낱이<br>파헤쳐 드릴게요.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 3. 상품 -->
+<section id="sdProducts" class="sec">
+ <div class="eyebrow">四房 · 네 개의 방</div>
+ <h2>어느 방문을 열어 볼까요?</h2>
+ <p class="lead">오픈 기념 <b style="color:#FF7A6E">전 상품 50%</b></p>
+ <div class="chips"><a class="on" href="#sdNew">신년운세</a><a href="#sdBasic">기본 사주</a><a href="#sdDeep">심화 사주</a><a href="#sdLove">연애·궁합</a></div>
+
+ <a href="/saju/order.html?p=newyear" id="sdNew" class="poster big">
+  <div class="pi" style="background-image:url('DATAURI4')"><div class="bd"><span>첫 출시</span><span class="g">BEST</span></div><div class="vt brush">정미년</div></div>
+  <div class="pb"><div class="no">肆 · 2027 丁未年</div><h3>2027 신년운세</h3>
+   <div class="tg">남 몰래 흘렸던 눈물이<br>신년에는 더 큰 행복으로 다가옵니다.</div>
+   <div class="meta">10개의 장 · 12개월 월별 운세 · 작성 약 10분</div>
+   <div class="pr"><span class="off">50%</span><s>59,900원</s><b>29,900원</b><em>보러 가기</em></div></div>
+ </a>
+ <a href="/saju/order.html?p=basic" id="sdBasic" class="poster">
+  <div class="pi" style="background-image:url('DATAURI5')"><div class="bd"><span class="g">입문 추천</span></div></div>
+  <div class="pb"><div class="no">壹 · 入門</div><h3>기본 사주</h3>
+   <div class="tg">나는 어떤 사람일까?<br>인생 내막을 파악하는 시간</div>
+   <div class="meta">5개의 장 · 작성 1~2분</div>
+   <div class="pr"><span class="off">50%</span><s>9,900원</s><b>4,900원</b><em>보러 가기</em></div></div>
+ </a>
+ <a href="/saju/order.html?p=deep" id="sdDeep" class="poster">
+  <div class="pi" style="background-image:url('DATAURI6')"></div>
+  <div class="pb"><div class="no">貳 · 深化</div><h3>심화 사주</h3>
+   <div class="tg">숨막히던 인간관계,<br>반복되는 패턴과 대응법</div>
+   <div class="meta">6개의 장 · 작성 2~3분</div>
+   <div class="pr"><span class="off">50%</span><s>19,900원</s><b>9,900원</b><em>보러 가기</em></div></div>
+ </a>
+ <a href="/saju/order.html?p=love" id="sdLove" class="poster">
+  <div class="pi" style="background-image:url('DATAURI7');background-position:42% 30%"><div class="bd"><span class="g">2인 궁합</span></div></div>
+  <div class="pb"><div class="no">參 · 緣分</div><h3>연애운 + 2인 궁합</h3>
+   <div class="tg">이어지고 싶다는 간절한 마음,<br>연애운으로 확률 UP</div>
+   <div class="meta">5개의 장 · 작성 2~3분</div>
+   <div class="pr"><span class="off">50%</span><s>59,900원</s><b>29,900원</b><em>보러 가기</em></div></div>
+ </a>
+</section>
+
+<!-- 4. 샘플 -->
+<section id="sdSample" class="sec alt">
+ <div class="eyebrow">見本 · 미리보기</div>
+ <h2>이렇게 읽어 드려요</h2>
+ <p class="lead">한 장씩 넘겨 보는 웹 리포트로, 결제한 화면에서 바로 열려요.</p>
+ <div class="stack">
+  <div class="sheet" style="left:34px;right:0;top:20px;height:290px;transform:rotate(3deg);padding:18px">
+   <div style="font-size:11px;color:#A3402F;letter-spacing:2px;text-align:right">제7장 · 3월</div>
+  </div>
+  <div class="sheet" style="left:0;right:30px;top:0;transform:rotate(-2deg);padding:18px">
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <span class="serif" style="font-size:15px;font-weight:700">○○님의 사주 원국</span>
+    <span class="seal" style="width:26px;height:26px;font-size:11px">命</span>
+   </div>
+   <div class="pil">
+    <small>時</small><small>日</small><small>月</small><small>年</small>
+    <div class="c">辛<br>巳</div><div class="c me">庚<br>午</div><div class="c">乙<br>酉</div><div class="c">乙<br>亥</div>
+    <small>겁재</small><small>일간</small><small>정재</small><small>정재</small>
+   </div>
+   <div style="margin-top:14px;border-top:1px dashed #CFC5AE;padding-top:12px">
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span style="font-size:11px;background:#A3402F;color:#fff;padding:1px 6px;border-radius:2px">조심</span><b class="serif" style="font-size:14px">3월 · 기억할 한 문장</b></div>
+    <div class="serif" style="font-size:15px">"3월에 오는 그 사람을 조심해"</div>
+   </div>
+  </div>
+  <div style="position:absolute;right:-4px;bottom:-8px;display:flex;align-items:flex-end;gap:6px">
+   <div class="bub show" style="border-radius:16px 16px 4px 16px;font-size:13.5px;max-width:170px;padding:9px 12px">결제 전에 샘플부터<br>보셔도 돼요</div>
+   <img src="DATAURI8" alt="" style="width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--gold)">
+  </div>
+ </div>
+ <a class="btn-line" href="/saju/result.html?demo=1">샘플 리포트 넘겨 보기</a>
+</section>
+
+<!-- 5. 약속 -->
+<section class="sec">
+ <div class="eyebrow">約 · 네 가지 약속</div>
+ <h2>속뜰사주는,</h2>
+ <div class="prom">
+  <div><span class="seal" style="width:30px;height:30px;font-size:13px;margin-bottom:10px">一</span><b>계산은<br>만세력 공식으로</b><p>여덟 글자, 십성, 신살까지 정해진 공식으로 먼저 계산하고 그 위에서만 풀어요.</p></div>
+  <div><span class="seal" style="width:30px;height:30px;font-size:13px;margin-bottom:10px">二</span><b>믿을 수 있는<br>AI만 씁니다</b><p>명리학 기반으로,<br>중국산 AI 없이<br>한 줄 한 줄 풀이합니다.</p></div>
+  <div><span class="seal" style="width:30px;height:30px;font-size:13px;margin-bottom:10px">三</span><b>겁주는 말 대신<br>따뜻한 위로를</b><p>힘든 시기에도,<br>마음을 먼저 다독이며<br>지나가는 법을 알려 드립니다.</p></div>
+  <div><span class="seal" style="width:30px;height:30px;font-size:13px;margin-bottom:10px">四</span><b>세상에<br>하나뿐인 풀이</b><p>같은 생일이라도<br>이름과 고민까지 담아<br>나만을 위해 풀이합니다.</p></div>
+ </div>
+ <div class="help">마음이 많이 지칠 때는 혼자 견디지 마세요.<br>자살예방 상담전화 109 · 정신건강 위기상담 1577-0199</div>
+</section>
+
+<footer>
+ <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span class="seal" style="width:26px;height:26px;font-size:10px;line-height:1.05;writing-mode:vertical-rl">속뜰</span><span class="serif" style="color:#E8D9A8;letter-spacing:4px">속뜰사주</span></div>
+ <div>사주 리포트는 결제 후 바로 제공되는 디지털 콘텐츠로,<br>제공 후에는 청약철회가 제한됩니다. 결제 전 샘플을 확인할 수 있습니다.</div>
+ <div style="margin-top:10px">상호명 : 에디프라 · 대표 : 이광규<br>주소 : 대전광역시 서구 계룡로 320 (갈마동) 궁전빌라 204호</div>
+ <details class="sd-biz" style="margin:8px 0 0"><summary style="cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;min-height:32px;color:#C9C2B1">사업자정보확인<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+ <p style="margin:4px 0 0">사업자등록번호 : 106-13-66810 · 통신판매업신고 : [신고번호]</p>
+ <p style="margin:0">개인정보보호책임자 : 이광규 · E-mail : bnm3628@naver.com</p>
+ </details>
+ <p style="margin:8px 0 0;color:#C9C2B1"><a href="/member/agreement.html">이용약관</a> · <a href="/member/privacy.html">개인정보처리방침</a></p>
+</footer>
+
+<nav aria-label="하단 메뉴" class="tab">
+ <a href="/" class="sd-tab on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>홈</a>
+ <a href="/saju/result.html" class="sd-tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/></svg>내 리포트</a>
+ <a href="#sdProducts" class="sd-tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>사주 보기</a>
+ <a href="/member/login.html" class="sd-tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>마이</a>
+</nav>
+</div>
+<script>
+(function(){
+var op=document.getElementById('sdOpening');
+function close(){op.style.opacity='0';setTimeout(function(){op.style.display='none'},600);try{sessionStorage.setItem('sdSeen','1')}catch(e){}}
+try{if(sessionStorage.getItem('sdSeen')){op.style.display='none'}}catch(e){}
+document.getElementById('sdSkip').onclick=close;
+document.getElementById('sdOpen').onclick=function(){op.classList.add('open');this.textContent='속뜰로 들어가기';this.onclick=close;};
+var b=document.getElementById('sdBubs');
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){[].forEach.call(b.children,function(x,i){setTimeout(function(){x.classList.add('show')},i*350)});io.disconnect()}})},{threshold:.3});io.observe(b)}else{[].forEach.call(b.children,function(x){x.classList.add('show')})}
+var ch=document.querySelectorAll('.chips a'),ps=['sdNew','sdBasic','sdDeep','sdLove'].map(function(i){return document.getElementById(i)});
+window.addEventListener('scroll',function(){var k=0;ps.forEach(function(p,i){if(p.getBoundingClientRect().top<200)k=i});[].forEach.call(ch,function(c,i){c.classList.toggle('on',i===k)})},{passive:true});
+})();
+</script>
+</body>
+</html>
