@@ -64,7 +64,7 @@ export async function verifyPortonePayment({ paymentId, secret, fetchImpl = fetc
   });
   if (!r.ok) return { ok: false, error: `결제 조회 실패 (${r.status})` };
   const p = await r.json();
-  return { ok: true, status: p.status, total: p.amount?.total, orderId: p.customData ? safeJson(p.customData)?.orderId : null };
+  return { ok: true, id: p.id, status: p.status, total: p.amount?.total, orderId: p.customData ? safeJson(p.customData)?.orderId ?? null : null };
 }
 const safeJson = (t) => { try { return typeof t === 'string' ? JSON.parse(t) : t; } catch { return null; } };
 
@@ -141,7 +141,10 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
           status: 'pending', reading: null, createdAt: Date.now(),
         });
         const prod = PRODUCTS[body.product];
-        return send(res, 201, { orderId: id, status: 'pending', pillars, product: prod.id, orderName: prod.name, amount: prod.price });
+        // 결제 번호를 서버가 미리 정해 준다. 결제 확인 때 이 번호의 결제인지로 주문을 맞춘다.
+        const paymentId = `sd${id.replace(/-/g, '')}`;
+        store.get(id).paymentId = paymentId;
+        return send(res, 201, { orderId: id, status: 'pending', pillars, product: prod.id, orderName: prod.name, amount: prod.price, paymentId });
       }
 
       const m = path.match(/^\/api\/orders\/([0-9a-f-]{36})(\/(reading|mock-pay|confirm|retry))?$/);
@@ -164,7 +167,12 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
           const price = PRODUCTS[order.product].price;
           if (!v.ok) return send(res, 502, { error: v.error });
           if (v.status !== 'PAID') return send(res, 402, { error: '결제가 완료되지 않았습니다.' });
-          if (v.total !== price || v.orderId !== order.id) return send(res, 409, { error: '결제 금액 또는 주문 정보가 맞지 않습니다.' });
+          // 결제 번호가 이 주문 것이고(서버가 정해 준 번호, 또는 결제에 담긴 주문번호가 일치) 금액이 맞아야 한다
+          const sameOrder = paymentId === order.paymentId || v.orderId === order.id;
+          if (v.total !== price || !sameOrder) {
+            console.error('결제 불일치:', JSON.stringify({ total: v.total, price, idMatch: paymentId === order.paymentId, orderIdMatch: v.orderId === order.id, hasOrderId: v.orderId != null }));
+            return send(res, 409, { error: '결제 금액 또는 주문 정보가 맞지 않습니다.' });
+          }
           order.paymentId = paymentId;
           startReading(order);
           return send(res, 200, { orderId: order.id, status: order.status });

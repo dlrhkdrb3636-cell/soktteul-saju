@@ -26,6 +26,10 @@ test('포트원 조회 결과가 PAID·금액·주문번호 모두 맞을 때만
   assert.equal((await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: 'pay_12345678' })).status, 402);
   ret = { ok: true, status: 'PAID', total: 29900, orderId: 'other' };
   assert.equal((await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: 'pay_12345678' })).status, 409);
+  // 서버가 정해 준 결제 번호면 결제에 주문번호가 안 담겨 있어도 맞는 주문으로 본다
+  assert.ok(o.json.paymentId.startsWith('sd'));
+  ret = { ok: true, status: 'PAID', total: 100, orderId: null };
+  assert.equal((await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: o.json.paymentId })).status, 409);
   ret = { ok: true, status: 'PAID', total: 29900, orderId: id };
   const ok = await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: 'pay_12345678' });
   assert.equal(ok.json.status, 'generating');
