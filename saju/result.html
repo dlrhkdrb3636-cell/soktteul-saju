@@ -1,61 +1,79 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>속뜰사주 · 나의 풀이</title><meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<style>:root{--navy:#1F2B45;--ink:#2a2622;--hanji:#F6F0E4;--paper:#FFFDF8;--red:#A8322D;--gold:#B8935A;--line:#E3D8C3;--gray:#7a7066}
-*{box-sizing:border-box}body{margin:0;background:var(--hanji);color:var(--ink);font-family:'Gowun Dodum',sans-serif;line-height:1.75;word-break:keep-all}
-.sd-wrap{max-width:640px;margin:0 auto;padding:0 18px 80px}
-.sd-top{background:var(--navy);color:#fff;text-align:center;padding:14px}.sd-top a{color:#fff;text-decoration:none;font-family:'Gowun Batang',serif;font-size:20px;font-weight:700}
-h1,h2,h3{font-family:'Gowun Batang',serif;color:var(--navy);line-height:1.4}
-.sd-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}
-.sd-btn{display:block;width:100%;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 18px 'Gowun Batang',serif;padding:16px;cursor:pointer}
-.sd-btn:disabled{opacity:.5;cursor:default}.sd-btn.sub{background:var(--navy)}
-.sd-note{font-size:13px;color:var(--gray)}
-.sd-err{color:var(--red);font-weight:700;min-height:1.5em}
-.sd-foot{text-align:center;font-size:12px;color:var(--gray);padding:30px 18px}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
 <style>
-.wait{text-align:center;padding:40px 0}.spin{width:64px;height:64px;border:5px solid var(--line);border-top-color:var(--red);border-radius:50%;margin:20px auto;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
-.ch{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}
-.ch h2{margin-top:0;border-bottom:2px solid var(--gold);padding-bottom:8px}.ch h4{color:var(--red);margin:18px 0 4px;font-family:'Gowun Batang',serif}
-.grade{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px}
-.bubble{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 14px;margin:8px 0}
-.tbl{width:100%;border-collapse:collapse;text-align:center;font-size:14px}.tbl td,.tbl th{border:1px solid var(--line);padding:6px}.tbl .big{font:700 24px 'Gowun Batang',serif;color:var(--navy)}
-.save{background:#fff8ea;border:1px solid #ead7ae;border-radius:12px;padding:14px;font-size:14px;word-break:break-all}
-.mon{border-top:1px dashed var(--line);padding-top:10px;margin-top:14px}
+:root{--navy:#1F2B45;--ink:#2a2622;--hanji:#F3EBDD;--paper:#FFFDF8;--red:#A8322D;--gold:#B8935A;--line:#E3D8C3;--gray:#7a7066;--wood:#5B8C5A;--fire:#C4503C;--earth:#BE965A;--metal:#8E949A;--water:#3F6496}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--hanji);color:var(--ink);font-family:'Gowun Dodum',sans-serif;line-height:1.85;word-break:keep-all}
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+.top a{color:#fff;text-decoration:none;font:700 19px 'Gowun Batang',serif;display:flex;align-items:center;gap:8px}.seal{display:inline-grid;place-items:center;width:26px;height:26px;border:2px solid #E8D9A8;color:#E8D9A8;border-radius:4px;font:700 13px 'Noto Serif KR',serif}
+.top small{opacity:.8;font-size:12px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 110px}
+.hero{position:relative;margin:0 -16px;background:linear-gradient(180deg,#1F2B45 0%,#2c3a5c 70%,var(--hanji) 100%);padding:30px 22px 26px;color:#fff;text-align:center;overflow:hidden}
+.hero .ttl{font:700 14px 'Gowun Dodum';letter-spacing:.2em;color:#E8D9A8}.hero h1{font:700 27px/1.4 'Gowun Batang',serif;margin:6px 0 18px;color:#fff}
+.hero .who{display:flex;align-items:flex-end;gap:12px;text-align:left}
+.hero img{width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid #E8D9A8;flex:none}
+.bub{position:relative;background:#fff;color:var(--ink);border-radius:18px 18px 18px 4px;padding:14px 16px;font-size:15.5px;line-height:1.7;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+.card h2{font:700 20px 'Gowun Batang',serif;color:var(--navy);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.pl .lab{font-size:12px;color:var(--gray)}.pl .ch{border-radius:12px;padding:8px 0 6px;margin-top:6px;color:#fff;font:700 30px/1.1 'Noto Serif KR',serif}.pl .ch small{display:block;font:12px 'Gowun Dodum';opacity:.9;margin-top:2px}
+.pl.me .lab{color:var(--red);font-weight:700}
+.bars{margin-top:16px}.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px}.bar b{width:22px}.bar .tr{flex:1;height:12px;background:#efe6d6;border-radius:99px;overflow:hidden}.bar .tr i{display:block;height:100%;border-radius:99px}.bar span{width:26px;text-align:right;color:var(--gray)}
+.toc{position:sticky;top:50px;z-index:10;margin:0 -16px;padding:10px 16px;background:rgba(243,235,221,.95);backdrop-filter:blur(6px);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;font-size:13px;padding:6px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--navy);text-decoration:none}
+.sec{background:var(--paper);border:1px solid var(--line);border-radius:18px;margin:16px 0;overflow:hidden}
+.sec summary{list-style:none;cursor:pointer;padding:18px 20px;display:flex;gap:12px;align-items:center}
+.sec summary::-webkit-details-marker{display:none}
+.num{flex:none;width:38px;height:38px;border-radius:8px;background:var(--red);color:#fff;display:grid;place-items:center;font:700 17px 'Noto Serif KR',serif}
+.sec h3{margin:0;font:700 18px/1.45 'Gowun Batang',serif;color:var(--navy);flex:1}
+.sec .arr{color:var(--gold);transition:.2s}.sec[open] .arr{transform:rotate(180deg)}
+.body{padding:0 20px 20px}.basis{display:inline-block;background:#f4ead8;color:#7b5d33;border-radius:8px;padding:6px 10px;font-size:13px;margin-bottom:10px}
+.body p{margin:0 0 12px;font-size:16.5px}.body h4{color:var(--red);font:700 16px 'Gowun Batang',serif;margin:16px 0 4px}.grade{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:2px 12px;font-weight:700;font-size:14px}.bubble{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 14px;margin:8px 0}
+.quote{border-left:4px solid var(--gold);background:#fbf5ea;padding:12px 14px;border-radius:0 12px 12px 0;font:700 16px/1.6 'Gowun Batang',serif;color:var(--navy);margin:14px 0}
+.answer{background:linear-gradient(180deg,#fff,#fbf5ea);border:1px solid #ead7ae}
+.save{background:#fff8ea;border:1px dashed #d9bf86;border-radius:14px;padding:14px;font-size:14px;word-break:break-all;margin:16px 0}
+.btn{display:block;text-align:center;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 17px 'Gowun Batang',serif;padding:15px;text-decoration:none;cursor:pointer;width:100%}
+.btn.sub{background:#fff;color:var(--navy);border:1px solid var(--navy);margin-top:10px}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:10px}.more a{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--navy);font:700 15px 'Gowun Batang',serif}.more a small{display:block;font:12px 'Gowun Dodum';color:var(--gray);margin-top:4px}
+.wait{text-align:center;padding:50px 0}.spin{width:60px;height:60px;border:5px solid var(--line);border-top-color:var(--red);border-radius:50%;margin:20px auto;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:#FBF7EF;border-top:1px solid #D9D0BC;display:grid;grid-template-columns:repeat(4,1fr);z-index:30}
+.tabbar a{text-align:center;padding:9px 0 11px;font-size:11px;color:var(--gray);text-decoration:none}.tabbar a b{display:block;font-size:18px;line-height:1.2;color:var(--navy)}
+.foot{text-align:center;font-size:12px;color:var(--gray);padding:24px 16px 90px}
+.err{color:var(--red);font-weight:700}
 </style></head>
-<body><div class="sd-top"><a href="/">속뜰사주</a></div>
-<main class="sd-wrap" id="app"><div class="wait"><div class="spin"></div><p>주문을 확인하고 있어요…</p></div></main>
-<footer class="sd-foot">속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠이며, 참고용입니다.<br>에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810</footer>
+<body>
+<header class="top"><a href="/"><span class="seal">印</span>속뜰사주</a><small id="topName"></small></header>
+<main class="wrap" id="app"><div class="wait"><div class="spin"></div><p>주문을 확인하고 있어요…</p></div></main>
+<footer class="foot">속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠이며, 참고용입니다.<br>에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810</footer>
+<nav class="tabbar"><a href="/"><b>⌂</b>홈</a><a href="/saju/result.html"><b>❏</b>내 리포트</a><a href="/#sdProducts"><b>☯</b>사주 보기</a><a href="/member/login.html"><b>☺</b>내 정보</a></nav>
 <script>
-const API='https://soktteul-saju.onrender.com';
+const API='https://soktteul-saju.onrender.com';const FACE='https://raw.githubusercontent.com/dlrhkdrb3636-cell/soktteul-saju/site-assets/kl_face.jpg';
 const q=new URLSearchParams(location.search);const id=q.get('id');const app=document.getElementById('app');
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const para=t=>esc(t).split(/\n+/).filter(Boolean).map(x=>'<p>'+x+'</p>').join('');
-const MSG=['원국의 여덟 글자를 펼치고 있어요','오행의 균형을 살피고 있어요','올해 들어오는 기운과 원국을 맞춰 보고 있어요','한 달씩 걸어 보며 기회와 조심할 때를 적고 있어요','마지막으로 드릴 편지를 쓰고 있어요'];
-function waiting(title){let i=0;app.innerHTML=`<div class="wait"><div class="spin"></div><h2>${title}</h2><p id="wm">${MSG[0]}</p><p class="sd-note">이 화면을 닫아도 풀이는 계속 작성돼요.<br>아래 주소로 언제든 다시 들어오실 수 있어요.</p><div class="save">${esc(location.origin+location.pathname+'?id='+id)}</div></div>`;
- clearInterval(window._wm);window._wm=setInterval(()=>{const e=document.getElementById('wm');if(e)e.textContent=MSG[++i%MSG.length]},6000)}
-async function j(path,opt){const r=await fetch(API+path,opt);let b={};try{b=await r.json()}catch(e){}return {s:r.status,b}}
-async function start(){
- if(!id){let l=[];try{l=JSON.parse(localStorage.getItem('sdOrders')||'[]')}catch(e){}
-  const N={newyear:'2027 신년운세',basic:'기본 사주',deep:'심화 사주',love:'연애운 + 2인 궁합'};
-  return app.innerHTML='<div class="ch"><h2>내 리포트</h2>'+(l.length?l.map(o=>`<p><a href="?id=${esc(o.id)}">${esc(N[o.p]||'풀이')} · ${new Date(o.t).toLocaleDateString('ko-KR')}</a></p>`).join(''):'<p>이 기기에서 결제한 풀이가 아직 없어요.</p>')+'<p class="sd-note">다른 기기에서 결제하셨다면 결제 후 받은 주소로 들어와 주세요.</p><a class="sd-btn" href="/#sdProducts">사주 보러 가기</a></div>'}
- if(q.get('code')) return app.innerHTML=`<div class="ch"><h2>결제가 완료되지 않았어요</h2><p>${esc(q.get('message')||'')}</p><a class="sd-btn" href="javascript:history.back()">돌아가기</a></div>`;
- let o=await j('/api/orders/'+id);
- if(o.s===404) return app.innerHTML='<div class="ch"><h2>주문을 찾을 수 없어요</h2><p>주소를 다시 확인해 주세요. 문제가 계속되면 고객센터로 문의해 주세요.</p></div>';
- if(o.b.status==='pending'&&q.get('paymentId')){waiting('결제를 확인하고 있어요');
-  const c=await j('/api/orders/'+id+'/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:q.get('paymentId')})});
-  if(c.s!==200) return app.innerHTML=`<div class="ch"><h2>결제 확인에 실패했어요</h2><p>${esc(c.b.error)}</p><p class="sd-note">결제가 되었는데 이 화면이 보이면 고객센터로 주문 주소를 알려 주세요.</p></div>`;
-  o.b.status=c.b.status}
- if(o.b.status==='pending') return app.innerHTML='<div class="ch"><h2>아직 결제 전인 주문이에요</h2><a class="sd-btn" href="/saju/order.html?p='+esc(o.b.product)+'">처음부터 다시 하기</a></div>';
- poll()}
-async function poll(){const r=await j('/api/orders/'+id+'/reading');
- if(r.s===202){if(!document.getElementById('wm'))waiting('풀이를 쓰고 있어요');return setTimeout(poll,5000)}
- clearInterval(window._wm);
- if(r.s===500) return app.innerHTML=`<div class="ch"><h2>풀이를 쓰다가 문제가 생겼어요</h2><p>결제는 확인되어 있으니 다시 시도하면 돼요.</p><button class="sd-btn" onclick="retry()">다시 쓰기</button></div>`;
- if(r.s!==200) return app.innerHTML=`<div class="ch"><p>${esc(r.b.error)}</p></div>`;
- render(r.b.reading)}
-async function retry(){await j('/api/orders/'+id+'/retry',{method:'POST'});waiting('풀이를 다시 쓰고 있어요');setTimeout(poll,5000)}
+const NUM=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+const SH={갑:'甲',을:'乙',병:'丙',정:'丁',무:'戊',기:'己',경:'庚',신:'辛',임:'壬',계:'癸'},BH={자:'子',축:'丑',인:'寅',묘:'卯',진:'辰',사:'巳',오:'午',미:'未',신:'申',유:'酉',술:'戌',해:'亥'};
+const SE={갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'},BE={인:'목',묘:'목',사:'화',오:'화',진:'토',술:'토',축:'토',미:'토',신:'금',유:'금',해:'수',자:'수'};
+const EC={목:'var(--wood)',화:'var(--fire)',토:'var(--earth)',금:'var(--metal)',수:'var(--water)'};
+function wonguk(p){if(!p)return'';const k=[['hour','시주'],['day','일주'],['month','월주'],['year','년주']];const cnt={목:0,화:0,토:0,금:0,수:0};
+ const cells=k.map(([x,l])=>{const v=p[x];if(!v)return `<div class="pl"><div class="lab">${l}</div><div class="ch" style="background:#cfc6b6">?<small>모름</small></div><div class="ch" style="background:#cfc6b6">?<small>모름</small></div></div>`;
+  const s=v[0],b=v[1];cnt[SE[s]]++;cnt[BE[b]]++;return `<div class="pl${x==='day'?' me':''}"><div class="lab">${l}${x==='day'?' · 나':''}</div><div class="ch" style="background:${EC[SE[s]]}">${SH[s]}<small>${s} · ${SE[s]}</small></div><div class="ch" style="background:${EC[BE[b]]}">${BH[b]}<small>${b} · ${BE[b]}</small></div></div>`}).join('');
+ const tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1;
+ const bars=Object.entries(cnt).map(([e,n])=>`<div class="bar"><b style="color:${EC[e]}">${e}</b><div class="tr"><i style="width:${Math.max(3,n/tot*100)}%;background:${EC[e]}"></i></div><span>${n}</span></div>`).join('');
+ return `<section class="card" id="s-won"><h2><span class="num">原</span>나의 원국표</h2><div class="pillars">${cells}</div><div class="bars">${bars}</div></section>`}
+function section(i,title,basis,body,open){return `<details class="sec" id="s${i}"${open?' open':''}><summary><span class="num">${NUM[i]||i+1}</span><h3>${esc(title)}</h3><span class="arr">▾</span></summary><div class="body">${basis?'<span class="basis">근거 · '+esc(basis)+'</span>':''}${body}</div></details>`}
+function render(r,o){if(r.format==='newyear-v2')return renderNewyear(r,o);const name=(o&&o.name)||'';document.getElementById('topName').textContent=name?name+'님의 풀이':'';
+ let h=`<section class="hero"><div class="ttl">${esc({basic:'기본 사주',deep:'심화 사주',love:'연애운 + 2인 궁합',newyear:'2027 신년운세'}[o&&o.product]||'나의 풀이')}</div><h1>${esc(name?name+'님의 속뜰':'당신의 속뜰')}</h1><div class="who"><img src="${FACE}" alt=""><div class="bub">${esc(r.summary||'')}</div></div></section>`;
+ h+=wonguk(o&&o.pillars);
+ const secs=r.sections||[];
+ h+=`<nav class="toc"><a href="#s-won">원국표</a>${secs.map((s,i)=>`<a href="#s${i}">${esc(s.title)}</a>`).join('')}${r.answer?'<a href="#s-ans">남긴 말에 대한 답</a>':''}</nav>`;
+ secs.forEach((s,i)=>{let body=para(s.body);const m=s.body&&s.body.match(/[^.?!]*[.?!]$/);h+=section(i,s.title,s.basis,body,i===0)});
+ if(r.answer)h+=`<section class="card answer" id="s-ans"><h2><span class="num">答</span>남겨 주신 말에 대한 답</h2>${para(r.answer)}</section>`;
+ if(r.crisisNotice)h+=`<section class="card">${para(r.crisisNotice)}</section>`;
+ h+=tail();app.innerHTML=h;}
+function tail(){return `<div class="save">이 풀이는 결제일로부터 1년간 아래 주소에서 다시 볼 수 있어요.<br><b>${esc(location.origin+'/saju/result.html?id='+(id||'…'))}</b></div><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.origin+'/saju/result.html?id='+id).then(()=>this.textContent='주소를 복사했어요')">이 풀이 주소 복사하기</button>`;
+ h+=`<section class="card"><h2>다른 마음도 들여다볼까요?</h2><div class="more"><a href="/saju/order.html?p=newyear">2027 신년운세<small>한 달씩 미리 걸어 보기</small></a><a href="/saju/order.html?p=love">연애운 + 궁합<small>그 사람과 나의 결</small></a><a href="/saju/order.html?p=deep">심화 사주<small>반복되는 관계 패턴</small></a><a href="/saju/order.html?p=basic">기본 사주<small>나는 어떤 사람일까</small></a></div></section>`}
 const L={greeting:'',dayMaster:'',preview:'한 줄 미리보기',gradeTitle:'',gradeDesc:'',features:'올해의 주요 특징과 변화',flow:'흐름',keyword:'올해의 키워드',crisis:'찾아올 수 있는 위기',opportunity:'나에게 찾아오는 기회와 위기',events:'실제로 일어날 수 있는 일',gainPerson:'재물을 가져다줄 사람',lossPerson:'재물을 잃게 할 사람',advice:'조언',constitution:'나의 체질과 건강',caution:'조심할 점',foodsGood:'좋은 음식',foodsAvoid:'피할 음식',exercisesGood:'좋은 운동',exercisesAvoid:'피할 운동',supplements:'챙기면 좋은 것',lifestyle:'생활 습관',timing:'인연이 오는 시기와 장소',charm:'나의 매력',partner:'잘 맞는 사람',reputation:'사회적 위치와 평판',socialAdvice:'현명한 사회생활',monthlyCareer:'달별 직장운',helper:'도움이 되는 사람',decisions:'중요한 결정',decisionsBody:'',exam:'합격운',overall:'',goodMonths:'좋은 달',cautionMonths:'조심할 달',check:'점검할 것',luckyItem:'행운의 아이템',contract:'계약운',sentence:'이달의 한 문장',good:'꼭 잡을 운',bad:'피해 갈 운',answers:'',letter:'',boost:'운을 높이는 법',avoid:'피할 것',when:'시기',places:'장소',months:'달',closing:'',categories:'분야별 등급',subtitle:''};
 function val(v,k){if(v==null||v==='')return'';
  if(typeof v==='string')return k==='grade'?`<span class="grade">${esc(v)}</span>`:para(v);
@@ -65,22 +83,43 @@ function val(v,k){if(v==null||v==='')return'';
  if(v.phrase)return `<p><b>“${esc(v.phrase)}”</b></p>${para(v.reason)}`;
  if(v.q)return `<h4>Q. ${esc(v.q)}</h4>${para(v.a)}`;
  return Object.entries(v).map(([kk,vv])=>{const lab=L[kk]!==undefined?L[kk]:kk;return (lab?`<h4>${esc(lab)}</h4>`:'')+val(vv,kk)}).join('')}
-function wonguk(d){const t=d&&d.원국표;if(!t)return'';const k=['hour','day','month','year'],lab=['시주','일주','월주','년주'];
- const row=(f,cls)=>'<tr>'+k.map(x=>`<td class="${cls||''}">${esc(t[x]?.[f]??'-')}</td>`).join('')+'</tr>';
- return `<div class="ch"><h2>나의 원국표</h2><table class="tbl"><tr>${lab.map(x=>'<th>'+x+'</th>').join('')}</tr>${row('천간십성')}${row('천간','big')}${row('지지','big')}${row('지지십성')}${row('십이운성')}</table>${d.오행비율?'<h4>오행 비율</h4><p>'+Object.entries(d.오행비율).map(([a,b])=>esc(a)+' '+esc(b)+(typeof b==='number'?'%':'')).join(' · ')+'</p>':''}${d.신강신약?'<p>신강·신약: <b>'+esc(d.신강신약)+'</b></p>':''}</div>`}
 const NT=['프롤로그: 안녕하세요, 속뜰입니다','제1장: 올해의 총운','제2장: 재물운','제3장: 건강운','제4장: 애정운','제5장: 직장/명예운','제6장: 학업/계약운','제7장: 12개월 월별 운세','제8장: 길흉육조','제9장: 질문하신 부분, 답변드릴게요'];
-function render(r){let h='';
- if(r.format==='newyear-v2'){const c=r.chapters||{};
-  h+=`<div class="ch"><h2>${NT[0]}</h2>${val(c.prologue)}</div>`+wonguk(r.data);
-  ['ch1','ch2','ch3','ch4','ch5','ch6'].forEach((k,i)=>{if(c[k])h+=`<div class="ch"><h2>${NT[i+1]}</h2>${val(c[k])}</div>`});
-  if(c.ch7)h+=`<div class="ch"><h2>${NT[7]}</h2>${(c.ch7.months||[]).map(m=>`<div class="mon"><h3>${m.month}월</h3>${val({opportunity:m.opportunity,caution:m.caution,sentence:m.sentence})}</div>`).join('')}</div>`;
-  if(c.ch8)h+=`<div class="ch"><h2>${NT[8]}</h2>${val(c.ch8)}</div>`;
-  if(c.ch9)h+=`<div class="ch"><h2>${NT[9]}</h2>${val(c.ch9)}</div>`;
- }else{h+=`<div class="ch"><h2>${esc(r.summary||'나의 풀이')}</h2></div>`;
-  (r.sections||[]).forEach(s=>h+=`<div class="ch"><h2>${esc(s.title)}</h2>${s.basis?'<p class="sd-note">근거: '+esc(s.basis)+'</p>':''}${para(s.body)}</div>`);
-  if(r.answer)h+=`<div class="ch"><h2>남겨 주신 말에 대한 답</h2>${para(r.answer)}</div>`}
- if(r.crisisNotice)h+=`<div class="ch">${para(r.crisisNotice)}</div>`;
- h+=`<div class="save">이 풀이는 결제일로부터 1년간 아래 주소에서 다시 볼 수 있어요.<br>${esc(location.origin+location.pathname+'?id='+id)}</div>`;
- app.innerHTML=h;window.scrollTo(0,0)}
+function renderNewyear(r,o){const c=r.chapters||{};const name=(o&&o.name)||'';document.getElementById('topName').textContent=name?name+'님의 풀이':'';
+ let h=`<section class="hero"><div class="ttl">2027 신년운세</div><h1>${esc(name?name+'님의 정미년':'당신의 정미년')}</h1><div class="who"><img src="${FACE}" alt=""><div class="bub">${esc(r.summary||'')}</div></div></section>`;
+ h+=wonguk(o&&o.pillars);
+ const parts=[];if(c.prologue)parts.push([NT[0],val(c.prologue)]);
+ ['ch1','ch2','ch3','ch4','ch5','ch6'].forEach((k,i)=>{if(c[k])parts.push([NT[i+1],val(c[k])])});
+ if(c.ch7)parts.push([NT[7],(c.ch7.months||[]).map(m=>`<div class="quote" style="margin-top:18px">${m.month}월</div>${val({opportunity:m.opportunity,caution:m.caution,sentence:m.sentence})}`).join('')]);
+ if(c.ch8)parts.push([NT[8],val(c.ch8)]);if(c.ch9)parts.push([NT[9],val(c.ch9)]);
+ h+=`<nav class="toc"><a href="#s-won">원국표</a>${parts.map((p,i)=>`<a href="#s${i}">${esc(p[0].split(':')[0])}</a>`).join('')}</nav>`;
+ parts.forEach((p,i)=>h+=section(i,p[0],'',p[1],i<2));
+ if(r.crisisNotice)h+=`<section class="card">${para(r.crisisNotice)}</section>`;
+ h+=tail();app.innerHTML=h}
+
+const DEMO={reading:{summary:"겉으로는 믿음직하고 성실한 사람이지만, 그 안에는 혼자 책임을 삼키며 '나는 누구일까' 묻는 단단하고 섬세한 마음이 있는 분이에요.",sections:[
+{title:'사람들 앞의 나, 내가 쓰는 가면',basis:'월주 을유 (월간 을=정재, 월지 유=겁재), 년간 을=정재, 시간 신=겁재',body:"광규님, 사람들 앞에서는 늘 '이 정도는 제가 할게요' 하는 얼굴로 서 계셨죠. 힘들어도 티 내지 않고 맡은 일을 해내는 거, 그게 얼마나 에너지를 쓰는 일인지 아는 사람은 많지 않아요.\n그 이유는요, 사회적 얼굴을 보여 주는 월주에 을목이 정재로 자리 잡고 있기 때문이에요. 정재는 성실함과 책임, 약속을 지키는 마음이에요."},
+{title:'가면 뒤의 진짜 기질',basis:'일간 경금, 일지 오(정관), 시지 사(편관)',body:"가면을 내려놓은 광규님은 어떤 사람일까요? 일간이 경금이라서, 원래는 잘 벼린 쇠처럼 곧고 의리 있고 결정이 분명한 분이에요.\n다만 쇠는 계속 달구기만 하면 지치니까, 의도적으로 식히는 시간이 꼭 필요해요."},
+{title:'관계에서 반복되는 습관',basis:'을경합, 사해충, 사유 반합, 겁재·정재 배치',body:"관계 안에서 광규님은 '상대가 편하면 됐지' 하며 먼저 맞춰 주고 나중에 혼자 지치는 경우가 많으셨을 거예요.\n그래서 관계에서는 '서운했어요'를 한 문장으로 짧게 말해 보는 연습이 좋아요."},
+{title:'오행으로 보는 마음 돌보는 법',basis:'오행 분포 목2·화2·토0·금3·수1',body:"금이 3으로 가장 많아서 원칙적이고 단호한 기운이 강하고, 토가 0이라 압박이 곧바로 마음에 닿기 쉬워요.\n매일 10분만 '아무 역할도 하지 않는 시간'을 만들어 보세요."}],
+answer:"'나는 과연 누구일까' 하는 물음에 원국은 이렇게 답해 줘요. 책임감 있고 믿을 만한 사람이면서, 쉬어도 되는 사람이기도 해요."},order:{name:'광규',product:'basic',pillars:{year:'을해',month:'을유',day:'경오',hour:'신사'}}};
+async function j(p,o){const r=await fetch(API+p,o);let b={};try{b=await r.json()}catch(e){}return{s:r.status,b}}
+async function start(){
+ if(q.get('demo')) return render(DEMO.reading,DEMO.order);
+ if(!id){let l=[];try{l=JSON.parse(localStorage.getItem('sdOrders')||'[]')}catch(e){}const N={newyear:'2027 신년운세',basic:'기본 사주',deep:'심화 사주',love:'연애운 + 2인 궁합'};
+  return app.innerHTML='<section class="card" style="margin-top:20px"><h2>내 리포트</h2>'+(l.length?l.map(o=>`<p><a href="?id=${esc(o.id)}">${esc(N[o.p]||'풀이')} · ${new Date(o.t).toLocaleDateString('ko-KR')}</a></p>`).join(''):'<p>이 기기에서 결제한 풀이가 아직 없어요.</p>')+'<p style="font-size:13px;color:var(--gray)">다른 기기에서 결제하셨다면 결제 후 받은 주소로 들어와 주세요.</p><a class="btn" href="/#sdProducts">사주 보러 가기</a></section>'}
+ if(q.get('code')) return app.innerHTML=`<section class="card" style="margin-top:20px"><h2>결제가 완료되지 않았어요</h2><p>${esc(q.get('message')||'')}</p><a class="btn" href="javascript:history.back()">돌아가기</a></section>`;
+ let o=await j('/api/orders/'+id);
+ if(o.s===404) return app.innerHTML='<section class="card" style="margin-top:20px"><h2>주문을 찾을 수 없어요</h2><p>주소를 다시 확인해 주세요.</p></section>';
+ if(o.b.status==='pending'&&q.get('paymentId')){waiting('결제를 확인하고 있어요');const c=await j('/api/orders/'+id+'/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:q.get('paymentId')})});
+  if(c.s!==200) return app.innerHTML=`<section class="card" style="margin-top:20px"><h2>결제 확인에 실패했어요</h2><p class="err">${esc(c.b.error)}</p><p>결제가 되었는데 이 화면이 보이면 고객센터로 이 주소를 알려 주세요.</p></section>`;o.b.status=c.b.status}
+ if(o.b.status==='pending') return app.innerHTML='<section class="card" style="margin-top:20px"><h2>아직 결제 전인 주문이에요</h2><a class="btn" href="/saju/order.html?p='+esc(o.b.product)+'">처음부터 다시 하기</a></section>';
+ window._order=o.b;poll()}
+const MSG=['원국의 여덟 글자를 펼치고 있어요','오행의 균형을 살피고 있어요','당신의 가면과 속마음을 읽고 있어요','남겨 주신 말에 답을 쓰고 있어요'];
+function waiting(t){let i=0;app.innerHTML=`<div class="wait"><div class="spin"></div><h2 style="font-family:'Gowun Batang';color:var(--navy)">${t}</h2><p id="wm">${MSG[0]}</p><p style="font-size:13px;color:var(--gray)">이 화면을 닫아도 풀이는 계속 작성돼요.</p><div class="save">${esc(location.origin+location.pathname+'?id='+id)}</div></div>`;clearInterval(window._wm);window._wm=setInterval(()=>{const e=document.getElementById('wm');if(e)e.textContent=MSG[++i%MSG.length]},6000)}
+async function poll(){const r=await j('/api/orders/'+id+'/reading');
+ if(r.s===202){if(!document.getElementById('wm'))waiting('풀이를 쓰고 있어요');return setTimeout(poll,5000)}clearInterval(window._wm);
+ if(r.s===500) return app.innerHTML=`<section class="card" style="margin-top:20px"><h2>풀이를 쓰다가 문제가 생겼어요</h2><p>결제는 확인되어 있으니 다시 시도하면 돼요.</p><button class="btn" onclick="retry()">다시 쓰기</button></section>`;
+ if(r.s!==200) return app.innerHTML=`<p class="err">${esc(r.b.error)}</p>`;render(r.b.reading,window._order)}
+async function retry(){await j('/api/orders/'+id+'/retry',{method:'POST'});waiting('풀이를 다시 쓰고 있어요');setTimeout(poll,5000)}
 start();
 </script></body></html>
