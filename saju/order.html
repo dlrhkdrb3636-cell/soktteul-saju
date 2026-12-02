@@ -45,7 +45,7 @@ input[type=text],input[type=tel],input[type=email],input[type=number],select,tex
     </ul></section>
 
   <form class="sd-card" id="f" novalidate><h3>내 정보 입력</h3>
-    <label class="f">이름(닉네임)</label><input type="text" id="name" maxlength="20" placeholder="풀이에서 불러 드릴 이름">
+    <label class="f">이름(닉네임)</label><input type="text" id="nm" maxlength="20" placeholder="풀이에서 불러 드릴 이름">
     <label class="f">성별</label><div class="seg"><label><input type="radio" name="g" value="female" checked><span>여성</span></label><label><input type="radio" name="g" value="male"><span>남성</span></label></div>
     <label class="f">생년월일</label>
     <div class="seg"><label><input type="radio" name="cal" value="solar" checked><span>양력</span></label><label><input type="radio" name="cal" value="lunar"><span>음력</span></label><label><input type="radio" name="cal" value="leap"><span>음력(윤달)</span></label></div>
@@ -102,7 +102,7 @@ f.onsubmit=async e=>{e.preventDefault();err.textContent='';
  if(!/^01\d{8,9}$/.test(phone.value.replace(/-/g,''))) return err.textContent='휴대폰 번호를 확인해 주세요.';
  if(!/^\S+@\S+\.\S+$/.test(email.value)) return err.textContent='이메일을 확인해 주세요.';
  if(!a1.checked||!a2.checked) return err.textContent='필수 항목에 동의해 주세요.';
- const body={product:prod,birth:birth(y.value,m.value,d.value,rv('cal'),sijin.value),profile:{name:name.value.trim(),gender:rv('g')},message:msg.value.trim()};
+ const body={product:prod,birth:birth(y.value,m.value,d.value,rv('cal'),sijin.value),profile:{name:nm.value.trim(),gender:rv('g')},message:msg.value.trim()};
  if(prod==='love'){ if(!py.value||!pm.value||!pd.value) return err.textContent='상대방 생년월일을 입력해 주세요.';
   body.partner={name:pnName.value.trim(),gender:rv('pg'),birth:birth(py.value,pm.value,pd.value,rv('pcal'),psijin.value)}; }
  go.disabled=true;go.textContent='여덟 글자를 계산하고 있어요…';
@@ -118,7 +118,7 @@ pay.onclick=async()=>{err2.textContent='';pay.disabled=true;
  try{localStorage.setItem('sdOrders',JSON.stringify([{id:order.orderId,p:prod,t:Date.now()},...JSON.parse(localStorage.getItem('sdOrders')||'[]')].slice(0,20)))}catch(e){}
  try{const r=await PortOne.requestPayment({storeId:PORTONE.storeId,channelKey:PORTONE.channelKey,paymentId,orderName:pr.name,totalAmount:order.amount,currency:'CURRENCY_KRW',payMethod:'CARD',
    customData:JSON.stringify({orderId:order.orderId}),redirectUrl:back,
-   customer:{fullName:name.value.trim()||'고객',phoneNumber:phone.value.replace(/-/g,''),email:email.value.trim()}});
+   customer:{fullName:nm.value.trim()||'고객',phoneNumber:phone.value.replace(/-/g,''),email:email.value.trim()}});
   if(r&&r.code) throw new Error(r.message||'결제가 취소되었어요.');
   location.href=back+'&paymentId='+encodeURIComponent(paymentId);
  }catch(x){err2.textContent=x.message;pay.disabled=false}};
