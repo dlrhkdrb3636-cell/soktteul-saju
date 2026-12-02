@@ -47,3 +47,9 @@ test('재시작으로 중단된 생성은 실패로 바뀌어 다시 시도할 �
   assert.equal(retry.json.status, 'generating');
   await b.close();
 });
+
+test('접속 주소에서 드라이버와 충돌하는 옵션만 뺀다', async () => {
+  const { cleanUrl } = await import('../src/db.js');
+  const u = cleanUrl('postgresql://u:p@host.neon.tech/neondb?sslmode=require&channel_binding=require');
+  assert.equal(u, 'postgresql://u:p@host.neon.tech/neondb');
+});

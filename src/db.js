@@ -2,8 +2,16 @@
 // 접속 주소(DATABASE_URL)는 환경변수로만 받고 코드에 적지 않는다.
 import pg from 'pg';
 
+// 접속 주소의 sslmode·channel_binding 옵션은 드라이버 버전에 따라 충돌할 수 있어 빼고, 암호화 연결은 아래 ssl 설정으로 켠다.
+export function cleanUrl(url) {
+  const u = new URL(url);
+  u.searchParams.delete('sslmode');
+  u.searchParams.delete('channel_binding');
+  return u.toString();
+}
+
 export function createDb(url, { PoolImpl = pg.Pool } = {}) {
-  const pool = new PoolImpl({ connectionString: url, ssl: { rejectUnauthorized: false }, max: 5 });
+  const pool = new PoolImpl({ connectionString: cleanUrl(url), ssl: { rejectUnauthorized: false }, max: 5 });
   return {
     async init() {
       await pool.query(`CREATE TABLE IF NOT EXISTS orders (
