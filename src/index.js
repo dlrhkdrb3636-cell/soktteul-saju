@@ -1,4 +1,8 @@
+import dns from 'node:dns';
 import { createApp } from './server.js';
+
+// Render는 IPv6로 밖에 못 나가므로, 데이터베이스 주소를 IPv4로 먼저 찾게 한다 (ENETUNREACH 방지)
+dns.setDefaultResultOrder('ipv4first');
 import { mockReader, createAiReader } from './reader.js';
 import { createDb } from './db.js';
 
