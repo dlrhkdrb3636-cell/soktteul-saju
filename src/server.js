@@ -9,8 +9,13 @@ import { mockReader } from './reader.js';
 
 const MAX_BODY = 10 * 1024;
 
+// 카페24 쇼핑몰 화면에서 이 서버를 부르므로, 우리 도메인만 허용한다.
+const ORIGINS = new Set(['https://soktteul.shop', 'https://www.soktteul.shop', 'https://bnm3628.cafe24.com', 'https://m.soktteul.shop']);
+
 function send(res, status, data) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+  if (res.corsOrigin) Object.assign(h, { 'Access-Control-Allow-Origin': res.corsOrigin, Vary: 'Origin' });
+  res.writeHead(status, h);
   res.end(JSON.stringify(data));
 }
 
@@ -51,11 +56,43 @@ function parseProfile(p) {
 }
 
 // store: 주문 저장소. 지금은 메모리(서버 재시작 시 사라짐). 출시 전에 DB로 교체해야 한다.
-export function createApp({ store = new Map(), reader = mockReader, env = process.env } = {}) {
+// 포트원(V2)에 결제 건을 직접 물어봐서, 우리 주문 금액만큼 실제로 결제됐는지 확인한다.
+// 손님 브라우저가 보내는 '결제됐어요'는 믿지 않는다 (금액·상태 위조 방지).
+export async function verifyPortonePayment({ paymentId, secret, fetchImpl = fetch }) {
+  const r = await fetchImpl(`https://api.portone.io/payments/${encodeURIComponent(paymentId)}`, {
+    headers: { Authorization: `PortOne ${secret}` },
+  });
+  if (!r.ok) return { ok: false, error: `결제 조회 실패 (${r.status})` };
+  const p = await r.json();
+  return { ok: true, status: p.status, total: p.amount?.total, orderId: p.customData ? safeJson(p.customData)?.orderId : null };
+}
+const safeJson = (t) => { try { return typeof t === 'string' ? JSON.parse(t) : t; } catch { return null; } };
+
+export function createApp({ store = new Map(), reader = mockReader, env = process.env, verifyPayment = verifyPortonePayment } = {}) {
+  // 결제 확인 후 풀이를 뒤에서 만든다. 신년운세는 몇 분 걸리므로 요청을 붙잡고 있지 않는다.
+  function startReading(order) {
+    if (order.status === 'generating' || order.status === 'done') return;
+    order.status = 'generating';
+    order.paidAt = order.paidAt ?? Date.now();
+    reader({
+      product: order.product, chart: order.chart, partnerChart: order.partnerChart,
+      profile: order.profile, partner: order.partner, message: order.message,
+      yearFlow: order.product === 'newyear' ? getYearFlow(2027) : null,
+      birthYear: order.birthYear,
+    }).then((reading) => { order.reading = reading; order.status = 'done'; })
+      .catch((e) => { console.error('풀이 생성 실패:', e.message); order.status = 'failed'; });
+  }
+
   return http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
+      const currentOrigin = ORIGINS.has(req.headers.origin) ? req.headers.origin : null;
+      res.corsOrigin = currentOrigin; // 요청마다 따로 기억 (동시 요청끼리 섞이지 않게)
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, currentOrigin ? { 'Access-Control-Allow-Origin': currentOrigin, 'Access-Control-Allow-Methods': 'GET,POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : {});
+        return res.end();
+      }
 
       if (req.method === 'GET' && path === '/api/health') return send(res, 200, { ok: true });
 
@@ -103,35 +140,54 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
           profile: pr.value, partner, message, birthYear: v.value.year,
           status: 'pending', reading: null, createdAt: Date.now(),
         });
-        return send(res, 201, { orderId: id, status: 'pending', pillars });
+        const prod = PRODUCTS[body.product];
+        return send(res, 201, { orderId: id, status: 'pending', pillars, product: prod.id, orderName: prod.name, amount: prod.price });
       }
 
-      const m = path.match(/^\/api\/orders\/([0-9a-f-]{36})(\/(reading|mock-pay))?$/);
+      const m = path.match(/^\/api\/orders\/([0-9a-f-]{36})(\/(reading|mock-pay|confirm|retry))?$/);
       if (m) {
         const order = store.get(m[1]);
         if (!order) return send(res, 404, { error: '주문을 찾을 수 없습니다.' });
 
         if (req.method === 'GET' && !m[2]) {
-          return send(res, 200, { orderId: order.id, status: order.status, product: order.product, pillars: order.pillars });
+          return send(res, 200, { orderId: order.id, status: order.status, product: order.product, pillars: order.pillars, name: order.profile.name });
+        }
+
+        // 실제 결제 확인: 포트원에 결제 건을 조회해 상태(PAID)·금액·주문번호가 모두 맞을 때만 풀이를 시작한다.
+        if (req.method === 'POST' && m[3] === 'confirm') {
+          if (order.status !== 'pending' && order.status !== 'failed') return send(res, 200, { orderId: order.id, status: order.status });
+          const body = await readJson(req);
+          const paymentId = typeof body.paymentId === 'string' ? body.paymentId : '';
+          if (!/^[A-Za-z0-9_-]{8,64}$/.test(paymentId)) return send(res, 400, { error: '결제 번호가 올바르지 않습니다.' });
+          if (!env.PORTONE_API_SECRET) return send(res, 503, { error: '결제 확인 설정이 아직 안 되어 있습니다.' });
+          const v = await verifyPayment({ paymentId, secret: env.PORTONE_API_SECRET });
+          const price = PRODUCTS[order.product].price;
+          if (!v.ok) return send(res, 502, { error: v.error });
+          if (v.status !== 'PAID') return send(res, 402, { error: '결제가 완료되지 않았습니다.' });
+          if (v.total !== price || v.orderId !== order.id) return send(res, 409, { error: '결제 금액 또는 주문 정보가 맞지 않습니다.' });
+          order.paymentId = paymentId;
+          startReading(order);
+          return send(res, 200, { orderId: order.id, status: order.status });
+        }
+
+        // 풀이 생성이 실패했을 때 다시 시도 (결제는 이미 확인된 주문만)
+        if (req.method === 'POST' && m[3] === 'retry') {
+          if (order.status !== 'failed' || !order.paidAt) return send(res, 409, { error: '다시 시도할 수 없는 주문입니다.' });
+          startReading(order);
+          return send(res, 200, { orderId: order.id, status: order.status });
         }
 
         // 테스트용 가짜 결제. 실제 결제(포트원) 검증이 붙기 전까지만 켠다. 운영에서는 꺼야 한다.
         if (req.method === 'POST' && m[3] === 'mock-pay') {
           if (env.ALLOW_MOCK_PAY !== '1') return send(res, 403, { error: '가짜 결제는 꺼져 있습니다.' });
-          if (order.status !== 'paid') {
-            order.reading = await reader({
-              product: order.product, chart: order.chart, partnerChart: order.partnerChart,
-              profile: order.profile, partner: order.partner, message: order.message,
-              yearFlow: order.product === 'newyear' ? getYearFlow(2027) : null,
-              birthYear: order.birthYear,
-            });
-            order.status = 'paid';
-          }
+          startReading(order);
           return send(res, 200, { orderId: order.id, status: order.status });
         }
 
         if (req.method === 'GET' && m[3] === 'reading') {
-          if (order.status !== 'paid') return send(res, 402, { error: '결제 후에 확인할 수 있습니다.' });
+          if (order.status === 'generating') return send(res, 202, { status: 'generating' });
+          if (order.status === 'failed') return send(res, 500, { status: 'failed', error: '풀이를 만드는 중 문제가 생겼습니다. 다시 시도해 주세요.' });
+          if (order.status !== 'done') return send(res, 402, { error: '결제 후에 확인할 수 있습니다.' });
           return send(res, 200, { orderId: order.id, reading: order.reading });
         }
       }

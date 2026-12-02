@@ -51,8 +51,9 @@ test('결제 후에는 풀이가 나온다', async () => {
   const s = await start({ ALLOW_MOCK_PAY: '1' });
   const o = await s.call('POST', '/api/orders', { product: 'newyear', birth });
   const pay = await s.call('POST', `/api/orders/${o.json.orderId}/mock-pay`);
-  assert.equal(pay.json.status, 'paid');
-  const r = await s.call('GET', `/api/orders/${o.json.orderId}/reading`);
+  assert.equal(pay.json.status, 'generating');
+  let r;
+  for (let i = 0; i < 50; i++) { r = await s.call('GET', `/api/orders/${o.json.orderId}/reading`); if (r.status !== 202) break; await new Promise((z) => setTimeout(z, 20)); }
   assert.equal(r.status, 200);
   assert.ok(r.json.reading.sections.length > 0);
   await s.close();
