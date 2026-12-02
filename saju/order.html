@@ -113,7 +113,7 @@ f.onsubmit=async e=>{e.preventDefault();err.textContent='';
   f.style.display='none';pre.style.display='block';pre.scrollIntoView({behavior:'smooth'});
  }catch(x){err.textContent=x.message}finally{go.disabled=false;go.textContent='내 사주 확인하고 결제하기'}};
 pay.onclick=async()=>{err2.textContent='';pay.disabled=true;
- const paymentId='sd'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ const paymentId=order.paymentId;
  const back=location.origin+'/saju/result.html?id='+order.orderId;
  try{localStorage.setItem('sdOrders',JSON.stringify([{id:order.orderId,p:prod,t:Date.now()},...JSON.parse(localStorage.getItem('sdOrders')||'[]')].slice(0,20)))}catch(e){}
  try{const r=await PortOne.requestPayment({storeId:PORTONE.storeId,channelKey:PORTONE.channelKey,paymentId,orderName:pr.name,totalAmount:order.amount,currency:'CURRENCY_KRW',payMethod:'CARD',
