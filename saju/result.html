@@ -97,14 +97,14 @@ function renderNewyear(r,o){const c=r.chapters||{};const name=(o&&o.name)||'';do
  h+=tail();app.innerHTML=h}
 
 const DEMO={reading:{summary:"겉으로는 믿음직하고 성실한 사람이지만, 그 안에는 혼자 책임을 삼키며 '나는 누구일까' 묻는 단단하고 섬세한 마음이 있는 분이에요.",sections:[
-{title:'사람들 앞의 나, 내가 쓰는 가면',basis:'월주 을유 (월간 을=정재, 월지 유=겁재), 년간 을=정재, 시간 신=겁재',body:"광규님, 사람들 앞에서는 늘 '이 정도는 제가 할게요' 하는 얼굴로 서 계셨죠. 힘들어도 티 내지 않고 맡은 일을 해내는 거, 그게 얼마나 에너지를 쓰는 일인지 아는 사람은 많지 않아요.\n그 이유는요, 사회적 얼굴을 보여 주는 월주에 을목이 정재로 자리 잡고 있기 때문이에요. 정재는 성실함과 책임, 약속을 지키는 마음이에요."},
-{title:'가면 뒤의 진짜 기질',basis:'일간 경금, 일지 오(정관), 시지 사(편관)',body:"가면을 내려놓은 광규님은 어떤 사람일까요? 일간이 경금이라서, 원래는 잘 벼린 쇠처럼 곧고 의리 있고 결정이 분명한 분이에요.\n다만 쇠는 계속 달구기만 하면 지치니까, 의도적으로 식히는 시간이 꼭 필요해요."},
-{title:'관계에서 반복되는 습관',basis:'을경합, 사해충, 사유 반합, 겁재·정재 배치',body:"관계 안에서 광규님은 '상대가 편하면 됐지' 하며 먼저 맞춰 주고 나중에 혼자 지치는 경우가 많으셨을 거예요.\n그래서 관계에서는 '서운했어요'를 한 문장으로 짧게 말해 보는 연습이 좋아요."},
+{title:'사람들 앞의 나, 내가 쓰는 가면',basis:'월주 을유 (월간 을=정재, 월지 유=겁재), 년간 을=정재, 시간 신=겁재',body:"지은님, 사람들 앞에서는 늘 '이 정도는 제가 할게요' 하는 얼굴로 서 계셨죠. 힘들어도 티 내지 않고 맡은 일을 해내는 거, 그게 얼마나 에너지를 쓰는 일인지 아는 사람은 많지 않아요.\n그 이유는요, 사회적 얼굴을 보여 주는 월주에 을목이 정재로 자리 잡고 있기 때문이에요. 정재는 성실함과 책임, 약속을 지키는 마음이에요."},
+{title:'가면 뒤의 진짜 기질',basis:'일간 경금, 일지 오(정관), 시지 사(편관)',body:"가면을 내려놓은 지은님은 어떤 사람일까요? 일간이 경금이라서, 원래는 잘 벼린 쇠처럼 곧고 의리 있고 결정이 분명한 분이에요.\n다만 쇠는 계속 달구기만 하면 지치니까, 의도적으로 식히는 시간이 꼭 필요해요."},
+{title:'관계에서 반복되는 습관',basis:'을경합, 사해충, 사유 반합, 겁재·정재 배치',body:"관계 안에서 지은님은 '상대가 편하면 됐지' 하며 먼저 맞춰 주고 나중에 혼자 지치는 경우가 많으셨을 거예요.\n그래서 관계에서는 '서운했어요'를 한 문장으로 짧게 말해 보는 연습이 좋아요."},
 {title:'오행으로 보는 마음 돌보는 법',basis:'오행 분포 목2·화2·토0·금3·수1',body:"금이 3으로 가장 많아서 원칙적이고 단호한 기운이 강하고, 토가 0이라 압박이 곧바로 마음에 닿기 쉬워요.\n매일 10분만 '아무 역할도 하지 않는 시간'을 만들어 보세요."}],
-answer:"'나는 과연 누구일까' 하는 물음에 원국은 이렇게 답해 줘요. 책임감 있고 믿을 만한 사람이면서, 쉬어도 되는 사람이기도 해요."},order:{name:'광규',product:'basic',pillars:{year:'을해',month:'을유',day:'경오',hour:'신사'}}};
+answer:"'나는 과연 누구일까' 하는 물음에 원국은 이렇게 답해 줘요. 책임감 있고 믿을 만한 사람이면서, 쉬어도 되는 사람이기도 해요."},order:{name:'지은',product:'basic',pillars:{year:'을해',month:'을유',day:'경오',hour:'신사'}}};
 async function j(p,o){const r=await fetch(API+p,o);let b={};try{b=await r.json()}catch(e){}return{s:r.status,b}}
 async function start(){
- if(q.get('demo')) return render(DEMO.reading,DEMO.order);
+ if(q.get('demo')){render(DEMO.reading,DEMO.order);app.insertAdjacentHTML('afterbegin','<div style="margin:12px 0 0;background:#fff8ea;border:1px dashed #d9bf86;border-radius:12px;padding:10px 14px;font-size:14px;text-align:center"><b>샘플 리포트</b> · 가상 인물로 만든 예시예요. 실제 풀이는 내 생년월일시로 작성돼요.</div>');app.insertAdjacentHTML('beforeend','<a class="btn" href="/saju/order.html?p=basic" style="margin-top:6px">내 사주로 받아 보기</a>');return}
  if(!id){let l=[];try{l=JSON.parse(localStorage.getItem('sdOrders')||'[]')}catch(e){}const N={newyear:'2027 신년운세',basic:'기본 사주',deep:'심화 사주',love:'연애운 + 2인 궁합'};
   return app.innerHTML='<section class="card" style="margin-top:20px"><h2>내 리포트</h2>'+(l.length?l.map(o=>`<p><a href="?id=${esc(o.id)}">${esc(N[o.p]||'풀이')} · ${new Date(o.t).toLocaleDateString('ko-KR')}</a></p>`).join(''):'<p>이 기기에서 결제한 풀이가 아직 없어요.</p>')+'<p style="font-size:13px;color:var(--gray)">다른 기기에서 결제하셨다면 결제 후 받은 주소로 들어와 주세요.</p><a class="btn" href="/#sdProducts">사주 보러 가기</a></section>'}
  if(q.get('code')) return app.innerHTML=`<section class="card" style="margin-top:20px"><h2>결제가 완료되지 않았어요</h2><p>${esc(q.get('message')||'')}</p><a class="btn" href="javascript:history.back()">돌아가기</a></section>`;
