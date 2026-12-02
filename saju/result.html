@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>속뜰사주 · 나의 풀이</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/saju/common.css">
+<style>
+.wait{text-align:center;padding:40px 0}.spin{width:64px;height:64px;border:5px solid var(--line);border-top-color:var(--red);border-radius:50%;margin:20px auto;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.ch{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}
+.ch h2{margin-top:0;border-bottom:2px solid var(--gold);padding-bottom:8px}.ch h4{color:var(--red);margin:18px 0 4px;font-family:'Gowun Batang',serif}
+.grade{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px}
+.bubble{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 14px;margin:8px 0}
+.tbl{width:100%;border-collapse:collapse;text-align:center;font-size:14px}.tbl td,.tbl th{border:1px solid var(--line);padding:6px}.tbl .big{font:700 24px 'Gowun Batang',serif;color:var(--navy)}
+.save{background:#fff8ea;border:1px solid #ead7ae;border-radius:12px;padding:14px;font-size:14px;word-break:break-all}
+.mon{border-top:1px dashed var(--line);padding-top:10px;margin-top:14px}
+</style></head>
+<body><div class="sd-top"><a href="/">속뜰사주</a></div>
+<main class="sd-wrap" id="app"><div class="wait"><div class="spin"></div><p>주문을 확인하고 있어요…</p></div></main>
+<footer class="sd-foot">속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠이며, 참고용입니다.<br>에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810</footer>
+<script>
+const API='https://soktteul-saju.onrender.com';
+const q=new URLSearchParams(location.search);const id=q.get('id');const app=document.getElementById('app');
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const para=t=>esc(t).split(/\n+/).filter(Boolean).map(x=>'<p>'+x+'</p>').join('');
+const MSG=['원국의 여덟 글자를 펼치고 있어요','오행의 균형을 살피고 있어요','올해 들어오는 기운과 원국을 맞춰 보고 있어요','한 달씩 걸어 보며 기회와 조심할 때를 적고 있어요','마지막으로 드릴 편지를 쓰고 있어요'];
+function waiting(title){let i=0;app.innerHTML=`<div class="wait"><div class="spin"></div><h2>${title}</h2><p id="wm">${MSG[0]}</p><p class="sd-note">이 화면을 닫아도 풀이는 계속 작성돼요.<br>아래 주소로 언제든 다시 들어오실 수 있어요.</p><div class="save">${esc(location.origin+location.pathname+'?id='+id)}</div></div>`;
+ clearInterval(window._wm);window._wm=setInterval(()=>{const e=document.getElementById('wm');if(e)e.textContent=MSG[++i%MSG.length]},6000)}
+async function j(path,opt){const r=await fetch(API+path,opt);let b={};try{b=await r.json()}catch(e){}return {s:r.status,b}}
+async function start(){
+ if(!id) return app.innerHTML='<p class="sd-err">주문 번호가 없어요.</p>';
+ if(q.get('code')) return app.innerHTML=`<div class="ch"><h2>결제가 완료되지 않았어요</h2><p>${esc(q.get('message')||'')}</p><a class="sd-btn" href="javascript:history.back()">돌아가기</a></div>`;
+ let o=await j('/api/orders/'+id);
+ if(o.s===404) return app.innerHTML='<div class="ch"><h2>주문을 찾을 수 없어요</h2><p>주소를 다시 확인해 주세요. 문제가 계속되면 고객센터로 문의해 주세요.</p></div>';
+ if(o.b.status==='pending'&&q.get('paymentId')){waiting('결제를 확인하고 있어요');
+  const c=await j('/api/orders/'+id+'/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:q.get('paymentId')})});
+  if(c.s!==200) return app.innerHTML=`<div class="ch"><h2>결제 확인에 실패했어요</h2><p>${esc(c.b.error)}</p><p class="sd-note">결제가 되었는데 이 화면이 보이면 고객센터로 주문 주소를 알려 주세요.</p></div>`;
+  o.b.status=c.b.status}
+ if(o.b.status==='pending') return app.innerHTML='<div class="ch"><h2>아직 결제 전인 주문이에요</h2><a class="sd-btn" href="/saju/order.html?p='+esc(o.b.product)+'">처음부터 다시 하기</a></div>';
+ poll()}
+async function poll(){const r=await j('/api/orders/'+id+'/reading');
+ if(r.s===202){if(!document.getElementById('wm'))waiting('풀이를 쓰고 있어요');return setTimeout(poll,5000)}
+ clearInterval(window._wm);
+ if(r.s===500) return app.innerHTML=`<div class="ch"><h2>풀이를 쓰다가 문제가 생겼어요</h2><p>결제는 확인되어 있으니 다시 시도하면 돼요.</p><button class="sd-btn" onclick="retry()">다시 쓰기</button></div>`;
+ if(r.s!==200) return app.innerHTML=`<div class="ch"><p>${esc(r.b.error)}</p></div>`;
+ render(r.b.reading)}
+async function retry(){await j('/api/orders/'+id+'/retry',{method:'POST'});waiting('풀이를 다시 쓰고 있어요');setTimeout(poll,5000)}
+const L={greeting:'',dayMaster:'',preview:'한 줄 미리보기',gradeTitle:'',gradeDesc:'',features:'올해의 주요 특징과 변화',flow:'흐름',keyword:'올해의 키워드',crisis:'찾아올 수 있는 위기',opportunity:'나에게 찾아오는 기회와 위기',events:'실제로 일어날 수 있는 일',gainPerson:'재물을 가져다줄 사람',lossPerson:'재물을 잃게 할 사람',advice:'조언',constitution:'나의 체질과 건강',caution:'조심할 점',foodsGood:'좋은 음식',foodsAvoid:'피할 음식',exercisesGood:'좋은 운동',exercisesAvoid:'피할 운동',supplements:'챙기면 좋은 것',lifestyle:'생활 습관',timing:'인연이 오는 시기와 장소',charm:'나의 매력',partner:'잘 맞는 사람',reputation:'사회적 위치와 평판',socialAdvice:'현명한 사회생활',monthlyCareer:'달별 직장운',helper:'도움이 되는 사람',decisions:'중요한 결정',decisionsBody:'',exam:'합격운',overall:'',goodMonths:'좋은 달',cautionMonths:'조심할 달',check:'점검할 것',luckyItem:'행운의 아이템',contract:'계약운',sentence:'이달의 한 문장',good:'꼭 잡을 운',bad:'피해 갈 운',answers:'',letter:'',boost:'운을 높이는 법',avoid:'피할 것',when:'시기',places:'장소',months:'달',closing:'',categories:'분야별 등급',subtitle:''};
+function val(v,k){if(v==null||v==='')return'';
+ if(typeof v==='string')return k==='grade'?`<span class="grade">${esc(v)}</span>`:para(v);
+ if(typeof v==='number')return esc(v);
+ if(Array.isArray(v)){if(v.every(x=>typeof x==='number'))return '<p>'+v.map(x=>x+'월').join(', ')+'</p>';if(v.every(x=>typeof x==='string'))return k==='dayMaster'?v.map(x=>`<div class="bubble">${esc(x)}</div>`).join(''):'<ul>'+v.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';return v.map(x=>val(x)).join('')}
+ if(v.title&&v.body)return `<h4>${esc(v.title)}</h4>${para(v.body)}`;
+ if(v.phrase)return `<p><b>“${esc(v.phrase)}”</b></p>${para(v.reason)}`;
+ if(v.q)return `<h4>Q. ${esc(v.q)}</h4>${para(v.a)}`;
+ return Object.entries(v).map(([kk,vv])=>{const lab=L[kk]!==undefined?L[kk]:kk;return (lab?`<h4>${esc(lab)}</h4>`:'')+val(vv,kk)}).join('')}
+function wonguk(d){const t=d&&d.원국표;if(!t)return'';const k=['hour','day','month','year'],lab=['시주','일주','월주','년주'];
+ const row=(f,cls)=>'<tr>'+k.map(x=>`<td class="${cls||''}">${esc(t[x]?.[f]??'-')}</td>`).join('')+'</tr>';
+ return `<div class="ch"><h2>나의 원국표</h2><table class="tbl"><tr>${lab.map(x=>'<th>'+x+'</th>').join('')}</tr>${row('천간십성')}${row('천간','big')}${row('지지','big')}${row('지지십성')}${row('십이운성')}</table>${d.오행비율?'<h4>오행 비율</h4><p>'+Object.entries(d.오행비율).map(([a,b])=>esc(a)+' '+esc(b)+(typeof b==='number'?'%':'')).join(' · ')+'</p>':''}${d.신강신약?'<p>신강·신약: <b>'+esc(d.신강신약)+'</b></p>':''}</div>`}
+const NT=['프롤로그: 안녕하세요, 속뜰입니다','제1장: 올해의 총운','제2장: 재물운','제3장: 건강운','제4장: 애정운','제5장: 직장/명예운','제6장: 학업/계약운','제7장: 12개월 월별 운세','제8장: 길흉육조','제9장: 질문하신 부분, 답변드릴게요'];
+function render(r){let h='';
+ if(r.format==='newyear-v2'){const c=r.chapters||{};
+  h+=`<div class="ch"><h2>${NT[0]}</h2>${val(c.prologue)}</div>`+wonguk(r.data);
+  ['ch1','ch2','ch3','ch4','ch5','ch6'].forEach((k,i)=>{if(c[k])h+=`<div class="ch"><h2>${NT[i+1]}</h2>${val(c[k])}</div>`});
+  if(c.ch7)h+=`<div class="ch"><h2>${NT[7]}</h2>${(c.ch7.months||[]).map(m=>`<div class="mon"><h3>${m.month}월</h3>${val({opportunity:m.opportunity,caution:m.caution,sentence:m.sentence})}</div>`).join('')}</div>`;
+  if(c.ch8)h+=`<div class="ch"><h2>${NT[8]}</h2>${val(c.ch8)}</div>`;
+  if(c.ch9)h+=`<div class="ch"><h2>${NT[9]}</h2>${val(c.ch9)}</div>`;
+ }else{h+=`<div class="ch"><h2>${esc(r.summary||'나의 풀이')}</h2></div>`;
+  (r.sections||[]).forEach(s=>h+=`<div class="ch"><h2>${esc(s.title)}</h2>${s.basis?'<p class="sd-note">근거: '+esc(s.basis)+'</p>':''}${para(s.body)}</div>`);
+  if(r.answer)h+=`<div class="ch"><h2>남겨 주신 말에 대한 답</h2>${para(r.answer)}</div>`}
+ if(r.crisisNotice)h+=`<div class="ch">${para(r.crisisNotice)}</div>`;
+ h+=`<div class="save">이 풀이는 결제일로부터 1년간 아래 주소에서 다시 볼 수 있어요.<br>${esc(location.origin+location.pathname+'?id='+id)}</div>`;
+ app.innerHTML=h;window.scrollTo(0,0)}
+start();
+</script></body></html>
