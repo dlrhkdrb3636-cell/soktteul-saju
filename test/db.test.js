@@ -53,3 +53,13 @@ test('접속 주소에서 드라이버와 충돌하는 옵션만 뺀다', async 
   const u = cleanUrl('postgresql://u:p@host.neon.tech/neondb?sslmode=require&channel_binding=require');
   assert.equal(u, 'postgresql://u:p@host.neon.tech/neondb');
 });
+
+test('보관 기간 삭제 쿼리: 결제 주문 1년, 미결제 7일', async () => {
+  const { createDb } = await import('../src/db.js');
+  let sql = '';
+  class P { constructor() {} async query(q) { sql = q; return { rowCount: 3, rows: [] }; } }
+  const db = createDb('postgresql://u:p@h/db', { PoolImpl: P });
+  assert.equal(await db.purgeExpired(), 3);
+  assert.match(sql, /interval '1 year'/);
+  assert.match(sql, /interval '7 days'/);
+});
