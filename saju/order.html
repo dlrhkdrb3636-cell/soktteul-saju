@@ -77,6 +77,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
 .agree.all{color:var(--txt);border-bottom:1px solid var(--line);padding-bottom:10px}
 .bad{outline:2px solid #FF8A80!important}
 .more{display:grid;gap:10px;margin-top:20px}.more a{text-decoration:none;color:inherit;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}.more img{width:64px;height:64px;border-radius:10px;object-fit:cover}.more b{display:block;color:#fff;font:700 16px 'Gowun Batang',serif}.more small{color:var(--sub);font-size:13px}.more em{margin-left:auto;font-style:normal;color:var(--gold2);font-size:14px;white-space:nowrap}
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}.pm label{cursor:pointer}.pm label.wide{grid-column:1/-1}
+.pm input{display:none}.pm span{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px;background:#10162A;color:var(--txt);font-size:15px}
+.pm i{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:700 14px sans-serif;font-style:normal;color:#fff}
+.pm small{flex-basis:100%;margin-left:38px;margin-top:-4px;font-size:12px;color:var(--sub)}
+.pm label:not(.wide) span{flex-wrap:nowrap;white-space:nowrap;font-size:14.5px;padding:12px 10px}
+.pm input:checked+span{border-color:var(--gold);background:#2A2A2E;box-shadow:inset 0 0 0 1px var(--gold)}
 /* 7. 하단 고정 버튼 */
 .cta{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(21,28,48,.97);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;justify-content:space-between;backdrop-filter:blur(8px)}
 .cta .t{font-size:13px;color:var(--sub);line-height:1.4}.cta .t b{display:block;color:var(--gold2);font:700 16px 'Gowun Batang',serif}
@@ -143,6 +149,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
     <section class="form" id="pre" style="display:none">
       <h3>당신의 여덟 글자</h3><p style="margin:4px 0 12px;font-size:13.5px">태어난 연·월·일·시를 하늘(천간)과 땅(지지) 글자로 바꾼 거예요.</p><div id="pil"></div>
       <p>이 글자들로 <b id="pName2"></b> 풀이를 바로 작성해 드릴게요.</p>
+      <h3 style="margin:26px 0 10px;text-align:left">결제 수단</h3>
+      <div class="pm" id="pmBox">
+        <label><input type="radio" name="pm" value="card" checked><span><i style="background:#3B4A6B">💳</i>신용·체크카드</span></label>
+        <label><input type="radio" name="pm" value="kakao"><span><i style="background:#FEE500;color:#191919">K</i>카카오페이</span></label>
+        <label><input type="radio" name="pm" value="naver"><span><i style="background:#03C75A">N</i>네이버페이</span></label>
+        <label><input type="radio" name="pm" value="toss"><span><i style="background:#0064FF">t</i>토스페이</span></label>
+        <label class="wide"><input type="radio" name="pm" value="bank"><span><i style="background:#7A6A4F">₩</i>무통장입금<small>입금 확인 뒤 풀이가 열려요</small></span></label>
+      </div>
       <p class="sd-err" id="err2"></p>
       <button class="btn" id="pay">결제하기 <span id="pPrice2"></span></button>
     </section></section>
@@ -256,7 +270,10 @@ pay.onclick=async()=>{err2.textContent='';pay.disabled=true;st2.classList.remove
  const paymentId=order.paymentId;
  const back=location.origin+'/saju/result.html?id='+order.orderId;
  try{localStorage.setItem('sdOrders',JSON.stringify([{id:order.orderId,p:prod,t:Date.now()},...JSON.parse(localStorage.getItem('sdOrders')||'[]')].slice(0,20)))}catch(e){}
- try{const r=await PortOne.requestPayment({storeId:PORTONE.storeId,channelKey:PORTONE.channelKey,paymentId,orderName:pr.name,totalAmount:order.amount,currency:'CURRENCY_KRW',payMethod:'CARD',
+ const how=rv('pm');const EP={kakao:'KAKAOPAY',naver:'NAVERPAY',toss:'TOSSPAY'};
+ const due=new Date(Date.now()+864e5);const p2=n=>String(n).padStart(2,'0');
+ const extra=how==='card'?{payMethod:'CARD'}:how==='bank'?{payMethod:'VIRTUAL_ACCOUNT',virtualAccount:{accountExpiry:{dueDate:`${due.getFullYear()}-${p2(due.getMonth()+1)}-${p2(due.getDate())} 23:59:59`}}}:{payMethod:'EASY_PAY',easyPay:{easyPayProvider:EP[how]}};
+ try{const r=await PortOne.requestPayment({storeId:PORTONE.storeId,channelKey:PORTONE.channelKey,paymentId,orderName:pr.name,totalAmount:order.amount,currency:'CURRENCY_KRW',...extra,
    customData:JSON.stringify({orderId:order.orderId}),redirectUrl:back,
    customer:{fullName:nm.value.trim()||'고객',phoneNumber:phone.value.replace(/-/g,''),email:email.value.trim()}});
   if(r&&r.code) throw new Error(r.message||'결제가 취소되었어요.');
