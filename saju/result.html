@@ -81,7 +81,7 @@ const API='https://soktteul-saju.onrender.com';const FACE='https://raw.githubuse
 const q=new URLSearchParams(location.search);const id=q.get('id');const app=document.getElementById('app');
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const para=t=>esc(t).split(/\n+/).filter(Boolean).map(x=>'<p>'+x+'</p>').join('');
-const NUM=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+const NUM=['1','2','3','4','5','6','7','8','9','10','11','12'];
 const SH={갑:'甲',을:'乙',병:'丙',정:'丁',무:'戊',기:'己',경:'庚',신:'辛',임:'壬',계:'癸'},BH={자:'子',축:'丑',인:'寅',묘:'卯',진:'辰',사:'巳',오:'午',미:'未',신:'申',유:'酉',술:'戌',해:'亥'};
 const SE={갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'},BE={인:'목',묘:'목',사:'화',오:'화',진:'토',술:'토',축:'토',미:'토',신:'금',유:'금',해:'수',자:'수'};
 const EC={목:'var(--wood)',화:'var(--fire)',토:'var(--earth)',금:'var(--metal)',수:'var(--water)'};
@@ -90,7 +90,7 @@ function wonguk(p,nm){if(!p)return'';const k=[['hour','시주'],['day','일주']
   const s=v[0],b=v[1];cnt[SE[s]]++;cnt[BE[b]]++;return `<div class="pl${x==='day'?' me':''}"><div class="lab">${l}${x==='day'?' · 나':''}</div><div class="ch" style="background:${EC[SE[s]]}">${SH[s]}<small>${s} · ${SE[s]}</small></div><div class="ch" style="background:${EC[BE[b]]}">${BH[b]}<small>${b} · ${BE[b]}</small></div></div>`}).join('');
  const tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1;
  const EWW={목:'나무',화:'불',토:'흙',금:'쇠',수:'물'};const bars=Object.entries(cnt).map(([e,n])=>`<div class="bar"><b style="color:${EC[e]};width:58px">${EWW[e]}(${e})</b><div class="tr"><i style="width:${Math.max(3,n/tot*100)}%;background:${EC[e]}"></i></div><span>${n}</span></div>`).join('');
- return `<section class="card" id="s-won"><h2><span class="num">原</span>나의 여덟 글자</h2><p style="margin:0 0 12px;font-size:14px;color:var(--gray)">태어난 연·월·일·시를 하늘(천간)과 땅(지지) 글자로 바꾼 표예요.</p>${sdWon(p,{name:nm||''})}<h3 style="margin:18px 0 4px;font-size:16px">내 안의 다섯 기운</h3><div class="bars">${bars}</div></section>`}
+ return `<section class="card" id="s-won"><h2><span class="num">표</span>나의 여덟 글자</h2><p style="margin:0 0 12px;font-size:14px;color:var(--gray)">태어난 연·월·일·시를 하늘(천간)과 땅(지지) 글자로 바꾼 표예요.</p>${sdWon(p,{name:nm||''})}<h3 style="margin:18px 0 4px;font-size:16px">내 안의 다섯 기운</h3><div class="bars">${bars}</div></section>`}
 function section(i,title,basis,body,open){return `<details class="sec" id="s${i}"${open?' open':''}><summary><span class="num">${NUM[i]||i+1}</span><h3>${esc(title)}</h3><span class="arr">▾</span></summary><div class="body">${basis?'<span class="basis">근거 · '+esc(basis)+'</span>':''}${body}</div></details>`}
 function render(r,o){if(r.format==='newyear-v2')return renderNewyear(r,o);const name=(o&&o.name)||'';document.getElementById('topName').textContent=name?name+'님의 풀이':'';
  let h=`<section class="hero"><div class="ttl">${esc({basic:'기본 사주',deep:'심화 사주',love:'연애운 + 2인 궁합',newyear:'2027 신년운세'}[o&&o.product]||'나의 풀이')}</div><h1>${esc(name?name+'님의 속뜰':'당신의 속뜰')}</h1><div class="who"><img src="${FACE}" alt=""><div class="bub">${esc(r.summary||'')}</div></div></section>`;
@@ -98,7 +98,7 @@ function render(r,o){if(r.format==='newyear-v2')return renderNewyear(r,o);const 
  const secs=r.sections||[];
  h+=`<nav class="toc"><a href="#s-won">원국표</a>${secs.map((s,i)=>`<a href="#s${i}">${esc(s.title)}</a>`).join('')}${r.answer?'<a href="#s-ans">남긴 말에 대한 답</a>':''}</nav>`;
  secs.forEach((s,i)=>{let body=para(s.body);const m=s.body&&s.body.match(/[^.?!]*[.?!]$/);h+=section(i,s.title,s.basis,body,i===0)});
- if(r.answer)h+=`<section class="card answer" id="s-ans"><h2><span class="num">答</span>남겨 주신 말에 대한 답</h2>${para(r.answer)}</section>`;
+ if(r.answer)h+=`<section class="card answer" id="s-ans"><h2><span class="num">답</span>남겨 주신 말에 대한 답</h2>${para(r.answer)}</section>`;
  if(r.crisisNotice)h+=`<section class="card">${para(r.crisisNotice)}</section>`;
  h+=tail();app.innerHTML=h;}
 function tail(){return `<div class="save">이 풀이는 결제일로부터 1년간 아래 주소에서 다시 볼 수 있어요.<br><b>${esc(location.origin+'/saju/result.html?id='+(id||'…'))}</b></div><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.origin+'/saju/result.html?id='+id).then(()=>this.textContent='주소를 복사했어요')">이 풀이 주소 복사하기</button>`;
