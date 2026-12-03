@@ -63,7 +63,7 @@ a{color:inherit;text-decoration:none}
 .poster .pr .off{color:#FF7A6E;font-weight:700}.poster .pr s{color:var(--sub);font-size:13px}.poster .pr b{font:700 22px 'Gowun Batang',serif;color:#fff}
 .poster .pr em{margin-left:auto;font-style:normal;font-size:14px;color:#fff;background:linear-gradient(180deg,#D8574D,#B23A32);padding:8px 14px;border-radius:10px;font-weight:700}
 /* 샘플 */
-.stack{position:relative;height:330px;margin-top:24px}
+.stack{position:relative;margin-top:24px;padding-bottom:44px}
 .sheet{position:absolute;background:var(--hanji);color:#2a2622;border-radius:6px;box-shadow:0 10px 26px rgba(0,0,0,.4)}
 .sheet .serif{color:#1F2B45}
 .pil{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
@@ -175,19 +175,15 @@ footer{padding:26px 20px 30px;background:#090D18;color:#8A8597;font-size:12.5px;
  <h2>이렇게 읽어 드려요</h2>
  <p class="lead">한 장씩 넘겨 보는 웹 리포트로, 결제한 화면에서 바로 열려요.</p>
  <div class="stack">
-  <div class="sheet" style="left:34px;right:0;top:20px;height:290px;transform:rotate(3deg);padding:18px">
+  <div class="sheet" style="left:34px;right:0;top:20px;bottom:40px;transform:rotate(3deg);padding:18px">
    <div style="font-size:11px;color:#A3402F;letter-spacing:2px;text-align:right">제7장 · 3월</div>
   </div>
-  <div class="sheet" style="left:0;right:30px;top:0;transform:rotate(-2deg);padding:18px">
+  <div class="sheet" style="position:relative;margin-right:26px;transform:rotate(-1.5deg);padding:16px 12px">
    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <span class="serif" style="font-size:15px;font-weight:700">○○님의 사주 원국</span>
+    <span class="serif" style="font-size:15px;font-weight:700">지은님의 여덟 글자</span>
     <span class="seal" style="width:26px;height:26px;font-size:11px">命</span>
    </div>
-   <div class="pil">
-    <small>時</small><small>日</small><small>月</small><small>年</small>
-    <div class="c">辛<br>巳</div><div class="c me">庚<br>午</div><div class="c">乙<br>酉</div><div class="c">乙<br>亥</div>
-    <small>겁재</small><small>일간</small><small>정재</small><small>정재</small>
-   </div>
+   <div id="sdWonDemo"></div>
    <div style="margin-top:14px;border-top:1px dashed #CFC5AE;padding-top:12px">
     <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span style="font-size:11px;background:#A3402F;color:#fff;padding:1px 6px;border-radius:2px">조심</span><b class="serif" style="font-size:14px">3월 · 기억할 한 문장</b></div>
     <div class="serif" style="font-size:15px">"3월에 오는 그 사람을 조심해"</div>
@@ -233,6 +229,35 @@ footer{padding:26px 20px 30px;background:#090D18;color:#8A8597;font-size:12.5px;
 </nav>
 </div>
 <script>
+/* 읽기 쉬운 원국표: 한자 + 한글 읽기 + 오행(쉬운 말) + 색 */
+function sdWon(p,opt){opt=opt||{};if(!p)return'';
+var SH={갑:'甲',을:'乙',병:'丙',정:'丁',무:'戊',기:'己',경:'庚',신:'辛',임:'壬',계:'癸'},BH={자:'子',축:'丑',인:'寅',묘:'卯',진:'辰',사:'巳',오:'午',미:'未',신:'申',유:'酉',술:'戌',해:'亥'};
+var SE={갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'},BE={인:'목',묘:'목',사:'화',오:'화',진:'토',술:'토',축:'토',미:'토',신:'금',유:'금',해:'수',자:'수'};
+var EW={목:'나무',화:'불',토:'흙',금:'쇠',수:'물'},EC={목:'#4F8A5B',화:'#C4503C',토:'#B98B3E',금:'#7E858C',수:'#2E4A78'};
+var ANI={자:'쥐',축:'소',인:'호랑이',묘:'토끼',진:'용',사:'뱀',오:'말',미:'양',신:'원숭이',유:'닭',술:'개',해:'돼지'};
+var DM={갑:'곧게 뻗은 큰 나무',을:'부드러운 풀과 꽃',병:'환한 태양',정:'따뜻한 촛불',무:'듬직한 큰 산',기:'기름진 논밭',경:'단단한 바위와 쇠',신:'반짝이는 보석',임:'넓은 바다',계:'촉촉한 비와 이슬'};
+var cols=[['hour','시주','태어난 시간'],['day','일주','나 자신'],['month','월주','태어난 달'],['year','년주','태어난 해']];
+function cell(c,stem){if(!c)return '<div class="sw-c sw-x"><b>?</b><span>모름</span><small>&nbsp;</small></div>';var e=stem?SE[c]:BE[c];
+ return '<div class="sw-c" style="background:'+EC[e]+'"><b>'+c+'</b><span>'+(stem?SH[c]:BH[c])+'</span><small>'+EW[e]+'('+e+')</small>'+(!stem&&ANI[c]?'<small>'+ANI[c]+'</small>':'')+'</div>'}
+var g=function(x){var v=p[x];return v?[v[0],v[1]]:null};
+var h='<div class="sw"><div class="sw-g"><div></div>';
+cols.forEach(function(c){h+='<div class="sw-h'+(c[0]==='day'?' me':'')+'"><b>'+c[1]+'</b>'+c[2]+'</div>'});
+h+='<div class="sw-r">천간<small>하늘 기운</small></div>';cols.forEach(function(c){var v=g(c[0]);h+=cell(v&&v[0],1)});
+h+='<div class="sw-r">지지<small>땅 기운</small></div>';cols.forEach(function(c){var v=g(c[0]);h+=cell(v&&v[1],0)});
+h+='</div>';var d=g('day');
+if(d)h+='<p class="sw-me">'+(opt.name?opt.name+'님을':'나를')+' 나타내는 글자는 <b>‘'+d[0]+'’</b>예요.<br>'+DM[d[0]]+'처럼 '+EW[SE[d[0]]]+'('+SE[d[0]]+')의 기운을 타고났어요.</p>';
+h+='<div class="sw-l">'+['목','화','토','금','수'].map(function(e){return '<span><i style="background:'+EC[e]+'"></i>'+EW[e]+'('+e+')</span>'}).join('')+'</div></div>';
+return h}
+var SW_CSS='.sw .sw-h b{color:#1F2B45!important}.sw .sw-h.me b{color:#A8322D!important}.sw p.sw-me{color:#2a2622!important}.sw p.sw-me b{color:#A8322D!important}.sw .sw-h{color:#7a7066!important}.sw{background:#F3EBDD;color:#2a2622;border-radius:14px;padding:14px 10px 12px;text-align:center;font-family:"Gowun Dodum",sans-serif}'
++'.sw-g{display:grid;grid-template-columns:40px repeat(4,1fr);gap:6px;align-items:stretch}'
++'.sw-h{font-size:11px;color:#7a7066;line-height:1.3;padding-bottom:2px}.sw-h b{display:block;font-size:13px;color:#1F2B45}.sw-h.me b{color:#A8322D}.sw-h.me b:after{content:" ★"}'
++'.sw-r{font-size:12px;font-weight:700;color:#1F2B45;display:flex;flex-direction:column;justify-content:center;line-height:1.25}.sw-r small{font-weight:400;font-size:10px;color:#7a7066}'
++'.sw-c{border-radius:10px;color:#fff;padding:7px 0 6px;line-height:1.15}.sw-c b{display:block;font:700 27px "Gowun Batang",serif}.sw-c span{display:block;font:12px "Noto Serif KR",serif;opacity:.75;margin-top:1px}.sw-c small{display:block;font-size:10.5px;opacity:.92;margin-top:2px;}'
++'.sw-x{background:#cfc6b6}.sw-me{margin:12px 4px 4px;font-size:14px;line-height:1.65;color:#2a2622}.sw-me b{color:#A8322D}'
++'.sw-l{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11.5px;color:#5a5249}.sw-l i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px;vertical-align:-1px}';
+(function(){var s=document.createElement('style');s.textContent=SW_CSS;document.head.appendChild(s)})();
+
+document.getElementById('sdWonDemo').innerHTML=sdWon({hour:'신사',day:'경오',month:'을유',year:'을해'},{name:'지은'});
 (function(){
 var op=document.getElementById('sdOpening');
 function close(){op.style.opacity='0';setTimeout(function(){op.style.display='none'},600);try{sessionStorage.setItem('sdSeen','1')}catch(e){}}

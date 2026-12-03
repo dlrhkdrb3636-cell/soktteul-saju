@@ -48,6 +48,35 @@
 <footer class="foot">속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠이며, 참고용입니다.<br>에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810</footer>
 <nav class="tabbar"><a href="/"><b>⌂</b>홈</a><a href="/saju/result.html"><b>❏</b>내 리포트</a><a href="/#sdProducts"><b>☯</b>사주 보기</a><a href="/member/login.html"><b>☺</b>내 정보</a></nav>
 <script>
+/* 읽기 쉬운 원국표: 한자 + 한글 읽기 + 오행(쉬운 말) + 색 */
+function sdWon(p,opt){opt=opt||{};if(!p)return'';
+var SH={갑:'甲',을:'乙',병:'丙',정:'丁',무:'戊',기:'己',경:'庚',신:'辛',임:'壬',계:'癸'},BH={자:'子',축:'丑',인:'寅',묘:'卯',진:'辰',사:'巳',오:'午',미:'未',신:'申',유:'酉',술:'戌',해:'亥'};
+var SE={갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'},BE={인:'목',묘:'목',사:'화',오:'화',진:'토',술:'토',축:'토',미:'토',신:'금',유:'금',해:'수',자:'수'};
+var EW={목:'나무',화:'불',토:'흙',금:'쇠',수:'물'},EC={목:'#4F8A5B',화:'#C4503C',토:'#B98B3E',금:'#7E858C',수:'#2E4A78'};
+var ANI={자:'쥐',축:'소',인:'호랑이',묘:'토끼',진:'용',사:'뱀',오:'말',미:'양',신:'원숭이',유:'닭',술:'개',해:'돼지'};
+var DM={갑:'곧게 뻗은 큰 나무',을:'부드러운 풀과 꽃',병:'환한 태양',정:'따뜻한 촛불',무:'듬직한 큰 산',기:'기름진 논밭',경:'단단한 바위와 쇠',신:'반짝이는 보석',임:'넓은 바다',계:'촉촉한 비와 이슬'};
+var cols=[['hour','시주','태어난 시간'],['day','일주','나 자신'],['month','월주','태어난 달'],['year','년주','태어난 해']];
+function cell(c,stem){if(!c)return '<div class="sw-c sw-x"><b>?</b><span>모름</span><small>&nbsp;</small></div>';var e=stem?SE[c]:BE[c];
+ return '<div class="sw-c" style="background:'+EC[e]+'"><b>'+c+'</b><span>'+(stem?SH[c]:BH[c])+'</span><small>'+EW[e]+'('+e+')</small>'+(!stem&&ANI[c]?'<small>'+ANI[c]+'</small>':'')+'</div>'}
+var g=function(x){var v=p[x];return v?[v[0],v[1]]:null};
+var h='<div class="sw"><div class="sw-g"><div></div>';
+cols.forEach(function(c){h+='<div class="sw-h'+(c[0]==='day'?' me':'')+'"><b>'+c[1]+'</b>'+c[2]+'</div>'});
+h+='<div class="sw-r">천간<small>하늘 기운</small></div>';cols.forEach(function(c){var v=g(c[0]);h+=cell(v&&v[0],1)});
+h+='<div class="sw-r">지지<small>땅 기운</small></div>';cols.forEach(function(c){var v=g(c[0]);h+=cell(v&&v[1],0)});
+h+='</div>';var d=g('day');
+if(d)h+='<p class="sw-me">'+(opt.name?opt.name+'님을':'나를')+' 나타내는 글자는 <b>‘'+d[0]+'’</b>예요.<br>'+DM[d[0]]+'처럼 '+EW[SE[d[0]]]+'('+SE[d[0]]+')의 기운을 타고났어요.</p>';
+h+='<div class="sw-l">'+['목','화','토','금','수'].map(function(e){return '<span><i style="background:'+EC[e]+'"></i>'+EW[e]+'('+e+')</span>'}).join('')+'</div></div>';
+return h}
+var SW_CSS='.sw .sw-h b{color:#1F2B45!important}.sw .sw-h.me b{color:#A8322D!important}.sw p.sw-me{color:#2a2622!important}.sw p.sw-me b{color:#A8322D!important}.sw .sw-h{color:#7a7066!important}.sw{background:#F3EBDD;color:#2a2622;border-radius:14px;padding:14px 10px 12px;text-align:center;font-family:"Gowun Dodum",sans-serif}'
++'.sw-g{display:grid;grid-template-columns:40px repeat(4,1fr);gap:6px;align-items:stretch}'
++'.sw-h{font-size:11px;color:#7a7066;line-height:1.3;padding-bottom:2px}.sw-h b{display:block;font-size:13px;color:#1F2B45}.sw-h.me b{color:#A8322D}.sw-h.me b:after{content:" ★"}'
++'.sw-r{font-size:12px;font-weight:700;color:#1F2B45;display:flex;flex-direction:column;justify-content:center;line-height:1.25}.sw-r small{font-weight:400;font-size:10px;color:#7a7066}'
++'.sw-c{border-radius:10px;color:#fff;padding:7px 0 6px;line-height:1.15}.sw-c b{display:block;font:700 27px "Gowun Batang",serif}.sw-c span{display:block;font:12px "Noto Serif KR",serif;opacity:.75;margin-top:1px}.sw-c small{display:block;font-size:10.5px;opacity:.92;margin-top:2px;}'
++'.sw-x{background:#cfc6b6}.sw-me{margin:12px 4px 4px;font-size:14px;line-height:1.65;color:#2a2622}.sw-me b{color:#A8322D}'
++'.sw-l{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11.5px;color:#5a5249}.sw-l i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px;vertical-align:-1px}';
+(function(){var s=document.createElement('style');s.textContent=SW_CSS;document.head.appendChild(s)})();
+
+
 const API='https://soktteul-saju.onrender.com';const FACE='https://raw.githubusercontent.com/dlrhkdrb3636-cell/soktteul-saju/site-assets/kl_face.jpg';
 const q=new URLSearchParams(location.search);const id=q.get('id');const app=document.getElementById('app');
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -56,16 +85,16 @@ const NUM=['一','二','三','四','五','六','七','八','九','十','十一',
 const SH={갑:'甲',을:'乙',병:'丙',정:'丁',무:'戊',기:'己',경:'庚',신:'辛',임:'壬',계:'癸'},BH={자:'子',축:'丑',인:'寅',묘:'卯',진:'辰',사:'巳',오:'午',미:'未',신:'申',유:'酉',술:'戌',해:'亥'};
 const SE={갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'},BE={인:'목',묘:'목',사:'화',오:'화',진:'토',술:'토',축:'토',미:'토',신:'금',유:'금',해:'수',자:'수'};
 const EC={목:'var(--wood)',화:'var(--fire)',토:'var(--earth)',금:'var(--metal)',수:'var(--water)'};
-function wonguk(p){if(!p)return'';const k=[['hour','시주'],['day','일주'],['month','월주'],['year','년주']];const cnt={목:0,화:0,토:0,금:0,수:0};
+function wonguk(p,nm){if(!p)return'';const k=[['hour','시주'],['day','일주'],['month','월주'],['year','년주']];const cnt={목:0,화:0,토:0,금:0,수:0};
  const cells=k.map(([x,l])=>{const v=p[x];if(!v)return `<div class="pl"><div class="lab">${l}</div><div class="ch" style="background:#cfc6b6">?<small>모름</small></div><div class="ch" style="background:#cfc6b6">?<small>모름</small></div></div>`;
   const s=v[0],b=v[1];cnt[SE[s]]++;cnt[BE[b]]++;return `<div class="pl${x==='day'?' me':''}"><div class="lab">${l}${x==='day'?' · 나':''}</div><div class="ch" style="background:${EC[SE[s]]}">${SH[s]}<small>${s} · ${SE[s]}</small></div><div class="ch" style="background:${EC[BE[b]]}">${BH[b]}<small>${b} · ${BE[b]}</small></div></div>`}).join('');
  const tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1;
- const bars=Object.entries(cnt).map(([e,n])=>`<div class="bar"><b style="color:${EC[e]}">${e}</b><div class="tr"><i style="width:${Math.max(3,n/tot*100)}%;background:${EC[e]}"></i></div><span>${n}</span></div>`).join('');
- return `<section class="card" id="s-won"><h2><span class="num">原</span>나의 원국표</h2><div class="pillars">${cells}</div><div class="bars">${bars}</div></section>`}
+ const EWW={목:'나무',화:'불',토:'흙',금:'쇠',수:'물'};const bars=Object.entries(cnt).map(([e,n])=>`<div class="bar"><b style="color:${EC[e]};width:58px">${EWW[e]}(${e})</b><div class="tr"><i style="width:${Math.max(3,n/tot*100)}%;background:${EC[e]}"></i></div><span>${n}</span></div>`).join('');
+ return `<section class="card" id="s-won"><h2><span class="num">原</span>나의 여덟 글자</h2><p style="margin:0 0 12px;font-size:14px;color:var(--gray)">태어난 연·월·일·시를 하늘(천간)과 땅(지지) 글자로 바꾼 표예요.</p>${sdWon(p,{name:nm||''})}<h3 style="margin:18px 0 4px;font-size:16px">내 안의 다섯 기운</h3><div class="bars">${bars}</div></section>`}
 function section(i,title,basis,body,open){return `<details class="sec" id="s${i}"${open?' open':''}><summary><span class="num">${NUM[i]||i+1}</span><h3>${esc(title)}</h3><span class="arr">▾</span></summary><div class="body">${basis?'<span class="basis">근거 · '+esc(basis)+'</span>':''}${body}</div></details>`}
 function render(r,o){if(r.format==='newyear-v2')return renderNewyear(r,o);const name=(o&&o.name)||'';document.getElementById('topName').textContent=name?name+'님의 풀이':'';
  let h=`<section class="hero"><div class="ttl">${esc({basic:'기본 사주',deep:'심화 사주',love:'연애운 + 2인 궁합',newyear:'2027 신년운세'}[o&&o.product]||'나의 풀이')}</div><h1>${esc(name?name+'님의 속뜰':'당신의 속뜰')}</h1><div class="who"><img src="${FACE}" alt=""><div class="bub">${esc(r.summary||'')}</div></div></section>`;
- h+=wonguk(o&&o.pillars);
+ h+=wonguk(o&&o.pillars,name);
  const secs=r.sections||[];
  h+=`<nav class="toc"><a href="#s-won">원국표</a>${secs.map((s,i)=>`<a href="#s${i}">${esc(s.title)}</a>`).join('')}${r.answer?'<a href="#s-ans">남긴 말에 대한 답</a>':''}</nav>`;
  secs.forEach((s,i)=>{let body=para(s.body);const m=s.body&&s.body.match(/[^.?!]*[.?!]$/);h+=section(i,s.title,s.basis,body,i===0)});
@@ -86,7 +115,7 @@ function val(v,k){if(v==null||v==='')return'';
 const NT=['프롤로그: 안녕하세요, 속뜰입니다','제1장: 올해의 총운','제2장: 재물운','제3장: 건강운','제4장: 애정운','제5장: 직장/명예운','제6장: 학업/계약운','제7장: 12개월 월별 운세','제8장: 길흉육조','제9장: 질문하신 부분, 답변드릴게요'];
 function renderNewyear(r,o){const c=r.chapters||{};const name=(o&&o.name)||'';document.getElementById('topName').textContent=name?name+'님의 풀이':'';
  let h=`<section class="hero"><div class="ttl">2027 신년운세</div><h1>${esc(name?name+'님의 정미년':'당신의 정미년')}</h1><div class="who"><img src="${FACE}" alt=""><div class="bub">${esc(r.summary||'')}</div></div></section>`;
- h+=wonguk(o&&o.pillars);
+ h+=wonguk(o&&o.pillars,name);
  const parts=[];if(c.prologue)parts.push([NT[0],val(c.prologue)]);
  ['ch1','ch2','ch3','ch4','ch5','ch6'].forEach((k,i)=>{if(c[k])parts.push([NT[i+1],val(c[k])])});
  if(c.ch7)parts.push([NT[7],(c.ch7.months||[]).map(m=>`<div class="quote" style="margin-top:18px">${m.month}월</div>${val({opportunity:m.opportunity,caution:m.caution,sentence:m.sentence})}`).join('')]);

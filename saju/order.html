@@ -72,13 +72,18 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
 .pillars small{display:block;font:12px 'Gowun Dodum';color:#7a7066}
 #pre{text-align:center}#pre p{color:var(--sub)}#pre b{color:var(--gold2)}
 .foot{text-align:center;font-size:12px;color:#6d6a63;padding:30px 20px 110px}
+.safe{margin:0 0 6px;padding:10px 12px;border-radius:10px;background:#10162A;font-size:13px;color:var(--sub);line-height:1.6}
+.help{margin:6px 2px 0;font-size:12.5px;color:var(--sub)}
+.agree.all{color:var(--txt);border-bottom:1px solid var(--line);padding-bottom:10px}
+.bad{outline:2px solid #FF8A80!important}
+.more{display:grid;gap:10px;margin-top:20px}.more a{text-decoration:none;color:inherit;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}.more img{width:64px;height:64px;border-radius:10px;object-fit:cover}.more b{display:block;color:#fff;font:700 16px 'Gowun Batang',serif}.more small{color:var(--sub);font-size:13px}.more em{margin-left:auto;font-style:normal;color:var(--gold2);font-size:14px;white-space:nowrap}
 /* 7. 하단 고정 버튼 */
 .cta{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(21,28,48,.97);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;justify-content:space-between;backdrop-filter:blur(8px)}
 .cta .t{font-size:13px;color:var(--sub);line-height:1.4}.cta .t b{display:block;color:var(--gold2);font:700 16px 'Gowun Batang',serif}
 .cta a{flex:none;background:linear-gradient(180deg,#D8574D,#B23A32);color:#fff;text-decoration:none;font:700 16px 'Gowun Batang',serif;padding:12px 20px;border-radius:12px}
 </style></head>
 <body>
-<header class="top" id="hdr"><a href="/"><span class="seal">印</span>속뜰사주</a><a class="back" href="/#sdProducts">다른 상품 보기</a></header>
+<header class="top" id="hdr"><a href="/"><span style="font:400 22px sans-serif;color:var(--gold2);margin-right:2px">‹</span><span class="seal">印</span>속뜰사주</a><a class="back" href="/#sdProducts">다른 상품 보기</a></header>
 <main class="wrap">
   <section class="hero"><img id="pImg" alt="">
     <div class="in"><div class="badges"><span>50% 할인</span><span class="g" id="pTime2"></span></div>
@@ -109,39 +114,71 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
   <section class="sec" id="formSec"><span class="eyebrow">내 사주 보기</span><h2>생년월일을 알려 주세요</h2>
     <div class="steps"><span class="on" id="st1">① 정보 입력</span><span id="st2">② 여덟 글자 확인</span><span id="st3">③ 결제·풀이</span></div>
     <form class="form" id="f" novalidate>
+      <p class="safe">🔒 입력하신 정보는 풀이 작성에만 쓰여요. 결제하지 않은 정보는 7일 뒤, 결제한 풀이는 1년 뒤 자동으로 지워집니다.</p>
       <label class="f" style="margin-top:0">이름(닉네임)</label><input type="text" id="nm" maxlength="20" placeholder="풀이에서 불러 드릴 이름">
       <label class="f">성별</label><div class="seg"><label><input type="radio" name="g" value="female" checked><span>여성</span></label><label><input type="radio" name="g" value="male"><span>남성</span></label></div>
       <label class="f">생년월일</label>
       <div class="seg"><label><input type="radio" name="cal" value="solar" checked><span>양력</span></label><label><input type="radio" name="cal" value="lunar"><span>음력</span></label><label><input type="radio" name="cal" value="leap"><span>윤달</span></label></div>
-      <div class="row" style="margin-top:8px"><input type="number" id="y" placeholder="1995" min="1900" max="2050"><input type="number" id="m" placeholder="월" min="1" max="12"><input type="number" id="d" placeholder="일" min="1" max="31"></div>
-      <label class="f">태어난 시간</label><select id="sijin"></select>
+      <input type="text" inputmode="numeric" id="bd" maxlength="10" placeholder="예) 1995.10.06 (숫자 8자리)" style="margin-top:8px"><input type="hidden" id="y"><input type="hidden" id="m"><input type="hidden" id="d">
+      <label class="f">태어난 시간</label><select id="sijin"></select><p class="help">몰라도 괜찮아요. 시간 없이도 여섯 글자로 풀어 드려요.</p>
       <div id="partnerBox" style="display:none"><h3 style="margin-top:28px">상대방 정보</h3>
         <label class="f">이름(닉네임)</label><input type="text" id="pnName" maxlength="20">
         <label class="f">성별</label><div class="seg"><label><input type="radio" name="pg" value="male" checked><span>남성</span></label><label><input type="radio" name="pg" value="female"><span>여성</span></label></div>
         <label class="f">생년월일</label>
         <div class="seg"><label><input type="radio" name="pcal" value="solar" checked><span>양력</span></label><label><input type="radio" name="pcal" value="lunar"><span>음력</span></label><label><input type="radio" name="pcal" value="leap"><span>윤달</span></label></div>
-        <div class="row" style="margin-top:8px"><input type="number" id="py" placeholder="1995"><input type="number" id="pm" placeholder="월"><input type="number" id="pd" placeholder="일"></div>
+        <input type="text" inputmode="numeric" id="pbd" maxlength="10" placeholder="예) 1996.03.21 (숫자 8자리)" style="margin-top:8px"><input type="hidden" id="py"><input type="hidden" id="pm"><input type="hidden" id="pd">
         <label class="f">태어난 시간</label><select id="psijin"></select></div>
       <label class="f">하고 싶은 말 (선택, 300자)</label><textarea id="msg" maxlength="300" rows="4" placeholder="요즘 마음에 걸리는 일을 적어 주시면 마지막 장에서 답해 드려요."></textarea>
-      <label class="f">휴대폰 번호 (결제 확인용)</label><input type="tel" id="phone" placeholder="01012345678">
-      <label class="f">이메일 (결제 영수증용)</label><input type="email" id="email" placeholder="you@example.com">
-      <div style="margin-top:16px">
+      <label class="f">휴대폰 번호</label><input type="tel" id="phone" inputmode="numeric" placeholder="01012345678"><p class="help">결제 확인에만 써요. 광고 문자는 보내지 않아요.</p>
+      <label class="f">이메일</label><input type="email" id="email" placeholder="you@example.com"><p class="help">결제 영수증을 받을 주소예요.</p>
+      <div style="margin-top:18px">
+        <label class="agree all"><input type="checkbox" id="aAll"> <b>아래 내용에 모두 동의합니다</b></label>
         <label class="agree"><input type="checkbox" id="a1"> [필수] 풀이 작성을 위한 개인정보(이름, 성별, 생년월일시, 연락처) 수집·이용 및 국외 이전(리포트 서버·보관: 싱가포르, AI 풀이 작성: 미국)에 동의합니다. <a href="/member/privacy.html" target="_blank">자세히</a></label>
         <label class="agree"><input type="checkbox" id="a2"> [필수] 풀이 작성이 시작되면 청약철회가 제한됨을 확인했습니다.</label>
+        <label class="agree"><input type="checkbox" id="remember"> [선택] 이 기기에 내 정보 기억하기 (다음 주문 때 자동 입력)</label>
       </div>
       <p class="sd-err" id="err"></p>
       <button class="btn" id="go" type="submit">내 사주 확인하기</button>
     </form>
     <section class="form" id="pre" style="display:none">
-      <h3>당신의 여덟 글자</h3><div class="pillars" id="pil"></div>
+      <h3>당신의 여덟 글자</h3><p style="margin:4px 0 12px;font-size:13.5px">태어난 연·월·일·시를 하늘(천간)과 땅(지지) 글자로 바꾼 거예요.</p><div id="pil"></div>
       <p>이 글자들로 <b id="pName2"></b> 풀이를 바로 작성해 드릴게요.</p>
       <p class="sd-err" id="err2"></p>
       <button class="btn" id="pay">결제하기 <span id="pPrice2"></span></button>
     </section></section>
+  <section class="sec alt"><span class="eyebrow">함께 보면 좋은</span><h2>다른 마음도<br>들여다볼까요?</h2><div class="more" id="pMore"></div></section>
 </main>
 <footer class="foot">속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠이며, 참고용입니다.<br>에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810</footer>
 <div class="cta" id="cta"><div class="t"><b id="ctaName"></b><span id="ctaPrice"></span></div><a href="#formSec" id="ctaBtn">지금 받아 보기</a></div>
 <script>
+/* 읽기 쉬운 원국표: 한자 + 한글 읽기 + 오행(쉬운 말) + 색 */
+function sdWon(p,opt){opt=opt||{};if(!p)return'';
+var SH={갑:'甲',을:'乙',병:'丙',정:'丁',무:'戊',기:'己',경:'庚',신:'辛',임:'壬',계:'癸'},BH={자:'子',축:'丑',인:'寅',묘:'卯',진:'辰',사:'巳',오:'午',미:'未',신:'申',유:'酉',술:'戌',해:'亥'};
+var SE={갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'},BE={인:'목',묘:'목',사:'화',오:'화',진:'토',술:'토',축:'토',미:'토',신:'금',유:'금',해:'수',자:'수'};
+var EW={목:'나무',화:'불',토:'흙',금:'쇠',수:'물'},EC={목:'#4F8A5B',화:'#C4503C',토:'#B98B3E',금:'#7E858C',수:'#2E4A78'};
+var ANI={자:'쥐',축:'소',인:'호랑이',묘:'토끼',진:'용',사:'뱀',오:'말',미:'양',신:'원숭이',유:'닭',술:'개',해:'돼지'};
+var DM={갑:'곧게 뻗은 큰 나무',을:'부드러운 풀과 꽃',병:'환한 태양',정:'따뜻한 촛불',무:'듬직한 큰 산',기:'기름진 논밭',경:'단단한 바위와 쇠',신:'반짝이는 보석',임:'넓은 바다',계:'촉촉한 비와 이슬'};
+var cols=[['hour','시주','태어난 시간'],['day','일주','나 자신'],['month','월주','태어난 달'],['year','년주','태어난 해']];
+function cell(c,stem){if(!c)return '<div class="sw-c sw-x"><b>?</b><span>모름</span><small>&nbsp;</small></div>';var e=stem?SE[c]:BE[c];
+ return '<div class="sw-c" style="background:'+EC[e]+'"><b>'+c+'</b><span>'+(stem?SH[c]:BH[c])+'</span><small>'+EW[e]+'('+e+')</small>'+(!stem&&ANI[c]?'<small>'+ANI[c]+'</small>':'')+'</div>'}
+var g=function(x){var v=p[x];return v?[v[0],v[1]]:null};
+var h='<div class="sw"><div class="sw-g"><div></div>';
+cols.forEach(function(c){h+='<div class="sw-h'+(c[0]==='day'?' me':'')+'"><b>'+c[1]+'</b>'+c[2]+'</div>'});
+h+='<div class="sw-r">천간<small>하늘 기운</small></div>';cols.forEach(function(c){var v=g(c[0]);h+=cell(v&&v[0],1)});
+h+='<div class="sw-r">지지<small>땅 기운</small></div>';cols.forEach(function(c){var v=g(c[0]);h+=cell(v&&v[1],0)});
+h+='</div>';var d=g('day');
+if(d)h+='<p class="sw-me">'+(opt.name?opt.name+'님을':'나를')+' 나타내는 글자는 <b>‘'+d[0]+'’</b>예요.<br>'+DM[d[0]]+'처럼 '+EW[SE[d[0]]]+'('+SE[d[0]]+')의 기운을 타고났어요.</p>';
+h+='<div class="sw-l">'+['목','화','토','금','수'].map(function(e){return '<span><i style="background:'+EC[e]+'"></i>'+EW[e]+'('+e+')</span>'}).join('')+'</div></div>';
+return h}
+var SW_CSS='.sw .sw-h b{color:#1F2B45!important}.sw .sw-h.me b{color:#A8322D!important}.sw p.sw-me{color:#2a2622!important}.sw p.sw-me b{color:#A8322D!important}.sw .sw-h{color:#7a7066!important}.sw{background:#F3EBDD;color:#2a2622;border-radius:14px;padding:14px 10px 12px;text-align:center;font-family:"Gowun Dodum",sans-serif}'
++'.sw-g{display:grid;grid-template-columns:40px repeat(4,1fr);gap:6px;align-items:stretch}'
++'.sw-h{font-size:11px;color:#7a7066;line-height:1.3;padding-bottom:2px}.sw-h b{display:block;font-size:13px;color:#1F2B45}.sw-h.me b{color:#A8322D}.sw-h.me b:after{content:" ★"}'
++'.sw-r{font-size:12px;font-weight:700;color:#1F2B45;display:flex;flex-direction:column;justify-content:center;line-height:1.25}.sw-r small{font-weight:400;font-size:10px;color:#7a7066}'
++'.sw-c{border-radius:10px;color:#fff;padding:7px 0 6px;line-height:1.15}.sw-c b{display:block;font:700 27px "Gowun Batang",serif}.sw-c span{display:block;font:12px "Noto Serif KR",serif;opacity:.75;margin-top:1px}.sw-c small{display:block;font-size:10.5px;opacity:.92;margin-top:2px;}'
++'.sw-x{background:#cfc6b6}.sw-me{margin:12px 4px 4px;font-size:14px;line-height:1.65;color:#2a2622}.sw-me b{color:#A8322D}'
++'.sw-l{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11.5px;color:#5a5249}.sw-l i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px;vertical-align:-1px}';
+(function(){var s=document.createElement('style');s.textContent=SW_CSS;document.head.appendChild(s)})();
+
 const API='https://soktteul-saju.onrender.com';
 const PORTONE={storeId:'store-ba8e8717-0c99-4bc9-9b0a-40bb6a189725',channelKey:'channel-key-da7928a0-a0ab-47c3-9da3-c8bf04af4882'};
 const P={
@@ -184,25 +221,35 @@ pvTabs.onclick=e=>{if(e.target.dataset.i)showPv(+e.target.dataset.i)};showPv(0);
 pImg.src='https://raw.githubusercontent.com/dlrhkdrb3636-cell/soktteul-saju/site-assets/saju/'+({newyear:'p_new',basic:'p_basic',deep:'p_deep',love:'p_love_couple'}[prod])+'.jpg';document.title='속뜰사주 · '+pr.name;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){[...pWho.children].forEach((b,i)=>setTimeout(()=>b.classList.add('show'),i*350));io.disconnect()}}),{threshold:.3});io.observe(pWho);
 addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>200),{passive:true});
-const SJ=[['','태어난 시간을 몰라요'],['joja','조자시 (00:00~01:29)'],['chuk','축시 (01:30~03:29)'],['in','인시 (03:30~05:29)'],['myo','묘시 (05:30~07:29)'],['jin','진시 (07:30~09:29)'],['sa','사시 (09:30~11:29)'],['o','오시 (11:30~13:29)'],['mi','미시 (13:30~15:29)'],['sin','신시 (15:30~17:29)'],['yu','유시 (17:30~19:29)'],['sul','술시 (19:30~21:29)'],['hae','해시 (21:30~23:29)'],['yaja','야자시 (23:30~23:59)']];
+const SJ=[['','모름 / 선택 안 함'],['joja','새벽 00:00 ~ 01:29 (조자시)'],['chuk','새벽 01:30 ~ 03:29 (축시)'],['in','새벽 03:30 ~ 05:29 (인시)'],['myo','아침 05:30 ~ 07:29 (묘시)'],['jin','아침 07:30 ~ 09:29 (진시)'],['sa','오전 09:30 ~ 11:29 (사시)'],['o','낮 11:30 ~ 13:29 (오시)'],['mi','오후 13:30 ~ 15:29 (미시)'],['sin','오후 15:30 ~ 17:29 (신시)'],['yu','저녁 17:30 ~ 19:29 (유시)'],['sul','저녁 19:30 ~ 21:29 (술시)'],['hae','밤 21:30 ~ 23:29 (해시)'],['yaja','밤 23:30 ~ 23:59 (야자시)']];
 for(const s of [sijin,psijin]) s.innerHTML=SJ.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 if(prod==='love') partnerBox.style.display='block';
 const rv=n=>document.querySelector(`input[name=${n}]:checked`).value;
 const birth=(y,m,d,cal,sj)=>{const b={year:+y,month:+m,day:+d,isLunar:cal!=='solar',isLeapMonth:cal==='leap'};if(sj)b.sijin=sj;else b.hour=null;return b};
+const fmt=el=>{let v=el.value.replace(/\D/g,'').slice(0,8);el.value=v.length>6?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6):v.length>4?v.slice(0,4)+'.'+v.slice(4):v};
+const split=(el,Y,M,D)=>{const v=el.value.replace(/\D/g,'');Y.value=v.length===8?v.slice(0,4):'';M.value=v.length===8?+v.slice(4,6):'';D.value=v.length===8?+v.slice(6):''};
+const okDate=(Y,M,D)=>{const y=+Y.value,m=+M.value,d=+D.value;return y>=1900&&y<=2050&&m>=1&&m<=12&&d>=1&&d<=31};
+bd.oninput=()=>fmt(bd);pbd.oninput=()=>fmt(pbd);
+aAll.onchange=()=>{a1.checked=a2.checked=aAll.checked};a1.onchange=a2.onchange=()=>{aAll.checked=a1.checked&&a2.checked};
+const bad=(el,msg)=>{document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));el.classList.add('bad');el.scrollIntoView({behavior:'smooth',block:'center'});err.textContent=msg;return false};
+try{const me=JSON.parse(localStorage.getItem('sdMe')||'null');if(me){nm.value=me.nm||'';bd.value=me.bd||'';sijin.value=me.sj||'';phone.value=me.phone||'';email.value=me.email||'';document.querySelector(`input[name=g][value=${me.g}]`).checked=true;document.querySelector(`input[name=cal][value=${me.cal}]`).checked=true;remember.checked=true}}catch(e){}
+const MORE={newyear:['2027 신년운세','12개월을 한 달씩 미리','p_new'],basic:['기본 사주','나는 어떤 사람일까','p_basic'],deep:['심화 사주','반복되는 관계 패턴','p_deep'],love:['연애운 + 2인 궁합','그 사람과 나의 궁합','p_love_couple']};
+pMore.innerHTML=Object.keys(MORE).filter(k=>k!==prod).map(k=>`<a href="/saju/order.html?p=${k}"><img src="https://raw.githubusercontent.com/dlrhkdrb3636-cell/soktteul-saju/site-assets/saju/img/${MORE[k][2]}.jpg" alt=""><div><b>${MORE[k][0]}</b><small>${MORE[k][1]}</small></div><em>${won(P[k].price)} ›</em></a>`).join('');
 let order=null;
-f.onsubmit=async e=>{e.preventDefault();err.textContent='';
- if(!y.value||!m.value||!d.value) return err.textContent='생년월일을 입력해 주세요.';
- if(!/^01\d{8,9}$/.test(phone.value.replace(/-/g,''))) return err.textContent='휴대폰 번호를 확인해 주세요.';
- if(!/^\S+@\S+\.\S+$/.test(email.value)) return err.textContent='이메일을 확인해 주세요.';
- if(!a1.checked||!a2.checked) return err.textContent='필수 항목에 동의해 주세요.';
+f.onsubmit=async e=>{e.preventDefault();err.textContent='';document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
+ split(bd,y,m,d);if(prod==='love')split(pbd,py,pm,pd);
+ if(!okDate(y,m,d)) return bad(bd,'생년월일을 숫자 8자리로 입력해 주세요. 예) 19951006');
+ if(!/^01\d{8,9}$/.test(phone.value.replace(/-/g,''))) return bad(phone,'휴대폰 번호를 확인해 주세요.');
+ if(!/^\S+@\S+\.\S+$/.test(email.value)) return bad(email,'이메일을 확인해 주세요.');
+ if(!a1.checked||!a2.checked) return bad(a1.checked?a2:a1,'필수 항목에 동의해 주세요.');
  const body={product:prod,birth:birth(y.value,m.value,d.value,rv('cal'),sijin.value),profile:{name:nm.value.trim(),gender:rv('g')},message:msg.value.trim()};
- if(prod==='love'){ if(!py.value||!pm.value||!pd.value) return err.textContent='상대방 생년월일을 입력해 주세요.';
+ if(prod==='love'){ if(!okDate(py,pm,pd)) return bad(pbd,'상대방 생년월일을 숫자 8자리로 입력해 주세요.');
   body.partner={name:pnName.value.trim(),gender:rv('pg'),birth:birth(py.value,pm.value,pd.value,rv('pcal'),psijin.value)}; }
  go.disabled=true;go.textContent='여덟 글자를 계산하고 있어요…';
  try{const r=await fetch(API+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
   if(!r.ok) throw new Error(j.error||'주문을 만들지 못했어요.');order=j;
-  const lab=['시','일','월','년'],k=['hour','day','month','year'];
-  pil.innerHTML=k.map((x,i)=>{const p=j.pillars[x];return `<div>${p?p[0]+'<br>'+p[1]:'?<br>?'}<small>${lab[i]}주</small></div>`}).join('');
+  pil.innerHTML=sdWon(j.pillars,{name:nm.value.trim()});
+  if(remember.checked){try{localStorage.setItem('sdMe',JSON.stringify({nm:nm.value,g:rv('g'),cal:rv('cal'),bd:bd.value,sj:sijin.value,phone:phone.value,email:email.value}))}catch(e){}}else{try{localStorage.removeItem('sdMe')}catch(e){}}
   f.style.display='none';pre.style.display='block';st1.classList.remove('on');st2.classList.add('on');ctaBtn.href='#pre';ctaBtn.textContent='결제하기';pre.scrollIntoView({behavior:'smooth'});
  }catch(x){err.textContent=x.message}finally{go.disabled=false;go.textContent='내 사주 확인하기'}};
 pay.onclick=async()=>{err2.textContent='';pay.disabled=true;st2.classList.remove('on');st3.classList.add('on');
