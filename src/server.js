@@ -64,7 +64,9 @@ export async function verifyPortonePayment({ paymentId, secret, fetchImpl = fetc
   });
   if (!r.ok) return { ok: false, error: `결제 조회 실패 (${r.status})` };
   const p = await r.json();
-  return { ok: true, id: p.id, status: p.status, total: p.amount?.total, orderId: p.customData ? safeJson(p.customData)?.orderId ?? null : null };
+  // 무통장입금(가상계좌)은 입금 전까지 '발급됨' 상태라서, 손님에게 보여 줄 계좌 정보만 골라 둔다
+  const va = p.method && p.method.accountNumber ? { bank: p.method.bank ?? null, accountNumber: p.method.accountNumber, remitteeName: p.method.remitteeName ?? null, expiredAt: p.method.expiredAt ?? null } : null;
+  return { ok: true, id: p.id, status: p.status, total: p.amount?.total, orderId: p.customData ? safeJson(p.customData)?.orderId ?? null : null, virtualAccount: va };
 }
 const safeJson = (t) => { try { return typeof t === 'string' ? JSON.parse(t) : t; } catch { return null; } };
 
@@ -184,9 +186,13 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
           const v = await verifyPayment({ paymentId, secret: env.PORTONE_API_SECRET });
           const price = PRODUCTS[order.product].price;
           if (!v.ok) return send(res, 502, { error: v.error });
-          if (v.status !== 'PAID') return send(res, 402, { error: '결제가 완료되지 않았습니다.' });
           // 결제 번호가 이 주문 것이고(서버가 정해 준 번호, 또는 결제에 담긴 주문번호가 일치) 금액이 맞아야 한다
           const sameOrder = paymentId === order.paymentId || v.orderId === order.id;
+          // 무통장입금: 계좌만 발급되고 아직 입금 전. 주문은 그대로 두고 입금할 계좌를 알려 준다 (입금 뒤 다시 확인하면 풀이 시작)
+          if (v.status === 'VIRTUAL_ACCOUNT_ISSUED' && sameOrder && v.total === price) {
+            return send(res, 202, { orderId: order.id, status: 'awaiting_deposit', amount: price, virtualAccount: v.virtualAccount });
+          }
+          if (v.status !== 'PAID') return send(res, 402, { error: '결제가 완료되지 않았습니다.' });
           if (v.total !== price || !sameOrder) {
             console.error('결제 불일치:', JSON.stringify({ total: v.total, price, idMatch: paymentId === order.paymentId, orderIdMatch: v.orderId === order.id, hasOrderId: v.orderId != null }));
             return send(res, 409, { error: '결제 금액 또는 주문 정보가 맞지 않습니다.' });

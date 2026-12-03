@@ -54,3 +54,24 @@ test('우리 도메인에서 온 요청만 브라우저 호출을 허용한다',
   assert.equal(b.headers.get('access-control-allow-origin'), null);
   await s.close();
 });
+
+test('무통장입금은 입금 전엔 계좌를 알려 주고, 입금 뒤 다시 확인하면 풀이를 시작한다', async () => {
+  let ret;
+  const s = await start(async () => ret);
+  const o = await s.call('POST', '/api/orders', order);
+  const id = o.json.orderId;
+  const va = { bank: 'KOOKMIN', accountNumber: '12345678901234', remitteeName: '에디프라', expiredAt: '2026-12-04T14:59:59Z' };
+  ret = { ok: true, status: 'VIRTUAL_ACCOUNT_ISSUED', total: 29900, orderId: id, virtualAccount: va };
+  const w = await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: o.json.paymentId });
+  assert.equal(w.status, 202);
+  assert.equal(w.json.status, 'awaiting_deposit');
+  assert.equal(w.json.virtualAccount.accountNumber, '12345678901234');
+  assert.equal((await s.call('GET', `/api/orders/${id}/reading`)).status, 402);
+  // 금액이 다르면 계좌 정보도 주지 않는다
+  ret = { ok: true, status: 'VIRTUAL_ACCOUNT_ISSUED', total: 100, orderId: id, virtualAccount: va };
+  assert.equal((await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: o.json.paymentId })).status, 402);
+  ret = { ok: true, status: 'PAID', total: 29900, orderId: id };
+  const ok = await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: o.json.paymentId });
+  assert.equal(ok.json.status, 'generating');
+  await s.close();
+});
