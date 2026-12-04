@@ -134,7 +134,7 @@ const DEMO={reading:{summary:"겉으로는 믿음직하고 성실한 사람이�
 answer:"'나는 과연 누구일까' 하는 물음에 원국은 이렇게 답해 줘요. 책임감 있고 믿을 만한 사람이면서, 쉬어도 되는 사람이기도 해요."},order:{name:'지은',product:'basic',pillars:{year:'을해',month:'을유',day:'경오',hour:'신사'}}};
 async function j(p,o){const r=await fetch(API+p,o);let b={};try{b=await r.json()}catch(e){}return{s:r.status,b}}
 async function start(){
- if(q.get('demo')){render(DEMO.reading,DEMO.order);app.insertAdjacentHTML('afterbegin','<div style="margin:12px 0 0;background:#fff8ea;border:1px dashed #d9bf86;border-radius:12px;padding:10px 14px;font-size:14px;text-align:center"><b>샘플 리포트</b> · 가상 인물로 만든 예시예요. 실제 풀이는 내 생년월일시로 작성돼요.</div>');app.insertAdjacentHTML('beforeend','<a class="btn" href="/saju/order.html?p=basic" style="margin-top:6px">내 사주로 받아 보기</a>');return}
+ if(q.get('demo')){render(DEMO.reading,DEMO.order);app.insertAdjacentHTML('afterbegin','<div style="margin:12px 0 0;background:#fff8ea;border:1px dashed #d9bf86;border-radius:12px;padding:10px 14px;font-size:14px;text-align:center;color:#2a2622"><b>샘플 리포트</b> · 가상 인물로 만든 예시예요. 실제 풀이는 내 생년월일시로 작성돼요.</div>');app.insertAdjacentHTML('beforeend','<a class="btn" href="/saju/order.html?p=basic" style="margin-top:6px">내 사주로 받아 보기</a>');return}
  if(!id){let l=[];try{l=JSON.parse(localStorage.getItem('sdOrders')||'[]')}catch(e){}const N={newyear:'2027 신년운세',basic:'기본 사주',deep:'심화 사주',love:'연애운 + 2인 궁합'};
   app.innerHTML='<div class="wait"><div class="spin"></div><p>결제한 리포트를 찾고 있어요</p></div>';
   // 결제가 확인된 주문만 보여 준다 (결제창만 열고 안 한 것, 무통장 입금 전인 것은 빼고)
