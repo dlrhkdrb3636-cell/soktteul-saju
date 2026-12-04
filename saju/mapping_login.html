@@ -70,3 +70,27 @@
     </div>
     <p class="sdk-note">카카오 계정 정보는 가입과 로그인에만 쓰여요.</p>
 </div>
+
+<!-- 같은 이메일로 가입된 아이디가 없으면(= 처음 온 손님) 고르는 화면 없이 바로 카카오 가입을 진행한다.
+     카카오톡 앱 안 브라우저에서 되풀이되는 카페24 알려진 문제를 막으려고 한 번만 자동으로 누른다. -->
+<div id="sdkAuto" style="display:none;position:fixed;inset:0;z-index:60;background:#0E1322;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#ECE5D5;font-size:16px">
+ <div style="width:40px;height:40px;border:3px solid #2C3654;border-top-color:#D9B877;border-radius:50%;animation:sdkspin 1s linear infinite"></div>
+ <p style="margin:0">카카오 계정으로 가입하고 있어요</p>
+</div>
+<style>@keyframes sdkspin{to{transform:rotate(360deg)}}</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ setTimeout(function(){
+  var pick=document.querySelector('.kakao_login .selectBox');
+  var hasId=pick&&!pick.classList.contains('displaynone')&&pick.querySelector('input[type=radio][value]:not([value=""])');
+  var btn=document.querySelector('.kakao_login .btnKakaoJoin');
+  var done=false;try{done=sessionStorage.getItem('sdKakaoAuto')==='1'}catch(e){}
+  if(!hasId&&btn&&!done){
+   try{sessionStorage.setItem('sdKakaoAuto','1')}catch(e){}
+   var w=document.getElementById('sdkAuto');w.style.display='flex';
+   btn.click();
+   setTimeout(function(){w.style.display='none'},8000);
+  }
+ },400);
+});
+</script>
