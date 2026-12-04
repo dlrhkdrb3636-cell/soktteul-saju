@@ -57,6 +57,13 @@
 #sdmWrap .sdl .btnLogin{width:100%!important}
 #sdmWrap .sdl-guest,#sdmWrap .sdl-guest *{color:var(--txt)}#sdmWrap .sdl-guest b{color:#fff!important}#sdmWrap .sdl-guest small{color:var(--sub)!important}#sdmWrap .sdl-guest em{color:var(--gold2)!important}
 #sdmWrap .sdl-hero p,#sdmWrap .sdl-fast,#sdmWrap .sdl-or{color:var(--sub)!important}#sdmWrap .sdl-note{color:#6d6a63!important}
+#sdmWrap .sdl-card{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:18px;padding:22px 18px;text-align:center}
+#sdmWrap .sdl-hi{display:block;font:700 20px 'Gowun Batang',serif!important;color:#fff!important}
+#sdmWrap .sdl-card p{margin:6px 0 18px;color:var(--sub)!important;font-size:14px}
+#sdmWrap .sdl-go,#sdmWrap .sdl-go2{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;font:700 16px 'Gowun Batang',serif!important;text-decoration:none!important;margin-top:8px}
+#sdmWrap .sdl-go{background:linear-gradient(180deg,#D8574D,#B23A32)!important;color:#fff!important}
+#sdmWrap .sdl-go2{border:1px solid var(--gold);color:var(--gold2)!important}
+#sdmWrap .sdl-links{margin-top:16px;font-size:13.5px}#sdmWrap .sdl-links a{color:var(--sub)!important;text-decoration:none}#sdmWrap .sdl-links span{margin:0 8px;color:var(--line)!important}
 </style>
 
 <div class="sdl">
@@ -64,6 +71,17 @@
   <div class="sdl-mask"><img src="https://raw.githubusercontent.com/dlrhkdrb3636-cell/soktteul-saju/site-assets/kl_face.jpg" alt="속뜰 안내자"></div>
   <h1>가면을 내려놓고,<br>속뜰로 들어오세요</h1>
   <p>카카오·네이버로 3초 만에 시작하세요.</p>
+ </div>
+
+ <!-- 로그인한 상태에서만 보이는 칸 (카페24 로그인 상태 모듈) -->
+ <div module="Layout_stateLogon" class="sdl-on">
+  <div class="sdl-card">
+   <b class="sdl-hi">{$name}님, 반가워요</b>
+   <p>로그인되어 있어요.</p>
+   <a class="sdl-go" href="/saju/result.html">내 리포트 보기</a>
+   <a class="sdl-go2" href="/#sdProducts">사주 보러 가기</a>
+   <div class="sdl-links"><a href="/member/modify.html">회원정보 수정</a><span>·</span><a href="{$action_logout}">로그아웃</a></div>
+  </div>
  </div>
 
  <!-- ##module_info #MyShop #LoginSingup #login -->
@@ -118,6 +136,12 @@
 
 <script>
 document.addEventListener('DOMContentLoaded',function(){
+ var on=document.querySelector('.sdl-on');
+ if(on&&!on.classList.contains('displaynone')&&on.offsetParent!==null){
+  var h=document.querySelector('.sdl-hero h1');if(h)h.innerHTML='다시 오셨네요';
+  ['.sdl-hero p','.sdl-guest','.sdl-note'].forEach(function(q){var e=document.querySelector(q);if(e)e.style.display='none'});
+  var hi=document.querySelector('.sdl-hi');if(hi&&/\{\$|^님/.test(hi.textContent.trim()))hi.textContent='반가워요';
+ }
  setTimeout(function(){
   var i=document.getElementById('member_id');if(i)i.placeholder='아이디';
   var p=document.getElementById('member_passwd');if(p)p.placeholder='비밀번호';
