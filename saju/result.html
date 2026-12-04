@@ -4,12 +4,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#1F2B45;--ink:#2a2622;--hanji:#F3EBDD;--paper:#FFFDF8;--red:#A8322D;--gold:#B8935A;--line:#E3D8C3;--gray:#7a7066;--wood:#5B8C5A;--fire:#C4503C;--earth:#BE965A;--metal:#8E949A;--water:#3F6496}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--hanji);color:var(--ink);font-family:'Gowun Dodum',sans-serif;line-height:1.85;word-break:keep-all}
-.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#080B15;color:#ECE5D5;font-family:'Gowun Dodum',sans-serif;line-height:1.85;word-break:keep-all}
+.top{position:sticky;top:0;z-index:20;background:rgba(14,19,34,.95);border-bottom:1px solid #2C3654;backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 18px;max-width:480px;margin:0 auto}
 .top a{color:#fff;text-decoration:none;font:700 19px 'Gowun Batang',serif;display:flex;align-items:center;gap:8px}.seal{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:#A3402F;color:#F8F5EE;border-radius:3px;font:700 11px/1.05 'Gowun Batang',serif;writing-mode:vertical-rl;box-shadow:inset 0 0 0 2px #A3402F,inset 0 0 0 3px rgba(248,245,238,.55);border:0}.word{font-family:'Gowun Batang',serif;font-size:15px;font-weight:400;letter-spacing:6px;color:#EFEBE1}
 .top small{opacity:.8;font-size:12px}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px 110px}
-.hero{position:relative;margin:0 -16px;background:linear-gradient(180deg,#1F2B45 0%,#2c3a5c 70%,var(--hanji) 100%);padding:30px 22px 26px;color:#fff;text-align:center;overflow:hidden}
+.wrap{max-width:480px;margin:0 auto;padding:0 16px 110px;background:#0E1322;min-height:100vh}
+.card,.sec,.card *,.sec *{color:var(--ink)}.card h2,.sec h3{color:var(--navy)!important}.card .err{color:var(--red)!important}
+.hero{position:relative;margin:0 -16px;background:radial-gradient(120% 70% at 50% 0%,#1C2644 0%,#0E1322 75%);padding:30px 22px 26px;color:#fff;text-align:center;overflow:hidden}
 .hero .ttl{font:700 14px 'Gowun Dodum';letter-spacing:.2em;color:#E8D9A8}.hero h1{font:700 27px/1.4 'Gowun Batang',serif;margin:6px 0 18px;color:#fff}
 .hero .who{display:flex;align-items:flex-end;gap:12px;text-align:left}
 .hero img{width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid #E8D9A8;flex:none}
@@ -20,8 +21,8 @@
 .pl .lab{font-size:12px;color:var(--gray)}.pl .ch{border-radius:12px;padding:8px 0 6px;margin-top:6px;color:#fff;font:700 30px/1.1 'Noto Serif KR',serif}.pl .ch small{display:block;font:12px 'Gowun Dodum';opacity:.9;margin-top:2px}
 .pl.me .lab{color:var(--red);font-weight:700}
 .bars{margin-top:16px}.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px}.bar b{width:22px}.bar .tr{flex:1;height:12px;background:#efe6d6;border-radius:99px;overflow:hidden}.bar .tr i{display:block;height:100%;border-radius:99px}.bar span{width:26px;text-align:right;color:var(--gray)}
-.toc{position:sticky;top:50px;z-index:10;margin:0 -16px;padding:10px 16px;background:rgba(243,235,221,.95);backdrop-filter:blur(6px);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
-.toc a{flex:none;font-size:13px;padding:6px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--navy);text-decoration:none}
+.toc{position:sticky;top:56px;z-index:10;margin:0 -16px;padding:10px 16px;background:rgba(14,19,34,.95);backdrop-filter:blur(6px);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;font-size:13px;padding:6px 12px;border-radius:99px;background:transparent;border:1px solid #2C3654;color:#A39B8B;text-decoration:none}
 .sec{background:var(--paper);border:1px solid var(--line);border-radius:18px;margin:16px 0;overflow:hidden}
 .sec summary{list-style:none;cursor:pointer;padding:18px 20px;display:flex;gap:12px;align-items:center}
 .sec summary::-webkit-details-marker{display:none}
@@ -36,17 +37,17 @@
 .btn{display:block;text-align:center;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 17px 'Gowun Batang',serif;padding:15px;text-decoration:none;cursor:pointer;width:100%}
 .btn.sub{background:#fff;color:var(--navy);border:1px solid var(--navy);margin-top:10px}
 .more{display:grid;grid-template-columns:1fr 1fr;gap:10px}.more a{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--navy);font:700 15px 'Gowun Batang',serif}.more a small{display:block;font:12px 'Gowun Dodum';color:var(--gray);margin-top:4px}
-.wait{text-align:center;padding:50px 0}.spin{width:60px;height:60px;border:5px solid var(--line);border-top-color:var(--red);border-radius:50%;margin:20px auto;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
-.tabbar{position:fixed;bottom:0;left:0;right:0;background:#FBF7EF;border-top:1px solid #D9D0BC;display:grid;grid-template-columns:repeat(4,1fr);z-index:30}
-.tabbar a{text-align:center;padding:9px 0 11px;font-size:11px;color:var(--gray);text-decoration:none}.tabbar a b{display:block;font-size:18px;line-height:1.2;color:var(--navy)}
-.foot{text-align:center;font-size:12px;color:var(--gray);padding:24px 16px 90px}
+.wait{text-align:center;padding:50px 0;color:#ECE5D5}.wait h2{color:#fff!important}.spin{width:60px;height:60px;border:5px solid var(--line);border-top-color:var(--red);border-radius:50%;margin:20px auto;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:64px;background:rgba(21,28,48,.97);border-top:1px solid #2C3654;display:grid;grid-template-columns:repeat(4,1fr);z-index:30}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:#A39B8B;text-decoration:none}.tabbar a.on{color:#F2DFAE}
+.foot{text-align:center;font-size:12px;color:#6d6a63;padding:24px 16px 90px;max-width:480px;margin:0 auto;background:#0E1322}
 .err{color:var(--red);font-weight:700}
 </style></head>
 <body>
-<header class="top"><a href="/"><span class="seal">속뜰</span><span class="word">속뜰사주</span></a><small id="topName"></small></header>
+<header class="top"><a href="javascript:history.length>1?history.back():location.href='/'" style="font:400 26px sans-serif;color:#F2DFAE;width:32px" aria-label="뒤로가기">‹</a><a href="/"><span class="seal">속뜰</span><span class="word">속뜰사주</span></a><a href="/" style="font:14px 'Gowun Dodum';color:#F2DFAE;width:32px;justify-content:flex-end">홈</a><small id="topName" style="display:none"></small></header>
 <main class="wrap" id="app"><div class="wait"><div class="spin"></div><p>주문을 확인하고 있어요…</p></div></main>
 <footer class="foot">속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠이며, 참고용입니다.<br>에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810</footer>
-<nav class="tabbar"><a href="/"><b>⌂</b>홈</a><a href="/saju/result.html"><b>❏</b>내 리포트</a><a href="/#sdProducts"><b>☯</b>사주 보기</a><a href="/member/login.html"><b>☺</b>내 정보</a></nav>
+<nav class="tabbar" aria-label="하단 메뉴"><a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>홈</a><a href="/saju/result.html" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/></svg>내 리포트</a><a href="/#sdProducts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>사주 보기</a><a href="/member/login.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>마이</a></nav>
 <script>
 /* 읽기 쉬운 원국표: 한자 + 한글 읽기 + 오행(쉬운 말) + 색 */
 function sdWon(p,opt){opt=opt||{};if(!p)return'';
