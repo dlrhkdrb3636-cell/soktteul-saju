@@ -1,19 +1,14 @@
-<!--@layout(/layout/basic/layout.html)-->
+<!--@layout(/layout/basic/sd_member.html)-->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
 <style>
-/* 카페24 기본 머리글·바닥글 등은 숨기고, 속뜰사주 화면만 보이게 */
-#layout>*{display:none!important}#layout>#wrap{display:block!important}
-#contents>.xans-layout-mobileaction,#contents>span[module]{display:none!important}
-html,body{background:#0E1322!important}
-#wrap,#container,#contents{background:transparent!important;margin:0!important;padding:0!important;max-width:none!important;width:auto!important;min-height:0!important}
-.sdl{--bg:#0E1322;--card:#1A2238;--line:#2C3654;--gold:#D9B877;--gold2:#F2DFAE;--txt:#ECE5D5;--sub:#A39B8B;max-width:480px;margin:0 auto;min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#1C2644 0%,var(--bg) 60%);color:var(--txt);font-family:'Gowun Dodum',sans-serif;word-break:keep-all;padding:0 22px 40px;box-sizing:border-box}
+.sdl{--bg:#0E1322;--card:#1A2238;--line:#2C3654;--gold:#D9B877;--gold2:#F2DFAE;--txt:#ECE5D5;--sub:#A39B8B;color:var(--txt);padding:0 2px 10px;box-sizing:border-box}
 .sdl *{box-sizing:border-box}
 .sdl-top{display:flex;justify-content:space-between;align-items:center;height:56px}
 .sdl-top a{color:var(--gold2);text-decoration:none;font-size:14px}
 .sdl-top .b{font:400 24px sans-serif;line-height:1}
 .sdl-logo{display:flex;align-items:center;gap:8px;color:#fff!important;font:700 17px 'Gowun Batang',serif!important}
 .sdl-seal{display:inline-grid;place-items:center;width:26px;height:26px;border:2px solid var(--gold);color:var(--gold);border-radius:4px;font:700 12px serif}
-.sdl-hero{text-align:center;padding:34px 0 26px}
+.sdl-hero{text-align:center;padding:22px 0 26px}
 .sdl-mask{width:76px;height:76px;margin:0 auto 16px;border-radius:50%;border:2px solid var(--gold);overflow:hidden;box-shadow:0 0 0 6px rgba(217,184,119,.08)}.sdl-mask img{width:100%;height:100%;object-fit:cover;object-position:top}
 .sdl h1{font:700 26px/1.4 'Gowun Batang',serif!important;color:#fff!important;margin:0 0 8px!important}
 .sdl-hero p{margin:0;color:var(--sub);font-size:14.5px;line-height:1.65}
@@ -59,12 +54,6 @@ html,body{background:#0E1322!important}
 </style>
 
 <div class="sdl">
- <div class="sdl-top">
-  <a class="b" href="javascript:history.length>1?history.back():location.href='/'" aria-label="뒤로가기">‹</a>
-  <a class="sdl-logo" href="/"><span class="sdl-seal">印</span>속뜰사주</a>
-  <a href="/" aria-label="홈">홈</a>
- </div>
-
  <div class="sdl-hero">
   <div class="sdl-mask"><img src="https://raw.githubusercontent.com/dlrhkdrb3636-cell/soktteul-saju/site-assets/kl_face.jpg" alt="속뜰 안내자"></div>
   <h1>가면을 내려놓고,<br>속뜰로 들어오세요</h1>

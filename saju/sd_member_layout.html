@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta http-equiv="Cache-Control" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>속뜰사주</title>
+    <!-- 속뜰사주 회원 화면 전용 레이아웃: 카페24 기능(스크립트·기본 CSS)은 그대로 쓰고, 머리글·바닥글·색만 속뜰사주로 바꾼다 -->
+    <!--@css(/layout/basic/css/common.css)-->
+    <!--@css(/layout/basic/css/layout.css)-->
+    <!--@css(/layout/basic/css/ec-base-ui.css)-->
+    <!--@css(/layout/basic/css/ec-base-tooltip.css)-->
+    <!--@css(/layout/basic/css/ec-base-help.css)-->
+    <!--@css(/layout/basic/css/ec-base-tab.css)-->
+    <!--@css(/layout/basic/css/ec-base-button.css)-->
+    <!--@css(/layout/basic/css/ec-base-box.css)-->
+    <!--@css(/layout/basic/css/ec-base-table.css)-->
+    <!--@css(/layout/basic/css/ec-base-desc.css)-->
+    <!--@css(/layout/basic/css/ec-base-layer.css)-->
+    <!--@css(/layout/basic/css/custom.css)-->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!--@js(/layout/basic/js/basic.js)-->
+    <!--@js(/js/common.js)-->
+    <!--@js(/js/login_redirect.js)-->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
+    <style>
+    :root{--sd-bg:#0E1322;--sd-bg2:#151C30;--sd-card:#1A2238;--sd-line:#2C3654;--sd-gold:#D9B877;--sd-gold2:#F2DFAE;--sd-txt:#ECE5D5;--sd-sub:#A39B8B;--sd-red:#C9483F}
+    html,body{background:#080B15!important;margin:0}
+    body,body *{font-family:'Gowun Dodum',sans-serif!important;word-break:keep-all}
+    .sdm{max-width:480px;margin:0 auto;min-height:100vh;background:radial-gradient(120% 40% at 50% 0%,#1C2644 0%,var(--sd-bg) 60%);color:var(--sd-txt);padding-bottom:84px;box-sizing:border-box}
+    .sdm-top{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;height:56px;padding:0 18px;background:rgba(14,19,34,.94);border-bottom:1px solid var(--sd-line);backdrop-filter:blur(8px)}
+    .sdm-top a{color:var(--sd-gold2)!important;text-decoration:none;font-size:14px}
+    .sdm-top .b{font:400 26px sans-serif!important;line-height:1;width:32px}
+    .sdm-logo{display:flex;align-items:center;gap:8px;color:#fff!important;font:700 17px 'Gowun Batang',serif!important}
+    .sdm-seal{display:inline-grid;place-items:center;width:26px;height:26px;border:2px solid var(--sd-gold);color:var(--sd-gold);border-radius:4px;font:700 12px serif!important}
+    #sdmWrap{padding:8px 20px 20px}
+    #sdmWrap,#sdmWrap p,#sdmWrap li,#sdmWrap td,#sdmWrap th,#sdmWrap label,#sdmWrap span,#sdmWrap strong,#sdmWrap div{color:var(--sd-txt)}
+    #sdmWrap .path,#sdmWrap .xans-layout-mobileaction,#sdmWrap .ec-base-step{display:none!important}
+    /* 제목 */
+    #sdmWrap .titleArea{margin:22px 0 18px!important;padding:0!important;text-align:left!important;border:0!important}
+    #sdmWrap .titleArea h2,#sdmWrap h2,#sdmWrap h3.boxTitle,#sdmWrap .boxTitle{font-family:'Gowun Batang',serif!important;color:#fff!important;font-size:24px!important;font-weight:700!important;line-height:1.4!important;text-align:left!important;margin:0 0 12px!important}
+    #sdmWrap h3,#sdmWrap h4{font-family:'Gowun Batang',serif!important;color:var(--sd-gold2)!important}
+    #sdmWrap .titleArea p,#sdmWrap .desc,#sdmWrap .ec-base-help,#sdmWrap .ec-base-help li,#sdmWrap .ec-base-help p,#sdmWrap .txtInfo,#sdmWrap .txtDesc,#sdmWrap .gIndent10{color:var(--sd-sub)!important}
+    #sdmWrap a{color:var(--sd-gold2)}
+    /* 상자·표 */
+    #sdmWrap .ec-base-box,#sdmWrap .ec-base-box.typeThin,#sdmWrap .ec-base-box.typeMember{background:var(--sd-card)!important;border:1px solid var(--sd-line)!important;border-radius:16px!important;padding:18px 16px!important;margin:0 0 16px!important;max-width:none!important;width:auto!important;box-shadow:none!important}
+    #sdmWrap .ec-base-table table,#sdmWrap table{background:transparent!important;border:0!important;width:100%!important}
+    #sdmWrap .ec-base-table{border:0!important;margin:0 0 16px!important}
+    #sdmWrap .ec-base-table th,#sdmWrap .ec-base-table td,#sdmWrap table th,#sdmWrap table td{background:transparent!important;border-color:var(--sd-line)!important;color:var(--sd-txt)!important;padding:12px 6px!important}
+    #sdmWrap .ec-base-table th{color:var(--sd-gold2)!important;font-weight:700!important}
+    #sdmWrap .ec-base-table.typeWrite tr{border-bottom:1px solid var(--sd-line)}
+    @media(max-width:600px){#sdmWrap .ec-base-table.typeWrite th,#sdmWrap .ec-base-table.typeWrite td{display:block!important;width:auto!important;border:0!important;padding:6px 0!important}#sdmWrap .ec-base-table.typeWrite tr{display:block;padding:10px 0}#sdmWrap .ec-base-table colgroup{display:none}}
+    /* 입력칸 */
+    #sdmWrap input[type=text],#sdmWrap input[type=password],#sdmWrap input[type=email],#sdmWrap input[type=tel],#sdmWrap input[type=number],#sdmWrap select,#sdmWrap textarea{background:#10162A!important;color:var(--sd-txt)!important;border:1px solid var(--sd-line)!important;border-radius:12px!important;min-height:48px!important;padding:0 14px!important;font-size:16px!important;box-sizing:border-box!important;max-width:100%}
+    #sdmWrap textarea{padding:12px 14px!important}
+    #sdmWrap input:focus,#sdmWrap select:focus,#sdmWrap textarea:focus{outline:2px solid var(--sd-gold)!important;border-color:var(--sd-gold)!important}
+    #sdmWrap input::placeholder{color:#6d6a63!important}
+    #sdmWrap input[type=checkbox],#sdmWrap input[type=radio]{accent-color:#C9483F;width:18px;height:18px;vertical-align:-3px}
+    #sdmWrap label.ePlaceholder{border:0!important;padding:0!important;height:auto!important;background:none!important}
+    /* 약관 스크롤 상자 */
+    #sdmWrap .agreeArea,#sdmWrap .ec-base-agree{background:transparent!important;border:0!important}
+    #sdmWrap .agreeArea .content,#sdmWrap .ec-base-agree .content,#sdmWrap .agreeArea .contents,#sdmWrap .content-box,#sdmWrap .fr-view{background:#10162A!important;color:var(--sd-sub)!important;border:1px solid var(--sd-line)!important;border-radius:12px!important}
+    #sdmWrap .agreeArea .content *,#sdmWrap .ec-base-agree .content *{color:var(--sd-sub)!important;background:transparent!important}
+    /* 버튼 */
+    #sdmWrap .btnSubmit,#sdmWrap .btnSubmitFix,#sdmWrap .btnLogin,#sdmWrap .btnEm,#sdmWrap button[type=submit],#sdmWrap a.btnSubmit{display:inline-flex!important;align-items:center;justify-content:center;min-height:54px!important;padding:0 22px!important;border-radius:14px!important;border:0!important;background:linear-gradient(180deg,#D8574D,#B23A32)!important;color:#fff!important;font:700 17px 'Gowun Batang',serif!important;text-decoration:none!important;box-shadow:0 8px 22px rgba(201,72,63,.3)}
+    #sdmWrap .btnNormal,#sdmWrap .btnBasic,#sdmWrap .btnNormalFix,#sdmWrap .btnBasicFix,#sdmWrap .btnLine,#sdmWrap button:not([type=submit]):not(.btnSubmit){background:transparent!important;color:var(--sd-gold2)!important;border:1px solid var(--sd-gold)!important;border-radius:12px!important;min-height:44px;padding:0 16px!important;font-weight:700!important;text-decoration:none!important}
+    #sdmWrap .ec-base-button{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0!important;padding:0!important;border:0!important;background:none!important}
+    #sdmWrap .ec-base-button>*{flex:1 1 auto;margin:0!important;float:none!important}
+    #sdmWrap .ec-base-button.gColumn>*,#sdmWrap .ec-base-button .gRight,#sdmWrap .ec-base-button .gLeft{float:none!important;position:static!important}
+    #sdmWrap .icoRequired,#sdmWrap img[alt="필수"]{filter:invert(.6) sepia(1) hue-rotate(-30deg) saturate(4)}
+    #sdmWrap .displaynone{display:none!important}
+    /* 바닥 */
+    .sdm-foot{padding:24px 20px;color:#6d6a63;font-size:12px;line-height:1.7;text-align:center}
+    .sdm-tab{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:64px;background:rgba(21,28,48,.97);border-top:1px solid var(--sd-line);display:grid;grid-template-columns:repeat(4,1fr);z-index:50}
+    .sdm-tab a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--sd-sub)!important;text-decoration:none;font-size:11px}
+    .sdm-tab a.on{color:var(--sd-gold2)!important}
+    </style>
+</head>
+<body>
+<div id="layout">
+<div class="sdm">
+    <div class="sdm-top">
+        <a class="b" href="javascript:history.length>1?history.back():location.href='/'" aria-label="뒤로가기">‹</a>
+        <a class="sdm-logo" href="/"><span class="sdm-seal">印</span>속뜰사주</a>
+        <a href="/" aria-label="홈" style="width:32px;text-align:right">홈</a>
+    </div>
+    <div id="wrap">
+        <div id="container" role="main">
+            <div id="contents">
+                <div id="sdmWrap">
+                <!--@contents-->
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="sdm-foot">에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810<br>대전광역시 서구 계룡로 320 (갈마동) 궁전빌라 204호 · bnm3628@naver.com<br><a href="/member/agreement.html" style="color:inherit">이용약관</a> · <a href="/member/privacy.html" style="color:inherit">개인정보처리방침</a></div>
+    <nav class="sdm-tab" aria-label="하단 메뉴">
+        <a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>홈</a>
+        <a href="/saju/result.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/></svg>내 리포트</a>
+        <a href="/#sdProducts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>사주 보기</a>
+        <a href="/member/login.html" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>마이</a>
+    </nav>
+</div>
+
+<!-- 결제를 위한 필수 영역 (카페24 기본) -->
+<div id="progressPaybar" style="display:none;">
+    <div id="progressPaybarBackground" class="layerProgress"></div>
+    <div id="progressPaybarView"><div class="box"><p class="txt">결제 진행 중입니다. 결제가 끝날 때까지 창을 닫지 마세요.</p></div></div>
+</div>
+<div id="layoutDimmed" class="dimmed"></div>
+</div>
+
+<!-- Custom Alert Modal -->
+<div id="customAlertModal" hidden>
+<div aria-hidden="true" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:999;background:#000;opacity:0.5;"></div>
+<div role="alertdialog" aria-modal="true" aria-labelledby="customAlertTitle" tabindex="-1" style="position:fixed;top:50%;left:50%;z-index:1000;transform:translate(-50%, -50%);width:calc(100vw - 40px);max-width:400px;padding:36px 20px 20px;box-sizing:border-box;background:#1A2238;border:1px solid #2C3654;border-radius:18px;">
+<div style="display:flex;flex-direction:column;gap:28px;justify-content:center;align-items:center;">
+<p id="customAlertTitle" style="font-size:16px;line-height:150%;color:#ECE5D5;text-align:center;margin:0"></p>
+<button type="button" data-action="confirm" onclick="CustomModal.closeAlert();" style="min-width:120px;height:48px;padding:0 20px;border-radius:12px;font-weight:700;font-size:15px;color:#fff;background:#C9483F;border:none;cursor:pointer;">확인</button>
+</div>
+</div>
+</div>
+<!-- Custom Confirm Modal -->
+<div id="customConfirmModal" hidden>
+<div aria-hidden="true" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:999;background:#000;opacity:0.5;"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="customConfirmTitle" tabindex="-1" style="position:fixed;top:50%;left:50%;z-index:1000;transform:translate(-50%, -50%);width:calc(100vw - 40px);max-width:400px;padding:36px 20px 20px;box-sizing:border-box;background:#1A2238;border:1px solid #2C3654;border-radius:18px;">
+<div style="display:flex;flex-direction:column;gap:28px;justify-content:center;align-items:center;">
+<p id="customConfirmTitle" style="font-size:16px;line-height:150%;color:#ECE5D5;text-align:center;margin:0"></p>
+<div style="display:flex;gap:8px;">
+<button type="button" data-action="cancel" onclick="CustomModal.closeConfirm(false);" style="min-width:110px;height:48px;padding:0 20px;border:1px solid #2C3654;border-radius:12px;font-weight:700;font-size:15px;color:#ECE5D5;background:transparent;cursor:pointer;">취소</button>
+<button type="button" data-action="confirm" onclick="CustomModal.closeConfirm(true);" style="min-width:110px;height:48px;padding:0 20px;border-radius:12px;font-weight:700;font-size:15px;color:#fff;background:#C9483F;border:none;cursor:pointer;">확인</button>
+</div>
+</div>
+</div>
+</div>
+<!--@js(/js/modal.js)-->
+</body>
+</html>
