@@ -272,7 +272,7 @@ pay.onclick=async()=>{err2.textContent='';pay.disabled=true;st2.classList.remove
  try{localStorage.setItem('sdOrders',JSON.stringify([{id:order.orderId,p:prod,t:Date.now()},...JSON.parse(localStorage.getItem('sdOrders')||'[]')].slice(0,20)))}catch(e){}
  const how=rv('pm');const EP={kakao:'KAKAOPAY',naver:'NAVERPAY',toss:'TOSSPAY'};
  const due=new Date(Date.now()+864e5);const p2=n=>String(n).padStart(2,'0');
- const extra=how==='card'?{payMethod:'CARD'}:how==='bank'?{payMethod:'VIRTUAL_ACCOUNT',virtualAccount:{accountExpiry:{dueDate:`${due.getFullYear()}-${p2(due.getMonth()+1)}-${p2(due.getDate())} 23:59:59`}}}:{payMethod:'EASY_PAY',easyPay:{easyPayProvider:EP[how]}};
+ const extra=how==='card'?{payMethod:'CARD'}:how==='bank'?{payMethod:'VIRTUAL_ACCOUNT',virtualAccount:{accountExpiry:{dueDate:`${due.getFullYear()}-${p2(due.getMonth()+1)}-${p2(due.getDate())}T23:59:59+09:00`}}}:{payMethod:'EASY_PAY',easyPay:{easyPayProvider:EP[how]}};
  try{const r=await PortOne.requestPayment({storeId:PORTONE.storeId,channelKey:PORTONE.channelKey,paymentId,orderName:pr.name,totalAmount:order.amount,currency:'CURRENCY_KRW',...extra,
    customData:JSON.stringify({orderId:order.orderId}),redirectUrl:back,
    customer:{fullName:nm.value.trim()||'고객',phoneNumber:phone.value.replace(/-/g,''),email:email.value.trim()}});
