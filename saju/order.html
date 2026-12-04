@@ -186,7 +186,7 @@ h+='</div>';var d=g('day');
 if(d)h+='<p class="sw-me">'+(opt.name?opt.name+'님을':'나를')+' 나타내는 글자는 <b>‘'+d[0]+'’</b>예요.<br>'+DM[d[0]]+'처럼 '+EW[SE[d[0]]]+'('+SE[d[0]]+')의 기운을 타고났어요.</p>';
 h+='<div class="sw-l">'+['목','화','토','금','수'].map(function(e){return '<span><i style="background:'+EC[e]+'"></i>'+EW[e]+'('+e+')</span>'}).join('')+'</div></div>';
 return h}
-var SW_CSS='.sw .sw-h b{color:#1F2B45!important}.sw .sw-h.me b{color:#A8322D!important}.sw p.sw-me{color:#2a2622!important}.sw p.sw-me b{color:#A8322D!important}.sw .sw-h{color:#7a7066!important}.sw{background:#F3EBDD;color:#2a2622;border-radius:14px;padding:14px 10px 12px;text-align:center;font-family:"Gowun Dodum",sans-serif}'
+var SW_CSS='.sw .sw-c,.sw .sw-c *{color:#fff!important}.sw .sw-c span,.sw .sw-c small{opacity:.92}.sw .sw-h b{color:#1F2B45!important}.sw .sw-h.me b{color:#A8322D!important}.sw p.sw-me{color:#2a2622!important}.sw p.sw-me b{color:#A8322D!important}.sw .sw-h{color:#7a7066!important}.sw{background:#F3EBDD;color:#2a2622;border-radius:14px;padding:14px 10px 12px;text-align:center;font-family:"Gowun Dodum",sans-serif}'
 +'.sw-g{display:grid;grid-template-columns:40px repeat(4,1fr);gap:6px;align-items:stretch}'
 +'.sw-h{font-size:11px;color:#7a7066;line-height:1.3;padding-bottom:2px}.sw-h b{display:block;font-size:13px;color:#1F2B45}.sw-h.me b{color:#A8322D}.sw-h.me b:after{content:" ★"}'
 +'.sw-r{font-size:12px;font-weight:700;color:#1F2B45;display:flex;flex-direction:column;justify-content:center;line-height:1.25}.sw-r small{font-weight:400;font-size:10px;color:#7a7066}'
