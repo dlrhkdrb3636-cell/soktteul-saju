@@ -75,3 +75,24 @@ test('무통장입금은 입금 전엔 계좌를 알려 주고, 입금 뒤 다�
   assert.equal(ok.json.status, 'generating');
   await s.close();
 });
+
+test('포트원 웹훅이 오면 포트원에 다시 확인한 뒤 결제된 주문만 풀이를 시작한다', async () => {
+  let ret;
+  const s = await start(async () => ret);
+  const o = await s.call('POST', '/api/orders', order);
+  const id = o.json.orderId;
+  const pid = o.json.paymentId;
+  // 아직 입금 전(가상계좌 발급)이면 풀이를 시작하지 않는다
+  ret = { ok: true, status: 'VIRTUAL_ACCOUNT_ISSUED', total: 29900, orderId: id, virtualAccount: { accountNumber: '1' } };
+  let w = await s.call('POST', '/api/portone/webhook', { type: 'Transaction.VirtualAccountIssued', data: { paymentId: pid } });
+  assert.equal(w.status, 200);
+  assert.equal((await s.call('GET', `/api/orders/${id}`)).json.status, 'pending');
+  // 모르는 결제 번호·이상한 내용은 무시하고 200
+  assert.equal((await s.call('POST', '/api/portone/webhook', { data: { paymentId: 'other_123456' } })).json.skipped, true);
+  assert.equal((await s.call('POST', '/api/portone/webhook', { nope: 1 })).json.skipped, true);
+  // 입금되어 PAID가 되면 웹훅만으로 풀이 시작
+  ret = { ok: true, status: 'PAID', total: 29900, orderId: id };
+  w = await s.call('POST', '/api/portone/webhook', { type: 'Transaction.Paid', data: { paymentId: pid } });
+  assert.equal(w.json.status, 'generating');
+  await s.close();
+});
