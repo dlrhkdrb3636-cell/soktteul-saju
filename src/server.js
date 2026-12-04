@@ -68,9 +68,27 @@ export async function verifyPortonePayment({ paymentId, secret, fetchImpl = fetc
   const va = p.method && p.method.accountNumber ? { bank: p.method.bank ?? null, accountNumber: p.method.accountNumber, remitteeName: p.method.remitteeName ?? null, expiredAt: p.method.expiredAt ?? null } : null;
   return { ok: true, id: p.id, status: p.status, total: p.amount?.total, orderId: p.customData ? safeJson(p.customData)?.orderId ?? null : null, virtualAccount: va };
 }
+// 무통장입금: 이니시스 결제창 없이 서버가 포트원에 가상계좌를 바로 발급 요청한다.
+// 손님은 우리 화면에서 은행만 고르고, 입금되면 포트원 웹훅으로 자동 확인된다.
+export async function issuePortoneVirtualAccount({ paymentId, secret, channelKey, orderName, amount, bank, customer, orderId, fetchImpl = fetch }) {
+  const r = await fetchImpl(`https://api.portone.io/payments/${encodeURIComponent(paymentId)}/instant`, {
+    method: 'POST',
+    headers: { Authorization: `PortOne ${secret}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      channelKey, orderName, currency: 'KRW', amount: { total: amount },
+      method: { virtualAccount: { bank, expiry: { validHours: 24 }, option: { type: 'NORMAL' } } },
+      customer, customData: JSON.stringify({ orderId }), productType: 'DIGITAL',
+    }),
+  });
+  if (r.ok) return { ok: true };
+  const e = await r.json().catch(() => ({}));
+  return { ok: false, error: e.message || `가상계좌 발급 실패 (${r.status})`, type: e.type ?? null };
+}
+const VBANKS = new Set(['KOOKMIN', 'SHINHAN', 'WOORI', 'HANA', 'NONGHYUP', 'IBK', 'BUSAN', 'DAEGU', 'KYONGNAM', 'KWANGJU', 'POST', 'STANDARD_CHARTERED', 'SUHYUP', 'JEONBUK']);
+const LIVE_CHANNEL_KEY = 'channel-key-601488b5-328f-43d3-8be5-c589997b7229';
 const safeJson = (t) => { try { return typeof t === 'string' ? JSON.parse(t) : t; } catch { return null; } };
 
-export function createApp({ store = new Map(), reader = mockReader, env = process.env, verifyPayment = verifyPortonePayment, db = null } = {}) {
+export function createApp({ store = new Map(), reader = mockReader, env = process.env, verifyPayment = verifyPortonePayment, issueVbank = issuePortoneVirtualAccount, db = null } = {}) {
   // 주문이 바뀔 때마다 DB에도 저장한다. DB가 잠깐 안 돼도 손님 화면은 멈추지 않게 오류만 기록한다.
   const persist = (order) => (db ? db.save(order).catch((e) => console.error('DB 저장 실패:', e.message)) : Promise.resolve());
   // 메모리에 없으면(서버 재시작 후) DB에서 불러온다. 재시작 때문에 중단된 생성은 '실패'로 바꿔 다시 시도할 수 있게 한다.
@@ -208,7 +226,7 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
         return send(res, 201, { orderId: id, status: 'pending', pillars, product: prod.id, orderName: prod.name, amount: prod.price, paymentId });
       }
 
-      const m = path.match(/^\/api\/orders\/([0-9a-f-]{36})(\/(reading|mock-pay|confirm|retry))?$/);
+      const m = path.match(/^\/api\/orders\/([0-9a-f-]{36})(\/(reading|mock-pay|confirm|retry|vbank))?$/);
       if (m) {
         const order = await getOrder(m[1]);
         if (!order) return send(res, 404, { error: '주문을 찾을 수 없습니다.' });
@@ -222,6 +240,25 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
           const body = await readJson(req);
           const r = await confirmOrder(order, typeof body.paymentId === 'string' ? body.paymentId : '');
           return send(res, r.code, r.body);
+        }
+
+        // 무통장입금 계좌 바로 발급. 끄려면 환경변수 VBANK_DIRECT=0 (그러면 손님 화면이 기존 이니시스 창으로 넘어간다)
+        if (req.method === 'POST' && m[3] === 'vbank') {
+          if (env.VBANK_DIRECT === '0') return send(res, 503, { error: '바로 발급이 꺼져 있습니다.' });
+          if (!env.PORTONE_API_SECRET) return send(res, 503, { error: '결제 설정이 아직 안 되어 있습니다.' });
+          const body = await readJson(req);
+          if (!VBANKS.has(body.bank)) return send(res, 400, { error: '입금할 은행을 골라 주세요.' });
+          // 이미 발급된 계좌가 있으면 새로 만들지 않고 그 계좌를 다시 보여 준다
+          const pre = await confirmOrder(order, order.paymentId);
+          if (pre.code === 200 || pre.code === 202) return send(res, pre.code, pre.body);
+          const c = body.customer && typeof body.customer === 'object' ? body.customer : {};
+          const str = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : undefined);
+          const customer = { name: { full: str(c.name, 30) || order.profile.name || '고객' }, phoneNumber: str(c.phone, 20)?.replace(/\D/g, '') || undefined, email: str(c.email, 100) || undefined };
+          const prod = PRODUCTS[order.product];
+          const r = await issueVbank({ paymentId: order.paymentId, secret: env.PORTONE_API_SECRET, channelKey: env.PORTONE_CHANNEL_KEY || LIVE_CHANNEL_KEY, orderName: prod.name, amount: prod.price, bank: body.bank, customer, orderId: order.id });
+          if (!r.ok) { console.error('가상계좌 발급 실패:', JSON.stringify({ type: r.type, error: r.error })); return send(res, 502, { error: r.error }); }
+          const after = await confirmOrder(order, order.paymentId);
+          return send(res, after.code, after.body);
         }
 
         // 풀이 생성이 실패했을 때 다시 시도 (결제는 이미 확인된 주문만)

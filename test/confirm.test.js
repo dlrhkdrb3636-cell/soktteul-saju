@@ -96,3 +96,43 @@ test('포트원 웹훅이 오면 포트원에 다시 확인한 뒤 결제된 주
   assert.equal(w.json.status, 'generating');
   await s.close();
 });
+
+test('무통장입금: 은행만 고르면 서버가 가상계좌를 바로 발급하고 계좌를 돌려준다', async () => {
+  let ret = { ok: false, error: '없음' };
+  const calls = [];
+  const issue = async (a) => { calls.push(a); ret = { ok: true, status: 'VIRTUAL_ACCOUNT_ISSUED', total: 29900, orderId: a.orderId, virtualAccount: { bank: a.bank, accountNumber: '123' } }; return issueRet; };
+  let issueRet = { ok: true };
+  const server = createApp({ env: { PORTONE_API_SECRET: 'x' }, verifyPayment: async () => ret, issueVbank: issue });
+  await new Promise((r) => server.listen(0, r));
+  const base = `http://localhost:${server.address().port}`;
+  const call = async (path, body) => { const r = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, json: await r.json() }; };
+  const o = await call('/api/orders', order);
+  const id = o.json.orderId;
+  assert.equal((await call(`/api/orders/${id}/vbank`, { bank: 'NOPE' })).status, 400);
+  const v = await call(`/api/orders/${id}/vbank`, { bank: 'KOOKMIN', customer: { name: '지은', phone: '010-1234-5678' } });
+  assert.equal(v.status, 202);
+  assert.equal(v.json.virtualAccount.accountNumber, '123');
+  assert.equal(calls[0].amount, 29900);
+  assert.equal(calls[0].paymentId, o.json.paymentId);
+  assert.equal(calls[0].customer.phoneNumber, '01012345678');
+  // 다시 눌러도 새로 발급하지 않고 같은 계좌를 돌려준다
+  assert.equal((await call(`/api/orders/${id}/vbank`, { bank: 'SHINHAN' })).status, 202);
+  assert.equal(calls.length, 1);
+  await new Promise((r) => server.close(r));
+});
+
+test('무통장입금 바로 발급이 실패하거나 꺼져 있으면 오류를 돌려준다 (화면은 기존 결제창으로 넘어감)', async () => {
+  const server = createApp({ env: { PORTONE_API_SECRET: 'x' }, verifyPayment: async () => ({ ok: false, error: 'x' }), issueVbank: async () => ({ ok: false, error: '계약 안 됨' }) });
+  await new Promise((r) => server.listen(0, r));
+  const base = `http://localhost:${server.address().port}`;
+  const call = async (path, body) => { const r = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, json: await r.json() }; };
+  const id = (await call('/api/orders', order)).json.orderId;
+  assert.equal((await call(`/api/orders/${id}/vbank`, { bank: 'KOOKMIN' })).status, 502);
+  await new Promise((r) => server.close(r));
+  const off = createApp({ env: { PORTONE_API_SECRET: 'x', VBANK_DIRECT: '0' } });
+  await new Promise((r) => off.listen(0, r));
+  const b2 = `http://localhost:${off.address().port}`;
+  const id2 = (await (await fetch(b2 + '/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) })).json()).orderId;
+  assert.equal((await fetch(`${b2}/api/orders/${id2}/vbank`, { method: 'POST', body: '{"bank":"KOOKMIN"}' })).status, 503);
+  await new Promise((r) => off.close(r));
+});
