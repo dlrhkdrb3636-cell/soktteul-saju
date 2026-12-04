@@ -102,6 +102,31 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
     persist(order);
   }
 
+  // 결제 확인: 포트원에 결제 건을 직접 조회해 상태(PAID)·금액·주문번호가 모두 맞을 때만 풀이를 시작한다.
+  // 손님 화면(confirm)과 포트원 웹훅이 같은 검사를 쓴다. 웹훅 내용은 믿지 않고 항상 포트원에 다시 물어본다.
+  async function confirmOrder(order, paymentId) {
+    if (order.status !== 'pending' && order.status !== 'failed') return { code: 200, body: { orderId: order.id, status: order.status } };
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(paymentId)) return { code: 400, body: { error: '결제 번호가 올바르지 않습니다.' } };
+    if (!env.PORTONE_API_SECRET) return { code: 503, body: { error: '결제 확인 설정이 아직 안 되어 있습니다.' } };
+    const v = await verifyPayment({ paymentId, secret: env.PORTONE_API_SECRET });
+    const price = PRODUCTS[order.product].price;
+    if (!v.ok) return { code: 502, body: { error: v.error } };
+    // 결제 번호가 이 주문 것이고(서버가 정해 준 번호, 또는 결제에 담긴 주문번호가 일치) 금액이 맞아야 한다
+    const sameOrder = paymentId === order.paymentId || v.orderId === order.id;
+    // 무통장입금: 계좌만 발급되고 아직 입금 전. 주문은 그대로 두고 입금할 계좌를 알려 준다 (입금 뒤 다시 확인하면 풀이 시작)
+    if (v.status === 'VIRTUAL_ACCOUNT_ISSUED' && sameOrder && v.total === price) {
+      return { code: 202, body: { orderId: order.id, status: 'awaiting_deposit', amount: price, virtualAccount: v.virtualAccount } };
+    }
+    if (v.status !== 'PAID') return { code: 402, body: { error: '결제가 완료되지 않았습니다.' } };
+    if (v.total !== price || !sameOrder) {
+      console.error('결제 불일치:', JSON.stringify({ total: v.total, price, idMatch: paymentId === order.paymentId, orderIdMatch: v.orderId === order.id, hasOrderId: v.orderId != null }));
+      return { code: 409, body: { error: '결제 금액 또는 주문 정보가 맞지 않습니다.' } };
+    }
+    order.paymentId = paymentId;
+    startReading(order);
+    return { code: 200, body: { orderId: order.id, status: order.status } };
+  }
+
   return http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
@@ -114,6 +139,22 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
       }
 
       if (req.method === 'GET' && path === '/api/health') return send(res, 200, { ok: true });
+
+      // 포트원 웹훅: 무통장(가상계좌) 입금처럼 손님이 화면을 닫은 뒤에 결제가 끝나도 바로 풀이를 시작한다.
+      // 보낸 내용은 결제 번호만 쓰고, 실제 결제 여부는 confirmOrder가 포트원에 다시 조회해 확인한다.
+      if (req.method === 'POST' && path === '/api/portone/webhook') {
+        const body = await readJson(req).catch(() => ({}));
+        const pid = body && body.data && typeof body.data.paymentId === 'string' ? body.data.paymentId : '';
+        const hex = /^sd([0-9a-f]{32})$/.exec(pid);
+        if (!hex) return send(res, 200, { ok: true, skipped: true });
+        const h = hex[1];
+        const id = `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+        const order = await getOrder(id);
+        if (!order) return send(res, 200, { ok: true, skipped: true });
+        const r = await confirmOrder(order, pid);
+        console.log('웹훅 결제 확인:', JSON.stringify({ type: body.type, code: r.code, status: r.body.status ?? null }));
+        return send(res, 200, { ok: true, status: r.body.status ?? null });
+      }
 
       if (req.method === 'GET' && path === '/api/products') return send(res, 200, { products: Object.values(PRODUCTS) });
 
@@ -178,28 +219,9 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
 
         // 실제 결제 확인: 포트원에 결제 건을 조회해 상태(PAID)·금액·주문번호가 모두 맞을 때만 풀이를 시작한다.
         if (req.method === 'POST' && m[3] === 'confirm') {
-          if (order.status !== 'pending' && order.status !== 'failed') return send(res, 200, { orderId: order.id, status: order.status });
           const body = await readJson(req);
-          const paymentId = typeof body.paymentId === 'string' ? body.paymentId : '';
-          if (!/^[A-Za-z0-9_-]{8,64}$/.test(paymentId)) return send(res, 400, { error: '결제 번호가 올바르지 않습니다.' });
-          if (!env.PORTONE_API_SECRET) return send(res, 503, { error: '결제 확인 설정이 아직 안 되어 있습니다.' });
-          const v = await verifyPayment({ paymentId, secret: env.PORTONE_API_SECRET });
-          const price = PRODUCTS[order.product].price;
-          if (!v.ok) return send(res, 502, { error: v.error });
-          // 결제 번호가 이 주문 것이고(서버가 정해 준 번호, 또는 결제에 담긴 주문번호가 일치) 금액이 맞아야 한다
-          const sameOrder = paymentId === order.paymentId || v.orderId === order.id;
-          // 무통장입금: 계좌만 발급되고 아직 입금 전. 주문은 그대로 두고 입금할 계좌를 알려 준다 (입금 뒤 다시 확인하면 풀이 시작)
-          if (v.status === 'VIRTUAL_ACCOUNT_ISSUED' && sameOrder && v.total === price) {
-            return send(res, 202, { orderId: order.id, status: 'awaiting_deposit', amount: price, virtualAccount: v.virtualAccount });
-          }
-          if (v.status !== 'PAID') return send(res, 402, { error: '결제가 완료되지 않았습니다.' });
-          if (v.total !== price || !sameOrder) {
-            console.error('결제 불일치:', JSON.stringify({ total: v.total, price, idMatch: paymentId === order.paymentId, orderIdMatch: v.orderId === order.id, hasOrderId: v.orderId != null }));
-            return send(res, 409, { error: '결제 금액 또는 주문 정보가 맞지 않습니다.' });
-          }
-          order.paymentId = paymentId;
-          startReading(order);
-          return send(res, 200, { orderId: order.id, status: order.status });
+          const r = await confirmOrder(order, typeof body.paymentId === 'string' ? body.paymentId : '');
+          return send(res, r.code, r.body);
         }
 
         // 풀이 생성이 실패했을 때 다시 시도 (결제는 이미 확인된 주문만)
