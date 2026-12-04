@@ -1,0 +1,131 @@
+<!--@layout(/layout/basic/layout.html)-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+/* 카페24 기본 머리글·바닥글 등은 숨기고, 속뜰사주 화면만 보이게 */
+#layout>*{display:none!important}#layout>#wrap{display:block!important}
+#contents>.xans-layout-mobileaction,#contents>span[module]{display:none!important}
+html,body{background:#0E1322!important}
+#wrap,#container,#contents{background:transparent!important;margin:0!important;padding:0!important;max-width:none!important;width:auto!important;min-height:0!important}
+.sdl{--bg:#0E1322;--card:#1A2238;--line:#2C3654;--gold:#D9B877;--gold2:#F2DFAE;--txt:#ECE5D5;--sub:#A39B8B;max-width:480px;margin:0 auto;min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#1C2644 0%,var(--bg) 60%);color:var(--txt);font-family:'Gowun Dodum',sans-serif;word-break:keep-all;padding:0 22px 40px;box-sizing:border-box}
+.sdl *{box-sizing:border-box}
+.sdl-top{display:flex;justify-content:space-between;align-items:center;height:56px}
+.sdl-top a{color:var(--gold2);text-decoration:none;font-size:14px}
+.sdl-top .b{font:400 24px sans-serif;line-height:1}
+.sdl-logo{display:flex;align-items:center;gap:8px;color:#fff!important;font:700 17px 'Gowun Batang',serif!important}
+.sdl-seal{display:inline-grid;place-items:center;width:26px;height:26px;border:2px solid var(--gold);color:var(--gold);border-radius:4px;font:700 12px serif}
+.sdl-hero{text-align:center;padding:34px 0 26px}
+.sdl-mask{width:76px;height:76px;margin:0 auto 16px;border-radius:50%;border:2px solid var(--gold);overflow:hidden;box-shadow:0 0 0 6px rgba(217,184,119,.08)}.sdl-mask img{width:100%;height:100%;object-fit:cover;object-position:top}
+.sdl h1{font:700 26px/1.4 'Gowun Batang',serif!important;color:#fff!important;margin:0 0 8px!important}
+.sdl-hero p{margin:0;color:var(--sub);font-size:14.5px;line-height:1.65}
+/* 간편 로그인 */
+.sdl .sns-box{margin:0!important}
+.sdl .sns-title{display:none}
+.sdl .snsArea{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.sdl .snsArea li.displaynone{display:none!important}
+.sdl .snsArea li a{display:flex;align-items:center;justify-content:center;position:relative;height:54px;border-radius:14px;font:700 16px 'Gowun Dodum',sans-serif;text-decoration:none;border:0}
+.sdl .snsArea li a img{position:absolute;left:20px;top:50%;transform:translateY(-50%);height:20px}
+.sdl .snsArea .btn_kakao a{background:#FEE500;color:rgba(0,0,0,.85)}
+.sdl .snsArea .btn_naver a{background:#03C75A;color:#fff}
+.sdl .snsArea .btn_sso a{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.sdl-fast{text-align:center;font-size:12.5px;color:var(--sub);margin:10px 0 0}
+.sdl-or{display:flex;align-items:center;gap:12px;margin:28px 0 18px;color:var(--sub);font-size:13px}
+.sdl-or:before,.sdl-or:after{content:'';flex:1;height:1px;background:var(--line)}
+/* 아이디 로그인 */
+.sdl .ec-base-box,.sdl .xans-member-login{border:0!important;margin:0!important;padding:0!important;background:none!important;max-width:none!important;width:auto!important}
+.sdl .login{padding:0!important;margin:0!important;width:auto!important}
+.sdl .login .boxTitle,.sdl .login legend{display:none!important}
+.sdl fieldset{border:0;padding:0!important;margin:0;width:100%!important}
+.sdl label.id,.sdl label.password{display:block;margin:0 0 10px!important;width:100%!important}
+.sdl #member_id,.sdl #member_passwd{width:100%!important;height:52px!important;padding:0 16px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:#10162A!important;color:var(--txt)!important;font:16px 'Gowun Dodum',sans-serif!important}
+.sdl #member_id:focus,.sdl #member_passwd:focus{outline:2px solid var(--gold);border-color:var(--gold)!important}
+.sdl #member_id::placeholder,.sdl #member_passwd::placeholder{color:#6d6a63}
+.sdl .security{margin:4px 2px 14px!important;font-size:13.5px;color:var(--sub);text-align:left}
+.sdl .security label{color:var(--sub)}
+.sdl .btnLogin{display:flex!important;align-items:center;justify-content:center;width:100%;height:54px;border-radius:14px;background:linear-gradient(180deg,#D8574D,#B23A32)!important;color:#fff!important;font:700 17px 'Gowun Batang',serif!important;text-decoration:none;border:0!important;box-shadow:0 8px 22px rgba(201,72,63,.3)}
+.sdl fieldset ul{display:flex;justify-content:center;gap:0;margin:18px 0 0;padding:0;list-style:none}
+.sdl fieldset ul li{font-size:13.5px}
+.sdl fieldset ul li+li:before{content:'';display:inline-block;width:1px;height:11px;background:var(--line);margin:0 12px;vertical-align:-1px}
+.sdl fieldset ul li a{color:var(--sub);text-decoration:none}
+.sdl fieldset ul li:last-child a{color:var(--gold2);font-weight:700}
+.sdl #noMemberWrap{display:none!important}
+/* 아래 안내 */
+.sdl-guest{margin-top:30px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card);display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--txt)}
+.sdl-guest b{display:block;font:700 15.5px 'Gowun Batang',serif;color:#fff}
+.sdl-guest small{color:var(--sub);font-size:13px}
+.sdl-guest em{margin-left:auto;font-style:normal;color:var(--gold2);font-size:20px}
+.sdl-note{margin:18px 4px 0;font-size:12.5px;color:#6d6a63;line-height:1.7;text-align:center}
+</style>
+
+<div class="sdl">
+ <div class="sdl-top">
+  <a class="b" href="javascript:history.length>1?history.back():location.href='/'" aria-label="뒤로가기">‹</a>
+  <a class="sdl-logo" href="/"><span class="sdl-seal">印</span>속뜰사주</a>
+  <a href="/" aria-label="홈">홈</a>
+ </div>
+
+ <div class="sdl-hero">
+  <div class="sdl-mask"><img src="https://raw.githubusercontent.com/dlrhkdrb3636-cell/soktteul-saju/site-assets/kl_face.jpg" alt="속뜰 안내자"></div>
+  <h1>가면을 내려놓고,<br>속뜰로 들어오세요</h1>
+  <p>카카오·네이버로 3초 만에 시작하세요.</p>
+ </div>
+
+ <!-- ##module_info #MyShop #LoginSingup #login -->
+ <div module="member_login" class="ec-base-box typeThin">
+  <!--@css(/css/module/member/login.css)-->
+  <!--
+      $defaultReturnUrl = /index.html
+      $forbidIpUrl = member/adminFail.html
+  -->
+  <div class="login">
+   <div class="sns-box">
+    <p class="sns-title">SNS 로그인</p>
+    <ul class="snsArea">
+     <li class="btn_kakao {$display_kakao|display}"><a href="#none" onclick="{$kakao_func_login}" role="button"><img src="/SkinImg/img/ico_sns_kakao.png" alt="" />카카오로 3초 만에 시작하기</a></li>
+     <li class="btn_naver {$display_naver|display}"><a href="#none" onclick="{$naver_func_login}" role="button"><img src="/SkinImg/img/ico_sns_naver.png" alt="" />네이버로 시작하기</a></li>
+     <li class="btn_sso {$display_sso|display}"><a href="#none" onclick="{$sso_func_login}" role="button">{$sso_title}</a></li>
+    </ul>
+    <p class="sdl-fast">처음이어도 따로 가입할 필요 없이 바로 시작돼요.</p>
+   </div>
+
+   <div class="sdl-or">또는 아이디로 로그인</div>
+
+   <h3 class="boxTitle">로그인</h3>
+   <fieldset>
+    <legend>로그인</legend>
+    <label class="id ePlaceholder" title="{$login_id_type_text}">{$form.member_id}</label>
+    <label class="password ePlaceholder" title="password">{$form.member_passwd}</label>
+    <p class="security">
+     {$form.member_check_save_id}
+     {$form.action_func_login}
+    </p>
+    <a href="#none" class="btnLogin" onclick="{$action_func_login}" role="button">로그인</a>
+    <ul>
+     <li><a href="/member/id/find_id.html">아이디 찾기</a></li>
+     <li><a href="/member/passwd/find_passwd_info.html">비밀번호 찾기</a></li>
+     <li><a href="/member/agreement.html">회원가입</a></li>
+    </ul>
+    <p class="link {$display_nomember|display}" id="noMemberWrap">
+     <a href="{$returnUrl}" class="btnNormal" onclick="{$action_nomember_order}">비회원 구매</a>
+    </p>
+   </fieldset>
+  </div>
+ </div>
+
+ <a class="sdl-guest" href="/saju/result.html">
+  <span style="font-size:26px">📜</span>
+  <span><b>로그인 없이 내 리포트 보기</b><small>이 기기에서 결제한 리포트를 바로 열어요</small></span>
+  <em>›</em>
+ </a>
+ <p class="sdl-note">사주 리포트는 로그인하지 않아도 구매할 수 있어요.<br>카카오·네이버로 로그인하면 비밀번호를 속뜰사주에 따로 만들지 않아도 돼요.</p>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ setTimeout(function(){
+  var i=document.getElementById('member_id');if(i)i.placeholder='아이디';
+  var p=document.getElementById('member_passwd');if(p)p.placeholder='비밀번호';
+  var sns=document.querySelectorAll('.sdl .snsArea li'),all=true;sns.forEach(function(li){if(!li.classList.contains('displaynone'))all=false});
+  if(all){var o=document.querySelector('.sdl-or');if(o)o.style.display='none';var f=document.querySelector('.sdl-fast');if(f)f.style.display='none'}
+ },300);
+});
+</script>
