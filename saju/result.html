@@ -33,6 +33,7 @@
 .body p{margin:0 0 12px;font-size:16.5px}.body h4{color:var(--red);font:700 16px 'Gowun Batang',serif;margin:16px 0 4px}.grade{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:2px 12px;font-weight:700;font-size:14px}.bubble{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 14px;margin:8px 0}
 .quote{border-left:4px solid var(--gold);background:#fbf5ea;padding:12px 14px;border-radius:0 12px 12px 0;font:700 16px/1.6 'Gowun Batang',serif;color:var(--navy);margin:14px 0}
 .answer{background:linear-gradient(180deg,#fff,#fbf5ea);border:1px solid #ead7ae}
+.sv{display:flex;align-items:center;gap:10px;text-align:left}.sv span{flex:1;min-width:0}.cpy{flex:none;border:1px solid #A8322D;background:#fff;color:#A8322D;border-radius:99px;padding:6px 12px;font:600 13px inherit;cursor:pointer}
 .save{background:#fff8ea;border:1px dashed #d9bf86;border-radius:14px;padding:14px;font-size:14px;word-break:break-all;margin:16px 0}
 .btn{display:block;text-align:center;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 17px 'Gowun Batang',serif;padding:15px;text-decoration:none;cursor:pointer;width:100%}
 .btn.sub{background:#fff;color:var(--navy);border:1px solid var(--navy);margin-top:10px}
@@ -159,7 +160,10 @@ async function start(){
  if(o.b.status==='pending') return app.innerHTML='<section class="card" style="margin-top:20px"><h2>아직 결제 전인 주문이에요</h2><a class="btn" href="/saju/order.html?p='+esc(o.b.product)+'">처음부터 다시 하기</a></section>';
  window._order=o.b;poll()}
 const MSG=['원국의 여덟 글자를 펼치고 있어요','오행의 균형을 살피고 있어요','당신의 가면과 속마음을 읽고 있어요','남겨 주신 말에 답을 쓰고 있어요'];
-function waiting(t){let i=0;app.innerHTML=`<div class="wait"><div class="spin"></div><h2 style="font-family:'Gowun Batang';color:var(--navy)">${t}</h2><p id="wm">${MSG[0]}</p><p style="font-size:13px;color:var(--gray)">이 화면을 닫아도 풀이는 계속 작성돼요.</p><div class="save">${esc(location.origin+location.pathname+'?id='+id)}</div></div>`;clearInterval(window._wm);window._wm=setInterval(()=>{const e=document.getElementById('wm');if(e)e.textContent=MSG[++i%MSG.length]},6000)}
+function saveLink(){const u=location.origin+location.pathname+'?id='+id;return `<div class="save sv"><span>${esc(u)}</span><button type="button" class="cpy" onclick="cpLink(this,'${esc(u)}')">복사</button></div>`}
+function cpLink(b,u){const done=()=>{b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1800)};if(navigator.clipboard)navigator.clipboard.writeText(u).then(done,()=>{fb(u);done()});else{fb(u);done()}}
+function fb(u){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
+function waiting(t){let i=0;app.innerHTML=`<div class="wait"><div class="spin"></div><h2 style="font-family:'Gowun Batang';color:var(--navy)">${t}</h2><p id="wm">${MSG[0]}</p><p style="font-size:13px;color:var(--gray)">이 화면을 닫아도 풀이는 계속 작성돼요.</p>${saveLink()}</div>`;clearInterval(window._wm);window._wm=setInterval(()=>{const e=document.getElementById('wm');if(e)e.textContent=MSG[++i%MSG.length]},6000)}
 function confirmPay(pid){return j('/api/orders/'+id+'/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:pid})})}
 const BANK={KOOKMIN:'KB국민은행',SHINHAN:'신한은행',WOORI:'우리은행',HANA:'하나은행',NONGHYUP:'NH농협은행',LOCAL_NONGHYUP:'지역농협',IBK:'IBK기업은행',SC:'SC제일은행',CITI:'씨티은행',DAEGU:'iM뱅크(대구)',BUSAN:'부산은행',KWANGJU:'광주은행',JEJU:'제주은행',JEONBUK:'전북은행',KYONGNAM:'경남은행',POST:'우체국',SUHYUP:'수협은행',KAKAO:'카카오뱅크',K_BANK:'케이뱅크',TOSS:'토스뱅크',SAEMAUL:'새마을금고',SHINHYUP:'신협',KDB:'산업은행'};
 function deposit(b,pid){clearInterval(window._wm);const v=b.virtualAccount||{};const exp=v.expiredAt?new Date(v.expiredAt).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
@@ -167,7 +171,7 @@ function deposit(b,pid){clearInterval(window._wm);const v=b.virtualAccount||{};c
  <div style="background:#fff8ea;border:1px solid #ead7ae;border-radius:14px;padding:16px;margin:14px 0;text-align:left;font-size:15px;line-height:1.9">
  <div>은행 <b style="float:right">${esc(BANK[v.bank]||v.bank||'')}</b></div><div>계좌번호 <b style="float:right" id="vaNo">${esc(v.accountNumber||'')}</b></div><div>예금주 <b style="float:right">${esc(v.remitteeName||'')}</b></div><div>입금 기한 <b style="float:right;color:#A8322D">${esc(exp)}</b></div></div>
  <button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(v.accountNumber||'')}').then(()=>this.textContent='계좌번호를 복사했어요')">계좌번호 복사하기</button>
- <p style="font-size:13px;color:var(--gray);margin-top:14px">입금 후 이 화면을 열어 두면 자동으로 풀이가 시작돼요. 나중에 보시려면 아래 주소를 저장해 두세요.</p><div class="save">${esc(location.origin+location.pathname+'?id='+id)}</div></section>`;
+ <p style="font-size:13px;color:var(--gray);margin-top:14px">입금 후 이 화면을 열어 두면 자동으로 풀이가 시작돼요. 나중에 보시려면 아래 주소를 저장해 두세요.</p>${saveLink()}</section>`;
  clearTimeout(window._dp);window._dp=setTimeout(async()=>{const c=await confirmPay(pid);if(c.s===200){window._order=(await j('/api/orders/'+id)).b;poll()}else if(c.s===202)deposit(c.b,pid)},20000)}
 async function poll(){const r=await j('/api/orders/'+id+'/reading');
  if(r.s===202){if(!document.getElementById('wm'))waiting('풀이를 쓰고 있어요');return setTimeout(poll,5000)}clearInterval(window._wm);
