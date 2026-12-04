@@ -1,0 +1,72 @@
+<!--@layout(/layout/basic/sd_member.html)-->
+
+<!--@css(/css/module/member/mapping_login_kakao.css)-->
+<style>
+#sdmWrap .sdk{padding:6px 2px 10px}
+#sdmWrap .sdk-hero{text-align:center;padding:18px 0 22px}
+#sdmWrap .sdk-hero .ic{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:#FEE500;display:grid;place-items:center}
+#sdmWrap .sdk-hero h2{text-align:center!important;font-size:23px!important;margin:0 0 8px!important}
+#sdmWrap .sdk-hero p{margin:0;color:var(--sd-sub)!important;font-size:14.5px;line-height:1.7}
+#sdmWrap .sdk-hero p b{color:var(--sd-gold2)!important}
+#sdmWrap .kakao_login,#sdmWrap .kakao_login .inner,#sdmWrap .kakao_login .item,#sdmWrap .kakao_login .box{border:0!important;background:none!important;padding:0!important;margin:0!important;width:auto!important;max-width:none!important;float:none!important}
+#sdmWrap .sdk-card{background:var(--sd-card)!important;border:1px solid var(--sd-line)!important;border-radius:16px!important;padding:18px 16px!important;margin:0 0 12px!important}
+#sdmWrap .sdk-card .t{display:block;font:700 16px 'Gowun Batang',serif!important;color:#fff!important;margin:0 0 4px}
+#sdmWrap .sdk-card .s{display:block;font-size:13.5px;color:var(--sd-sub)!important;margin:0 0 14px;line-height:1.6}
+#sdmWrap .kakao_login .button{margin:0!important;padding:0!important}
+#sdmWrap .kakao_login .btnKakaoJoin,#sdmWrap .kakao_login .btnKakaoSubmit{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%!important;height:54px!important;border-radius:14px!important;font:700 16px 'Gowun Dodum',sans-serif!important;text-decoration:none!important;box-shadow:none!important}
+#sdmWrap .kakao_login .btnKakaoJoin{background:#FEE500!important;color:rgba(0,0,0,.85)!important;border:0!important}
+#sdmWrap .kakao_login .btnKakaoSubmit{background:transparent!important;color:var(--sd-gold2)!important;border:1px solid var(--sd-gold)!important}
+#sdmWrap .kakao_login .btnKakaoSubmit.displaynone,#sdmWrap .kakao_login .selectBox.displaynone{display:none!important}
+#sdmWrap .kakao_login .selectBox{margin:0 0 12px}
+#sdmWrap .kakao_login .selectBox ul{list-style:none;margin:0;padding:0}
+#sdmWrap .kakao_login .selectBox li{padding:10px 12px;border:1px solid var(--sd-line);border-radius:12px;margin:0 0 6px;background:#10162A}
+#sdmWrap .kakao_login .selectBox li label{color:var(--sd-txt)!important;font-size:15px}
+#sdmWrap .sdk-note{text-align:center;font-size:12.5px;color:#6d6a63!important;margin:16px 0 0;line-height:1.7}
+</style>
+
+<div module="member_loginMapping" class="sdk">
+    <div class="sdk-hero">
+        <div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg></div>
+        <h2>카카오로 시작하기</h2>
+        <p><b>{$provider_member_email}</b><br>이 카카오 계정으로 가입된 아이디가 {$member_id_exists_desc}</p>
+    </div>
+    <div class="kakao_login">
+        <div class="inner">
+            <!-- 처음 오신 분 (가장 많은 경우라 맨 위) -->
+            <div class="item sdk-card">
+                <span class="t">처음 오셨나요?</span>
+                <span class="s">버튼 한 번이면 가입이 끝나요. 따로 아이디·비밀번호를 만들 필요가 없어요.</span>
+                <div class="button">
+                    <a href="#none" onclick="{$kakao_func_login}" class="btnKakaoJoin" role="button">카카오로 3초 만에 가입하기</a>
+                </div>
+            </div>
+            <!-- 같은 이메일로 가입된 아이디가 있을 때 -->
+            <div class="item sdk-card {$display_member_id|display}">
+                <div class="box">
+                    <span class="t">이 아이디와 연결할까요?</span>
+                    <span class="s">{$mapping_login_kakao_desc}</span>
+                    <div class="selectBox {$display_member_id|display}">
+                        <ul>
+                            <li><label class="label"><input type="radio" name="login_mapping_info" value="{$member_id}" class="radio"> {$masking_member_id} (가입일 {$regist_date})</label></li>
+                            <li><label class="label"><input type="radio" name="login_mapping_info" value="{$member_id}" class="radio"> {$masking_member_id} (가입일 {$regist_date})</label></li>
+                            <li><label class="label"><input type="radio" name="login_mapping_info" value="{$member_id}" class="radio"> {$masking_member_id} (가입일 {$regist_date})</label></li>
+                            <li><label class="label"><input type="radio" name="login_mapping_info" value="{$member_id}" class="radio"> {$masking_member_id} (가입일 {$regist_date})</label></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="button">
+                    <a href="#none" onclick="{$kakao_func_login_checked_mapping}" class="btnKakaoSubmit {$display_member_id|display}" role="button">선택한 아이디로 카카오 연결하기</a>
+                </div>
+            </div>
+            <!-- 예전에 아이디로 가입한 분 -->
+            <div class="item sdk-card">
+                <span class="t">예전에 아이디로 가입하셨나요?</span>
+                <span class="s">기존 아이디로 한 번 로그인하면 다음부터 카카오로 바로 들어올 수 있어요.</span>
+                <div class="button">
+                    <a href="#none" onclick="{$kakao_func_login_mapping}" class="btnKakaoSubmit" role="button">기존 아이디로 로그인하고 연결하기</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="sdk-note">카카오 계정 정보는 가입과 로그인에만 쓰여요.</p>
+</div>

@@ -81,6 +81,11 @@
     #sdmWrap .ec-base-button.gColumn>*,#sdmWrap .ec-base-button .gRight,#sdmWrap .ec-base-button .gLeft{float:none!important;position:static!important}
     #sdmWrap .icoRequired,#sdmWrap img[alt="필수"]{filter:invert(.6) sepia(1) hue-rotate(-30deg) saturate(4)}
     #sdmWrap .displaynone{display:none!important}
+    /* 카카오 노란 버튼은 어디서든 글씨를 검정으로 (카카오 공식 규칙) */
+    #sdmWrap .btnKakaoJoin,#sdmWrap .btn_kakao a,#sdmWrap a[class*=Kakao][class*=Join]{background:#FEE500!important;color:rgba(0,0,0,.85)!important}
+    #sdmWrap .btn_naver a{background:#03C75A!important;color:#fff!important}
+    #sdmWrap .ec-base-layer{background:var(--sd-card)!important;border:1px solid var(--sd-line)!important;border-radius:16px!important}
+    #sdmWrap .ec-base-layer .header{background:transparent!important;border-color:var(--sd-line)!important}
     /* 바닥 */
     .sdm-foot{padding:24px 20px;color:#6d6a63;font-size:12px;line-height:1.7;text-align:center}
     .sdm-tab{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:64px;background:rgba(21,28,48,.97);border-top:1px solid var(--sd-line);display:grid;grid-template-columns:repeat(4,1fr);z-index:50}
