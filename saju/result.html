@@ -6,7 +6,7 @@
 :root{--navy:#1F2B45;--ink:#2a2622;--hanji:#F3EBDD;--paper:#FFFDF8;--red:#A8322D;--gold:#B8935A;--line:#E3D8C3;--gray:#7a7066;--wood:#5B8C5A;--fire:#C4503C;--earth:#BE965A;--metal:#8E949A;--water:#3F6496}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--hanji);color:var(--ink);font-family:'Gowun Dodum',sans-serif;line-height:1.85;word-break:keep-all}
 .top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
-.top a{color:#fff;text-decoration:none;font:700 19px 'Gowun Batang',serif;display:flex;align-items:center;gap:8px}.seal{display:inline-grid;place-items:center;width:26px;height:26px;border:2px solid #E8D9A8;color:#E8D9A8;border-radius:4px;font:700 13px 'Noto Serif KR',serif}
+.top a{color:#fff;text-decoration:none;font:700 19px 'Gowun Batang',serif;display:flex;align-items:center;gap:8px}.seal{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:#A3402F;color:#F8F5EE;border-radius:3px;font:700 11px/1.05 'Gowun Batang',serif;writing-mode:vertical-rl;box-shadow:inset 0 0 0 2px #A3402F,inset 0 0 0 3px rgba(248,245,238,.55);border:0}.word{font-family:'Gowun Batang',serif;font-size:15px;font-weight:400;letter-spacing:6px;color:#EFEBE1}
 .top small{opacity:.8;font-size:12px}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px 110px}
 .hero{position:relative;margin:0 -16px;background:linear-gradient(180deg,#1F2B45 0%,#2c3a5c 70%,var(--hanji) 100%);padding:30px 22px 26px;color:#fff;text-align:center;overflow:hidden}
@@ -43,7 +43,7 @@
 .err{color:var(--red);font-weight:700}
 </style></head>
 <body>
-<header class="top"><a href="/"><span class="seal">印</span>속뜰사주</a><small id="topName"></small></header>
+<header class="top"><a href="/"><span class="seal">속뜰</span><span class="word">속뜰사주</span></a><small id="topName"></small></header>
 <main class="wrap" id="app"><div class="wait"><div class="spin"></div><p>주문을 확인하고 있어요…</p></div></main>
 <footer class="foot">속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠이며, 참고용입니다.<br>에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810</footer>
 <nav class="tabbar"><a href="/"><b>⌂</b>홈</a><a href="/saju/result.html"><b>❏</b>내 리포트</a><a href="/#sdProducts"><b>☯</b>사주 보기</a><a href="/member/login.html"><b>☺</b>내 정보</a></nav>
