@@ -35,7 +35,7 @@ html,body{background:#0E1322!important}
 .sdl .login{padding:0!important;margin:0!important;width:auto!important}
 .sdl .login .boxTitle,.sdl .login legend{display:none!important}
 .sdl fieldset{border:0;padding:0!important;margin:0;width:100%!important}
-.sdl label.id,.sdl label.password{display:block;margin:0 0 10px!important;width:100%!important}
+.sdl label.id,.sdl label.password{display:block;margin:0 0 10px!important;width:100%!important;border:0!important;padding:0!important;height:auto!important;background:none!important}
 .sdl #member_id,.sdl #member_passwd{width:100%!important;height:52px!important;padding:0 16px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:#10162A!important;color:var(--txt)!important;font:16px 'Gowun Dodum',sans-serif!important}
 .sdl #member_id:focus,.sdl #member_passwd:focus{outline:2px solid var(--gold);border-color:var(--gold)!important}
 .sdl #member_id::placeholder,.sdl #member_passwd::placeholder{color:#6d6a63}
@@ -43,10 +43,12 @@ html,body{background:#0E1322!important}
 .sdl .security label{color:var(--sub)}
 .sdl .btnLogin{display:flex!important;align-items:center;justify-content:center;width:100%;height:54px;border-radius:14px;background:linear-gradient(180deg,#D8574D,#B23A32)!important;color:#fff!important;font:700 17px 'Gowun Batang',serif!important;text-decoration:none;border:0!important;box-shadow:0 8px 22px rgba(201,72,63,.3)}
 .sdl fieldset ul{display:flex;justify-content:center;gap:0;margin:18px 0 0;padding:0;list-style:none}
-.sdl fieldset ul li{font-size:13.5px}
-.sdl fieldset ul li+li:before{content:'';display:inline-block;width:1px;height:11px;background:var(--line);margin:0 12px;vertical-align:-1px}
-.sdl fieldset ul li a{color:var(--sub);text-decoration:none}
-.sdl fieldset ul li:last-child a{color:var(--gold2);font-weight:700}
+.sdl fieldset ul li{font-size:13.5px!important;float:none!important;margin:0!important;padding:0!important;border:0!important;line-height:1.2!important}
+.sdl fieldset ul li:before,.sdl fieldset ul li:after{display:none!important;content:none!important}
+.sdl fieldset ul li+li{border-left:1px solid var(--line)!important;margin-left:12px!important;padding-left:12px!important}
+.sdl fieldset ul li a{color:var(--sub)!important;text-decoration:none!important;font-size:13.5px!important}
+.sdl fieldset ul li:last-child a{color:var(--gold2)!important;font-weight:700!important}
+.sdl .security:empty{display:none!important}
 .sdl #noMemberWrap{display:none!important}
 /* 아래 안내 */
 .sdl-guest{margin-top:30px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card);display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--txt)}
