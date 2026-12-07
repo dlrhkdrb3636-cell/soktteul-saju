@@ -28,6 +28,15 @@ test('진태양시 보정은 하지 않는다: 1995-10-06 09:30은 표준시 그
   const p = getPillars({ year: 1995, month: 10, day: 6, hour: 9, minute: 30 });
   assert.equal(p.hour, '신사');
 });
+test('음력 입력도 같은 보정(음력 1988-04-10 23:30 = 양력 5/25)', () => {
+  const p = getPillars({ year: 1988, month: 4, day: 10, hour: 23, minute: 30, isLunar: true });
+  assert.equal(p.hour, '정해');
+});
+test('+8:30 표준시 구간(1957)은 검증 전이라 입력 시각 그대로', () => {
+  const p = getPillars({ year: 1957, month: 6, day: 1, hour: 0, minute: 10 });
+  assert.equal(p.day, '갑진');
+  assert.equal(p.hour.endsWith('자'), true);
+});
 test('getChart도 같은 보정을 쓴다(시주 일치)', () => {
   const input = { year: 1988, month: 5, day: 24, hour: 23, minute: 30 };
   const c = getChart(input, 'male');
