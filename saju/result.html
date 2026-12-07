@@ -44,18 +44,19 @@
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:#A39B8B;text-decoration:none}.tabbar a.on{color:#F2DFAE}
 .foot{text-align:center;font-size:12px;color:#6d6a63;padding:24px 16px 90px;max-width:480px;margin:0 auto;background:#0E1322}
 .err{color:var(--red);font-weight:700}
+.foot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 </style></head>
 <body>
-<header class="top"><a href="javascript:history.length>1?history.back():location.href='/'" style="font:400 26px sans-serif;color:#F2DFAE;width:32px" aria-label="뒤로가기">‹</a><a href="/"><span class="seal">속뜰</span><span class="word">속뜰사주</span></a><a href="/" style="font:14px 'Gowun Dodum';color:#F2DFAE;width:32px;justify-content:flex-end">홈</a><small id="topName" style="display:none"></small></header>
+<header class="top"><a href="javascript:history.length>1?history.back():location.href='/'" style="font:400 26px sans-serif;color:#F2DFAE;width:32px" aria-label="뒤로가기">‹</a><a href="/"><span class="seal">속뜰</span><span class="word">속뜰사주</span></a><a href="/" style="font:14px 'Gowun Dodum';color:#F2DFAE;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:flex-end">홈</a><small id="topName" style="display:none"></small></header>
 <main class="wrap" id="app"><div class="wait"><div class="spin"></div><p>주문을 확인하고 있어요…</p></div></main>
-<footer class="foot">속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠이며, 참고용입니다.<br>에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810</footer>
+<footer class="foot">속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠이며, 참고용입니다.<br>에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810<br>연락처 <a href="tel:01092761473">010-9276-1473</a> · <a href="mailto:bnm3628@naver.com">bnm3628@naver.com</a> · 통신판매업 제2026-대전서구-1802호</footer>
 <nav class="tabbar" aria-label="하단 메뉴"><a href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>홈</a><a href="/saju/result.html" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/></svg>내 리포트</a><a href="/#sdProducts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>사주 보기</a><a href="/member/login.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>마이</a></nav>
 <script>
 /* 읽기 쉬운 원국표: 한자 + 한글 읽기 + 오행(쉬운 말) + 색 */
 function sdWon(p,opt){opt=opt||{};if(!p)return'';
 var SH={갑:'甲',을:'乙',병:'丙',정:'丁',무:'戊',기:'己',경:'庚',신:'辛',임:'壬',계:'癸'},BH={자:'子',축:'丑',인:'寅',묘:'卯',진:'辰',사:'巳',오:'午',미:'未',신:'申',유:'酉',술:'戌',해:'亥'};
 var SE={갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'},BE={인:'목',묘:'목',사:'화',오:'화',진:'토',술:'토',축:'토',미:'토',신:'금',유:'금',해:'수',자:'수'};
-var EW={목:'나무',화:'불',토:'흙',금:'쇠',수:'물'},EC={목:'#4F8A5B',화:'#C4503C',토:'#B98B3E',금:'#7E858C',수:'#2E4A78'};
+var EW={목:'나무',화:'불',토:'흙',금:'쇠',수:'물'},EC={목:'#3D7349',화:'#B04432',토:'#876527',금:'#5F666D',수:'#2E4A78'};
 var ANI={자:'쥐',축:'소',인:'호랑이',묘:'토끼',진:'용',사:'뱀',오:'말',미:'양',신:'원숭이',유:'닭',술:'개',해:'돼지'};
 var DM={갑:'곧게 뻗은 큰 나무',을:'부드러운 풀과 꽃',병:'환한 태양',정:'따뜻한 촛불',무:'듬직한 큰 산',기:'기름진 논밭',경:'단단한 바위와 쇠',신:'반짝이는 보석',임:'넓은 바다',계:'촉촉한 비와 이슬'};
 var cols=[['hour','시주','태어난 시간'],['day','일주','나 자신'],['month','월주','태어난 달'],['year','년주','태어난 해']];
@@ -70,11 +71,11 @@ h+='</div>';var d=g('day');
 if(d)h+='<p class="sw-me">'+(opt.name?opt.name+'님을':'나를')+' 나타내는 글자는 <b>‘'+d[0]+'’</b>예요.<br>'+DM[d[0]]+'처럼 '+EW[SE[d[0]]]+'('+SE[d[0]]+')의 기운을 타고났어요.</p>';
 h+='<div class="sw-l">'+['목','화','토','금','수'].map(function(e){return '<span><i style="background:'+EC[e]+'"></i>'+EW[e]+'('+e+')</span>'}).join('')+'</div></div>';
 return h}
-var SW_CSS='.sw .sw-c,.sw .sw-c *{color:#fff!important}.sw .sw-c span,.sw .sw-c small{opacity:.92}.sw .sw-h b{color:#1F2B45!important}.sw .sw-h.me b{color:#A8322D!important}.sw p.sw-me{color:#2a2622!important}.sw p.sw-me b{color:#A8322D!important}.sw .sw-h{color:#7a7066!important}.sw{background:#F3EBDD;color:#2a2622;border-radius:14px;padding:14px 10px 12px;text-align:center;font-family:"Gowun Dodum",sans-serif}'
+var SW_CSS='.sw .sw-c,.sw .sw-c *{color:#fff!important}.sw .sw-c span,.sw .sw-c small{opacity:.92}.sw .sw-h b{color:#1F2B45!important}.sw .sw-h.me b{color:#A8322D!important}.sw p.sw-me{color:#2a2622!important}.sw p.sw-me b{color:#A8322D!important}.sw .sw-h{color:#5f574e!important}.sw{background:#F3EBDD;color:#2a2622;border-radius:14px;padding:14px 10px 12px;text-align:center;font-family:"Gowun Dodum",sans-serif}'
 +'.sw-g{display:grid;grid-template-columns:40px repeat(4,1fr);gap:6px;align-items:stretch}'
 +'.sw-h{font-size:11px;color:#7a7066;line-height:1.3;padding-bottom:2px}.sw-h b{display:block;font-size:13px;color:#1F2B45}.sw-h.me b{color:#A8322D}.sw-h.me b:after{content:" ★"}'
 +'.sw-r{font-size:12px;font-weight:700;color:#1F2B45;display:flex;flex-direction:column;justify-content:center;line-height:1.25}.sw-r small{font-weight:400;font-size:10px;color:#7a7066}'
-+'.sw-c{border-radius:10px;color:#fff;padding:7px 0 6px;line-height:1.15}.sw-c b{display:block;font:700 27px "Gowun Batang",serif}.sw-c span{display:block;font:12px "Noto Serif KR",serif;opacity:.75;margin-top:1px}.sw-c small{display:block;font-size:10.5px;opacity:.92;margin-top:2px;}'
++'.sw-c{border-radius:10px;color:#fff;padding:7px 0 6px;line-height:1.15}.sw-c b{display:block;font:700 27px "Gowun Batang",serif}.sw-c span{display:block;font:12px "Noto Serif KR",serif;opacity:.92;margin-top:1px}.sw-c small{display:block;font-size:10.5px;opacity:.92;margin-top:2px;}'
 +'.sw-x{background:#cfc6b6}.sw-me{margin:12px 4px 4px;font-size:14px;line-height:1.65;color:#2a2622}.sw-me b{color:#A8322D}'
 +'.sw-l{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11.5px;color:#5a5249}.sw-l i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px;vertical-align:-1px}';
 (function(){var s=document.createElement('style');s.textContent=SW_CSS;document.head.appendChild(s)})();

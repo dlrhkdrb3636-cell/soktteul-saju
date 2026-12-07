@@ -71,7 +71,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
 .pillars div{width:66px;text-align:center;border:1px solid var(--gold);border-radius:12px;background:var(--hanji);padding:8px 0;font:700 26px 'Gowun Batang',serif;color:#1F2B45;line-height:1.3}
 .pillars small{display:block;font:12px 'Gowun Dodum';color:#7a7066}
 #pre{text-align:center}#pre p{color:var(--sub)}#pre b{color:var(--gold2)}
-.foot{text-align:center;font-size:12px;color:#6d6a63;padding:30px 20px 110px;max-width:480px;margin:0 auto;background:var(--bg)}
+.foot{text-align:center;font-size:12px;color:#9a9488;padding:30px 20px 110px;max-width:480px;margin:0 auto;background:var(--bg)}
 .safe{margin:0 0 6px;padding:10px 12px;border-radius:10px;background:#10162A;font-size:13px;color:var(--sub);line-height:1.6}
 .help{margin:6px 2px 0;font-size:12.5px;color:var(--sub)}
 .agree.all{color:var(--txt);border-bottom:1px solid var(--line);padding-bottom:10px}
@@ -88,6 +88,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
 .cta{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:480px;box-sizing:border-box;bottom:0;z-index:40;background:rgba(21,28,48,.97);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;justify-content:space-between;backdrop-filter:blur(8px)}
 .cta .t{font-size:13px;color:var(--sub);line-height:1.4}.cta .t b{display:block;color:var(--gold2);font:700 16px 'Gowun Batang',serif}
 .cta a{flex:none;background:linear-gradient(180deg,#D8574D,#B23A32);color:#fff;text-decoration:none;font:700 16px 'Gowun Batang',serif;padding:12px 20px;border-radius:12px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+input[type=checkbox]{width:20px;height:20px;accent-color:#A8322D}
+.foot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 </style></head>
 <body>
 <header class="top" id="hdr"><a href="/"><span style="font:400 22px sans-serif;color:var(--gold2);margin-right:2px">‹</span><span class="seal">속뜰</span><span class="word">속뜰사주</span></a><a class="back" href="/#sdProducts">다른 상품 보기</a></header>
@@ -106,7 +109,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
 
   <section class="sec"><span class="eyebrow">결과지 미리보기</span><h2>실제 리포트는<br>이렇게 펼쳐져요</h2><p class="lead">탭을 눌러 장별로 살펴보세요.</p>
     <div class="tabs" id="pvTabs"></div>
-    <div class="paper"><span class="chip" id="pvChip"></span><h3 id="pvH"></h3><p id="pvP"></p><p class="blur" id="pvB"></p><p class="blur">이 부분부터는 입력하신 생년월일시로 계산한 내 사주에 맞춰 작성됩니다.</p><div class="lock">🔒 이어지는 내용은 내 사주로 확인할 수 있어요</div></div>
+    <div class="paper"><span class="chip" id="pvChip"></span><h3 id="pvH"></h3><p id="pvP"></p><p class="blur" id="pvB"></p><p class="blur">이 부분부터는 입력하신 생년월일시로 계산한 내 사주에 맞춰 작성됩니다.</p><div class="lock"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>이어지는 내용은 내 사주로 확인할 수 있어요</div></div>
     <p class="sample">※ 가상 인물로 만든 예시이며, 실제 풀이는 사주마다 다릅니다. <a href="/saju/result.html?demo=1" style="color:var(--gold2)">샘플 리포트 전체 보기</a></p></section>
 
   <section class="sec alt"><span class="eyebrow">받는 방법</span><h2>결제하면 바로,<br>이 화면에서 열려요</h2>
@@ -121,13 +124,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
   <section class="sec" id="formSec"><span class="eyebrow">내 사주 보기</span><h2>생년월일을 알려 주세요</h2>
     <div class="steps"><span class="on" id="st1">① 정보 입력</span><span id="st2">② 여덟 글자 확인</span><span id="st3">③ 결제·풀이</span></div>
     <form class="form" id="f" novalidate>
-      <p class="safe">🔒 입력하신 정보는 풀이 작성에만 쓰여요. 결제하지 않은 정보는 7일 뒤, 결제한 풀이는 1년 뒤 자동으로 지워집니다.</p>
+      <p class="safe"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>입력하신 정보는 풀이 작성에만 쓰여요. 결제하지 않은 정보는 7일 뒤, 결제한 풀이는 1년 뒤 자동으로 지워집니다.</p>
       <label class="f" style="margin-top:0">이름(닉네임)</label><input type="text" id="nm" maxlength="20" placeholder="풀이에서 불러 드릴 이름">
       <label class="f">성별</label><div class="seg"><label><input type="radio" name="g" value="female" checked><span>여성</span></label><label><input type="radio" name="g" value="male"><span>남성</span></label></div>
       <label class="f">생년월일</label>
       <div class="seg"><label><input type="radio" name="cal" value="solar" checked><span>양력</span></label><label><input type="radio" name="cal" value="lunar"><span>음력</span></label><label><input type="radio" name="cal" value="leap"><span>윤달</span></label></div>
       <input type="text" inputmode="numeric" id="bd" maxlength="10" placeholder="예) 1995.10.06 (숫자 8자리)" style="margin-top:8px"><input type="hidden" id="y"><input type="hidden" id="m"><input type="hidden" id="d">
-      <label class="f">태어난 시간</label><select id="sijin"></select><p class="help">몰라도 괜찮아요. 시간 없이도 여섯 글자로 풀어 드려요.</p>
+      <label class="f">태어난 시간</label><select id="sijin" aria-label="태어난 시간"></select><p class="help">몰라도 괜찮아요. 시간 없이도 여섯 글자로 풀어 드려요.</p>
       <div id="partnerBox" style="display:none"><h3 style="margin-top:28px">상대방 정보</h3>
         <label class="f">이름(닉네임)</label><input type="text" id="pnName" maxlength="20">
         <label class="f">성별</label><div class="seg"><label><input type="radio" name="pg" value="male" checked><span>남성</span></label><label><input type="radio" name="pg" value="female"><span>여성</span></label></div>
@@ -164,14 +167,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-col
     </section></section>
   <section class="sec alt"><span class="eyebrow">함께 보면 좋은</span><h2>다른 마음도<br>들여다볼까요?</h2><div class="more" id="pMore"></div></section>
 </main>
-<footer class="foot">속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠이며, 참고용입니다.<br>에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810</footer>
+<footer class="foot">속뜰사주는 AI가 명리학 계산을 바탕으로 풀이를 작성하는 디지털 콘텐츠이며, 참고용입니다.<br>에디프라 · 대표 이광규 · 사업자등록번호 106-13-66810<br>연락처 <a href="tel:01092761473">010-9276-1473</a> · <a href="mailto:bnm3628@naver.com">bnm3628@naver.com</a> · 통신판매업 제2026-대전서구-1802호</footer>
 <div class="cta" id="cta"><div class="t"><b id="ctaName"></b><span id="ctaPrice"></span></div><a href="#formSec" id="ctaBtn">지금 받아 보기</a></div>
 <script>
 /* 읽기 쉬운 원국표: 한자 + 한글 읽기 + 오행(쉬운 말) + 색 */
 function sdWon(p,opt){opt=opt||{};if(!p)return'';
 var SH={갑:'甲',을:'乙',병:'丙',정:'丁',무:'戊',기:'己',경:'庚',신:'辛',임:'壬',계:'癸'},BH={자:'子',축:'丑',인:'寅',묘:'卯',진:'辰',사:'巳',오:'午',미:'未',신:'申',유:'酉',술:'戌',해:'亥'};
 var SE={갑:'목',을:'목',병:'화',정:'화',무:'토',기:'토',경:'금',신:'금',임:'수',계:'수'},BE={인:'목',묘:'목',사:'화',오:'화',진:'토',술:'토',축:'토',미:'토',신:'금',유:'금',해:'수',자:'수'};
-var EW={목:'나무',화:'불',토:'흙',금:'쇠',수:'물'},EC={목:'#4F8A5B',화:'#C4503C',토:'#B98B3E',금:'#7E858C',수:'#2E4A78'};
+var EW={목:'나무',화:'불',토:'흙',금:'쇠',수:'물'},EC={목:'#3D7349',화:'#B04432',토:'#876527',금:'#5F666D',수:'#2E4A78'};
 var ANI={자:'쥐',축:'소',인:'호랑이',묘:'토끼',진:'용',사:'뱀',오:'말',미:'양',신:'원숭이',유:'닭',술:'개',해:'돼지'};
 var DM={갑:'곧게 뻗은 큰 나무',을:'부드러운 풀과 꽃',병:'환한 태양',정:'따뜻한 촛불',무:'듬직한 큰 산',기:'기름진 논밭',경:'단단한 바위와 쇠',신:'반짝이는 보석',임:'넓은 바다',계:'촉촉한 비와 이슬'};
 var cols=[['hour','시주','태어난 시간'],['day','일주','나 자신'],['month','월주','태어난 달'],['year','년주','태어난 해']];
@@ -186,11 +189,11 @@ h+='</div>';var d=g('day');
 if(d)h+='<p class="sw-me">'+(opt.name?opt.name+'님을':'나를')+' 나타내는 글자는 <b>‘'+d[0]+'’</b>예요.<br>'+DM[d[0]]+'처럼 '+EW[SE[d[0]]]+'('+SE[d[0]]+')의 기운을 타고났어요.</p>';
 h+='<div class="sw-l">'+['목','화','토','금','수'].map(function(e){return '<span><i style="background:'+EC[e]+'"></i>'+EW[e]+'('+e+')</span>'}).join('')+'</div></div>';
 return h}
-var SW_CSS='.sw .sw-c,.sw .sw-c *{color:#fff!important}.sw .sw-c span,.sw .sw-c small{opacity:.92}.sw .sw-h b{color:#1F2B45!important}.sw .sw-h.me b{color:#A8322D!important}.sw p.sw-me{color:#2a2622!important}.sw p.sw-me b{color:#A8322D!important}.sw .sw-h{color:#7a7066!important}.sw{background:#F3EBDD;color:#2a2622;border-radius:14px;padding:14px 10px 12px;text-align:center;font-family:"Gowun Dodum",sans-serif}'
+var SW_CSS='.sw .sw-c,.sw .sw-c *{color:#fff!important}.sw .sw-c span,.sw .sw-c small{opacity:.92}.sw .sw-h b{color:#1F2B45!important}.sw .sw-h.me b{color:#A8322D!important}.sw p.sw-me{color:#2a2622!important}.sw p.sw-me b{color:#A8322D!important}.sw .sw-h{color:#5f574e!important}.sw{background:#F3EBDD;color:#2a2622;border-radius:14px;padding:14px 10px 12px;text-align:center;font-family:"Gowun Dodum",sans-serif}'
 +'.sw-g{display:grid;grid-template-columns:40px repeat(4,1fr);gap:6px;align-items:stretch}'
 +'.sw-h{font-size:11px;color:#7a7066;line-height:1.3;padding-bottom:2px}.sw-h b{display:block;font-size:13px;color:#1F2B45}.sw-h.me b{color:#A8322D}.sw-h.me b:after{content:" ★"}'
 +'.sw-r{font-size:12px;font-weight:700;color:#1F2B45;display:flex;flex-direction:column;justify-content:center;line-height:1.25}.sw-r small{font-weight:400;font-size:10px;color:#7a7066}'
-+'.sw-c{border-radius:10px;color:#fff;padding:7px 0 6px;line-height:1.15}.sw-c b{display:block;font:700 27px "Gowun Batang",serif}.sw-c span{display:block;font:12px "Noto Serif KR",serif;opacity:.75;margin-top:1px}.sw-c small{display:block;font-size:10.5px;opacity:.92;margin-top:2px;}'
++'.sw-c{border-radius:10px;color:#fff;padding:7px 0 6px;line-height:1.15}.sw-c b{display:block;font:700 27px "Gowun Batang",serif}.sw-c span{display:block;font:12px "Noto Serif KR",serif;opacity:.92;margin-top:1px}.sw-c small{display:block;font-size:10.5px;opacity:.92;margin-top:2px;}'
 +'.sw-x{background:#cfc6b6}.sw-me{margin:12px 4px 4px;font-size:14px;line-height:1.65;color:#2a2622}.sw-me b{color:#A8322D}'
 +'.sw-l{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11.5px;color:#5a5249}.sw-l i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px;vertical-align:-1px}';
 (function(){var s=document.createElement('style');s.textContent=SW_CSS;document.head.appendChild(s)})();
