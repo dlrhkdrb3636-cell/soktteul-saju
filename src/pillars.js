@@ -3,6 +3,11 @@ import { calculateFourPillars } from 'manseryeok';
 
 const fmt = (p) => `${p.heavenlyStem}${p.earthlyBranch}`;
 
+// 과거 서머타임(1948~51, 1955~60, 1987~88)에 태어난 사람은 시계 시각에서 1시간을 뺀 시각으로 계산한다.
+// 진태양시(경도·균시차) 보정은 하지 않는다: 이용자가 보는 일반 만세력 앱과 결과가 같도록 표준시 기준 유지 (서비스 정책).
+// longitude 135 = 한국 표준시 자오선이라 경도 보정이 0이 되고, 균시차도 끈다.
+const DST_ONLY = { longitude: 135, applyEquationOfTime: false, applyHistoricalDst: true };
+
 // hour가 null이면 태어난 시간을 모르는 경우: 시주는 null로 돌려준다 (년·월·일주는 시간과 무관하게 계산)
 // isLunar/isLeapMonth: 음력 생일이면 계산기가 양력으로 바꿔 계산한다. 없는 음력 날짜면 계산기가 오류를 던진다.
 export function getPillars({ year, month, day, hour, minute = 0, isLunar = false, isLeapMonth = false }) {
@@ -18,6 +23,7 @@ export function getPillars({ year, month, day, hour, minute = 0, isLunar = false
     isLunar,
     isLeapMonth,
     dayBoundary: 'midnight',
+    trueSolarTime: DST_ONLY,
   });
   return {
     year: fmt(r.year),
@@ -44,6 +50,7 @@ export function getChart({ year, month, day, hour, minute = 0, isLunar = false, 
     minute: unknownHour ? 0 : minute,
     isLunar, isLeapMonth,
     dayBoundary: 'midnight',
+    trueSolarTime: DST_ONLY,
     ...(gender ? { gender } : {}),
   });
   const keys = unknownHour ? ['year', 'month', 'day'] : ['year', 'month', 'day', 'hour'];
