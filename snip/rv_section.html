@@ -2,18 +2,8 @@
 <section id="sdReviews" class="sec" style="border-top:1px solid rgba(201,162,92,.14)">
  <div class="eyebrow">먼저 받아 본 분들</div>
  <h2>후기</h2>
- <div id="rvList" style="display:grid;gap:12px;margin:22px 0 18px"></div>
- <a class="btn-line" href="/board/product/list.html?board_no=4">후기 전체 보기</a>
+ <div id="rvList" style="display:grid;gap:12px;margin:22px 0 0">
+  <div style="background:rgba(255,255,255,.035);border:1px solid rgba(201,162,92,.18);border-radius:16px;padding:18px;text-align:center"><p style="margin:0;color:#C9C2B1;font-size:14.5px;line-height:1.7">후기를 모으고 있어요.</p></div>
+ </div>
 </section>
-<script>
-(function(){var L=document.getElementById('rvList');if(!L)return;
-var card='background:rgba(255,255,255,.035);border:1px solid rgba(201,162,92,.18);border-radius:16px;padding:18px 18px 16px';
-function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function empty(){L.innerHTML='<div style="'+card+';text-align:center"><p style="margin:0 0 14px;color:#C9C2B1;font-size:14.5px;line-height:1.7">아직 등록된 후기가 없어요.<br>풀이를 받아 보셨다면 첫 후기를 남겨 주세요.</p><a href="/board/product/write.html?board_no=4" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:99px;background:#A8322D;color:#fff;font-size:14.5px">후기 남기기</a></div>'}
-fetch('/board/product/list.html?board_no=4',{credentials:'same-origin'}).then(function(r){return r.text()}).then(function(h){
- var d=new DOMParser().parseFromString(h,'text/html');var rows=[].slice.call(d.querySelectorAll('[class*="xans-board-list"] tr, [class*="xans-board-list"] li')).filter(function(r){return r.querySelector('a[href*="/article/"],a[href*="read.html"],.subject a')});
- var out=[];rows.slice(0,6).forEach(function(r){var a=r.querySelector('.subject a, a[href*="/article/"], a[href*="read.html"]');var t=(a.textContent||'').trim();if(!t)return;var m=(r.textContent||'').match(/\d{4}-\d{2}-\d{2}/);
-  out.push('<a href="'+esc(a.getAttribute('href'))+'" style="'+card+';display:block;color:inherit"><p style="margin:0;color:#F2EBDD;font-size:15px;line-height:1.6">'+esc(t)+'</p>'+(m?'<small style="display:block;margin-top:8px;color:#9a9488;font-size:12.5px">'+m[0]+'</small>':'')+'</a>')});
- if(out.length)L.innerHTML=out.join('');else empty()}).catch(empty)})();
-</script>
 
