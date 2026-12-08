@@ -151,7 +151,9 @@ async function start(){
   // 입금을 기다리는 무통장 주문이 있을 수 있어 3일 안 된 미결제 주문은 목록에만 숨기고 기기에는 남겨 둔다
   try{localStorage.setItem('sdOrders',JSON.stringify(ok.map(({tag,...o})=>o).concat(keep)))}catch(e){}
   return app.innerHTML='<section class="card" style="margin-top:20px"><h2>내 리포트</h2>'+(ok.length?ok.map(o=>`<p><a href="?id=${esc(o.id)}">${esc(N[o.p]||'풀이')} · ${new Date(o.t).toLocaleDateString('ko-KR')}</a>${o.tag?` <span style="font-size:12px;color:#A8322D;border:1px solid #A8322D;border-radius:99px;padding:1px 8px">${o.tag}</span>`:''}</p>`).join(''):'<p>이 기기에서 결제한 풀이가 아직 없어요.</p>')+'<p style="font-size:13px;color:var(--gray)">다른 기기에서 결제하셨다면 결제 후 받은 주소로 들어와 주세요.</p><a class="btn" href="/#sdProducts">사주 보러 가기</a></section>'}
- if(q.get('code')) return app.innerHTML=`<section class="card" style="margin-top:20px"><h2>결제가 완료되지 않았어요</h2><p>${esc(q.get('message')||'')}</p><a class="btn" href="javascript:history.back()">돌아가기</a></section>`;
+ if(q.get('code')){let pd='';try{const oo=await j('/api/orders/'+id);pd=(oo.b&&oo.b.product)||''}catch(e){}
+  const why=q.get('pgMessage')||q.get('message')||'';
+  return app.innerHTML=`<section class="card" style="margin-top:20px"><h2>결제가 완료되지 않았어요</h2>${why?`<p>${esc(why)}</p>`:''}<p style="font-size:13px;color:var(--gray)">결제된 금액은 없어요. 다른 카드나 결제 수단으로 다시 시도해 주세요.</p><a class="btn" href="/saju/order.html${pd?'?p='+encodeURIComponent(pd):''}">다시 결제하기</a></section>`}
  let o=await j('/api/orders/'+id);
  if(o.s===404) return app.innerHTML='<section class="card" style="margin-top:20px"><h2>주문을 찾을 수 없어요</h2><p>주소를 다시 확인해 주세요.</p></section>';
  if(o.b.status==='pending'){const pid=q.get('paymentId')||('sd'+id.replace(/-/g,''));if(q.get('paymentId'))waiting('결제를 확인하고 있어요');
