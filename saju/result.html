@@ -156,9 +156,11 @@ async function start(){
   return app.innerHTML=`<section class="card" style="margin-top:20px"><h2>결제가 완료되지 않았어요</h2>${why?`<p>${esc(why)}</p>`:''}<p style="font-size:13px;color:var(--gray)">결제된 금액은 없어요. 다른 카드나 결제 수단으로 다시 시도해 주세요.</p><a class="btn" href="/saju/order.html${pd?'?p='+encodeURIComponent(pd):''}">다시 결제하기</a></section>`}
  let o=await j('/api/orders/'+id);
  if(o.s===404) return app.innerHTML='<section class="card" style="margin-top:20px"><h2>주문을 찾을 수 없어요</h2><p>주소를 다시 확인해 주세요.</p></section>';
+ try{if(o.b.status!=='pending'&&localStorage.getItem('sdVA_'+id))sdConv(o.b.product)}catch(e){}
  if(o.b.status==='pending'){const pid=q.get('paymentId')||('sd'+id.replace(/-/g,''));if(q.get('paymentId'))waiting('결제를 확인하고 있어요');
   const c=await confirmPay(pid);
   if(c.s===202&&c.b.status==='awaiting_deposit') return deposit(c.b,pid);
+  if(c.s===200)sdConv(o.b.product);
   if(c.s!==200){if(!q.get('paymentId'))return app.innerHTML='<section class="card" style="margin-top:20px"><h2>아직 결제 전인 주문이에요</h2><a class="btn" href="/saju/order.html?p='+esc(o.b.product)+'">처음부터 다시 하기</a></section>';
    return app.innerHTML=`<section class="card" style="margin-top:20px"><h2>결제 확인에 실패했어요</h2><p class="err">${esc(c.b.error)}</p><p>결제가 되었는데 이 화면이 보이면 고객센터로 이 주소를 알려 주세요.</p></section>`}
   o.b.status=c.b.status}
@@ -169,19 +171,30 @@ function saveLink(){const u=location.origin+location.pathname+'?id='+id;return `
 function cpLink(b,u){const done=()=>{b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1800)};if(navigator.clipboard)navigator.clipboard.writeText(u).then(done,()=>{fb(u);done()});else{fb(u);done()}}
 function fb(u){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
 function waiting(t){let i=0;app.innerHTML=`<div class="wait"><div class="spin"></div><h2 style="font-family:'Gowun Batang';color:var(--navy)">${t}</h2><p id="wm">${MSG[0]}</p><p style="font-size:13px;color:var(--gray)">이 화면을 닫아도 풀이는 계속 작성돼요.</p>${saveLink()}</div>`;clearInterval(window._wm);window._wm=setInterval(()=>{const e=document.getElementById('wm');if(e)e.textContent=MSG[++i%MSG.length]},6000)}
+// 네이버 구매 전환: 서버가 결제 완료를 확인한 순간 한 번만 보낸다 (같은 기기에서 다시 열어도 중복 안 됨)
+const SD_PRICE={basic:4900,deep:9900,career:9900,love:29900,newyear:29900};
+function sdConv(prod){try{const k='sdCnv_'+id;if(localStorage.getItem(k))return;const amt=SD_PRICE[prod]||0;if(!amt)return;
+ const go=(n)=>{if(window.wcs&&wcs.cnv){localStorage.setItem(k,'1');localStorage.removeItem('sdVA_'+id);const _c={};_c["cnv"]=wcs.cnv("1",String(amt));wcs_do(_c)}else if(n<20)setTimeout(()=>go(n+1),300)};go(0)}catch(e){}}
 function confirmPay(pid){return j('/api/orders/'+id+'/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:pid})})}
 const BANK={KOOKMIN:'KB국민은행',SHINHAN:'신한은행',WOORI:'우리은행',HANA:'하나은행',NONGHYUP:'NH농협은행',LOCAL_NONGHYUP:'지역농협',IBK:'IBK기업은행',SC:'SC제일은행',CITI:'씨티은행',DAEGU:'iM뱅크(대구)',BUSAN:'부산은행',KWANGJU:'광주은행',JEJU:'제주은행',JEONBUK:'전북은행',KYONGNAM:'경남은행',POST:'우체국',SUHYUP:'수협은행',KAKAO:'카카오뱅크',K_BANK:'케이뱅크',TOSS:'토스뱅크',SAEMAUL:'새마을금고',SHINHYUP:'신협',KDB:'산업은행'};
-function deposit(b,pid){clearInterval(window._wm);const v=b.virtualAccount||{};const exp=v.expiredAt?new Date(v.expiredAt).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+function deposit(b,pid){try{localStorage.setItem('sdVA_'+id,'1')}catch(e){};clearInterval(window._wm);const v=b.virtualAccount||{};const exp=v.expiredAt?new Date(v.expiredAt).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
  app.innerHTML=`<section class="card" style="margin-top:20px;text-align:center"><h2>입금을 기다리고 있어요</h2><p>아래 계좌로 <b>${(b.amount||0).toLocaleString('ko-KR')}원</b>을 보내 주시면<br>입금이 확인되는 대로 풀이를 바로 써 드려요.</p>
  <div style="background:#fff8ea;border:1px solid #ead7ae;border-radius:14px;padding:16px;margin:14px 0;text-align:left;font-size:15px;line-height:1.9">
  <div>은행 <b style="float:right">${esc(BANK[v.bank]||v.bank||'')}</b></div><div>계좌번호 <b style="float:right" id="vaNo">${esc(v.accountNumber||'')}</b></div><div>예금주 <b style="float:right">${esc(v.remitteeName||'')}</b></div><div>입금 기한 <b style="float:right;color:#A8322D">${esc(exp)}</b></div></div>
  <button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(v.accountNumber||'')}').then(()=>this.textContent='계좌번호를 복사했어요')">계좌번호 복사하기</button>
  <p style="font-size:13px;color:var(--gray);margin-top:14px">입금 후 이 화면을 열어 두면 자동으로 풀이가 시작돼요. 나중에 보시려면 아래 주소를 저장해 두세요.</p>${saveLink()}</section>`;
- clearTimeout(window._dp);window._dp=setTimeout(async()=>{const c=await confirmPay(pid);if(c.s===200){window._order=(await j('/api/orders/'+id)).b;poll()}else if(c.s===202)deposit(c.b,pid)},20000)}
+ clearTimeout(window._dp);window._dp=setTimeout(async()=>{const c=await confirmPay(pid);if(c.s===200){window._order=(await j('/api/orders/'+id)).b;sdConv(window._order&&window._order.product);poll()}else if(c.s===202)deposit(c.b,pid)},20000)}
 async function poll(){const r=await j('/api/orders/'+id+'/reading');
  if(r.s===202){if(!document.getElementById('wm'))waiting('풀이를 쓰고 있어요');return setTimeout(poll,5000)}clearInterval(window._wm);
  if(r.s===500) return app.innerHTML=`<section class="card" style="margin-top:20px"><h2>풀이를 쓰다가 문제가 생겼어요</h2><p>결제는 확인되어 있으니 다시 시도하면 돼요.</p><button class="btn" onclick="retry()">다시 쓰기</button></section>`;
  if(r.s!==200) return app.innerHTML=`<p class="err">${esc(r.b.error)}</p>`;render(r.b.reading,window._order)}
 async function retry(){await j('/api/orders/'+id+'/retry',{method:'POST'});waiting('풀이를 다시 쓰고 있어요');setTimeout(poll,5000)}
 start();
-</script></body></html>
+</script><script type="text/javascript" src="//wcs.naver.net/wcslog.js"></script>
+<script type="text/javascript">
+if (!wcs_add) var wcs_add={};
+wcs_add["wa"] = "s_ce575b4f01f";
+if (!_nasa) var _nasa={};
+if(window.wcs){ wcs.inflow(); wcs_do(); }
+</script>
+</body></html>

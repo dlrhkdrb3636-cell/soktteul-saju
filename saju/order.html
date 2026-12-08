@@ -298,4 +298,11 @@ pay.onclick=async()=>{err2.textContent='';if(rv('pm')==='bank'&&!vbank.value){vb
   if(r&&r.code) throw new Error(r.message||'결제가 취소되었어요.');
   location.href=back+'&paymentId='+encodeURIComponent(paymentId);
  }catch(x){err2.textContent=x.message;pay.disabled=false}};
-</script></body></html>
+</script><script type="text/javascript" src="//wcs.naver.net/wcslog.js"></script>
+<script type="text/javascript">
+if (!wcs_add) var wcs_add={};
+wcs_add["wa"] = "s_ce575b4f01f";
+if (!_nasa) var _nasa={};
+if(window.wcs){ wcs.inflow(); wcs_do(); }
+</script>
+</body></html>
