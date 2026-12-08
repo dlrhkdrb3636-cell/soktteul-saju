@@ -21,6 +21,14 @@ export const CHAPTERS = {
     ['지금 지나고 있는 큰 흐름', '대운·세운'],
     ['오행으로 보는 마음 돌보는 법', '오행 분포·용신'],
   ],
+  career: [
+    ['일할 때 내가 쓰는 가면', '월주·관성·식상'],
+    ['나에게 맞는 일의 방식', '격국·관성·식상 (조직형·독립형)'],
+    ['돈이 들어오는 길', '재성·식상생재'],
+    ['돈이 새는 습관과 지키는 법', '비겁·재성 균형'],
+    ['앞으로 10년, 일과 돈의 큰 흐름', '대운'],
+    ['일과 돈 앞에서 마음 돌보기', '오행 분포'],
+  ],
   love: [
     ['서로에게 쓰는 가면', '두 사람의 월주·십신'],
     ['서로에게 끌리는 이유', '일간 관계·합'],
@@ -41,6 +49,20 @@ export const CHAPTERS = {
 // '하고 싶은 말'에 위기 신호가 있으면 리포트에 상담기관 안내를 함께 띄운다 (AI 판단과 별개로 코드가 먼저 확인)
 const CRISIS = ['죽고 싶', '죽고싶', '자살', '자해', '사라지고 싶', '사라지고싶', '살기 싫', '살기싫', '끝내고 싶', '끝내고싶'];
 export const hasCrisisSignal = (text) => typeof text === 'string' && CRISIS.some((w) => text.replace(/\s+/g, ' ').includes(w));
+// 직장·재물운은 '평생 구조 + 10년 대운'만 다룬다. 올해·월별 이야기는 신년운세 몫이라 글에 나오면 다시 쓰게 한다.
+const CAREER_RULE = `\n\n이 상품은 '타고난 일·돈 구조'와 '10년 단위 대운'만 다룬다.
+- 특정 연도(올해, 내년, 2026·2027년 등)와 달(1~12월) 단위 운세는 절대 쓰지 않는다. 시기는 "지금 대운", "다음 대운", "○○세 무렵부터"처럼 10년 단위로만 말한다.
+- 투자 종목, 매수·매도 시점, 수익률 약속은 쓰지 않는다.
+- 맞는 일은 직업 이름 하나로 정하지 말고 일하는 방식(조직형·독립형, 사람 상대·혼자 몰입 등)으로 풀고 예시 직군을 두세 개 든다.`;
+const YEARLY = /(20\d\d|올해|내년|금년|\d{1,2}월(?!주))/;
+export const careerHasYearly = (sections) => sections.some((s) => YEARLY.test(`${s.title} ${s.body}`));
+function luckNow(luck, birthYear, now = new Date()) {
+  if (!Array.isArray(luck) || !birthYear) return null;
+  const age = now.getFullYear() - birthYear + 1;
+  const i = luck.findLastIndex((l) => l.age <= age);
+  return { 세는나이: age, 지금_대운: luck[i] ?? null, 다음_대운: luck[i + 1] ?? luck[0] ?? null };
+}
+
 const CRISIS_NOTICE = '마음이 많이 지칠 때는 혼자 견디지 마세요. 자살예방 상담전화 109, 정신건강 위기상담 1577-0199에서 24시간 이야기를 들어 드립니다.';
 
 export async function mockReader({ product, chart, message }) {
@@ -69,7 +91,7 @@ const SYSTEM = `당신은 사주 리포트 서비스 '속뜰사주'의 풀이 �
 - 출력은 JSON 하나만. 다른 글자를 앞뒤에 붙이지 않는다.
 ${TONE}`;
 
-function buildPrompt({ product, chart, profile, partner, partnerChart, message, yearFlow }) {
+function buildPrompt({ product, chart, profile, partner, partnerChart, message, yearFlow, birthYear }) {
   const chapters = CHAPTERS[product];
   const data = {
     상품: PRODUCTS[product].name,
@@ -77,6 +99,7 @@ function buildPrompt({ product, chart, profile, partner, partnerChart, message, 
     원국: chart,
     ...(partnerChart ? { 상대방: { 이름: partner?.name || '상대방', 원국: partnerChart } } : {}),
     ...(yearFlow ? { 세운과_월운: yearFlow } : {}),
+    ...(product === 'career' ? { 대운_흐름: luckNow(chart.luck, birthYear) } : {}),
   };
   const outline = chapters.map((c, i) => `${i + 1}장 「${c[0]}」 (근거: ${c[1]})`).join('\n');
   const msgBlock = message
@@ -89,7 +112,7 @@ ${JSON.stringify(data, null, 1)}
 </계산_결과>
 
 장 구성 (순서와 제목을 그대로):
-${outline}${msgBlock}
+${outline}${msgBlock}${product === 'career' ? CAREER_RULE : ''}
 
 각 장 본문은 5~9문장. 월별 흐름 장이 있으면 1~12월을 한 달에 한두 문장씩, 좋은 달은 "○", 조심할 달은 "△"를 달 이름 뒤에 붙인다.
 
@@ -175,6 +198,7 @@ export function createAiReader({
       }
       try {
         const j = parseReading(text, count);
+        if (input.product === 'career' && careerHasYearly(j.sections)) throw new Error('직장·재물운에 연도·월 단위 운세가 섞였습니다');
         return {
           product: PRODUCTS[input.product].name,
           summary: j.summary,

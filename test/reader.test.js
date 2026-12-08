@@ -61,7 +61,7 @@ test('키 오류(401)는 다시 요청하지 않는다', async () => {
 });
 
 test('상품마다 장 구성이 있다', () => {
-  assert.deepEqual(Object.keys(CHAPTERS).sort(), ['basic', 'deep', 'love', 'newyear']);
+  assert.deepEqual(Object.keys(CHAPTERS).sort(), ['basic', 'career', 'deep', 'love', 'newyear']);
 });
 
 test('위기 신호 감지', () => {
@@ -85,4 +85,22 @@ test('기본 출력 한도는 16000토큰', async () => {
   const f = fakeFetch([{ status: 200, body: okBody(CHAPTERS.basic.length) }]);
   await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'basic', chart });
   assert.equal(JSON.parse(f.calls[0].init.body).max_tokens, 16000);
+});
+
+test('직장·재물운: 대운 흐름을 넘기고, 연도·월 운세가 섞이면 다시 쓰게 한다', async () => {
+  const prompts = [];
+  const mk = (body) => {
+    const sections = Array.from({ length: 6 }, (_, i) => ({ title: `장${i}`, basis: '근거', body: i === 4 ? body : '월주의 정관이 일하는 방식을 보여 줘요.' }));
+    const text = JSON.stringify({ summary: '한 줄', sections, answer: '' });
+    return { ok: true, json: async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text }] }) };
+  };
+  let n = 0;
+  const f = async (_u, o) => { prompts.push(JSON.parse(o.body).messages[0].content); n++; return n === 1 ? mk('올해 3월에 이직하세요.') : mk('다음 대운인 35세 무렵부터 흐름이 바뀌어요.'); };
+  const r = await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'career', chart, profile: { name: '광규' }, message: '', birthYear: 1995 });
+  assert.equal(n, 2);
+  assert.equal(r.product, '직장·재물운');
+  assert.equal(r.sections.length, 6);
+  assert.match(prompts[0], /대운_흐름/);
+  assert.match(prompts[0], /절대 쓰지 않는다/);
+  assert.match(prompts[0], /일할 때 내가 쓰는 가면/);
 });

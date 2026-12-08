@@ -2,6 +2,7 @@
 export const PRODUCTS = {
   basic: { id: 'basic', name: '기본 사주', listPrice: 9900, price: 4900 },
   deep: { id: 'deep', name: '심화 사주', listPrice: 19900, price: 9900 },
+  career: { id: 'career', name: '직장·재물운', listPrice: 19900, price: 9900 },
   love: { id: 'love', name: '연애운+2인궁합', listPrice: 59900, price: 29900 },
   newyear: { id: 'newyear', name: '2027 신년운세', listPrice: 59900, price: 29900 },
 };
