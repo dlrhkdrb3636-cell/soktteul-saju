@@ -221,6 +221,12 @@ const P={
   pv:[['진짜 나','1장','늘 괜찮은 척하는 사람','지은님 사주에는 남의 기분을 먼저 살피는 기운이 강하게 들어 있어요.','그래서 싫다는 말을 삼키고, 집에 돌아와서야 지친 걸 알게 됩니다.'],
       ['관계 패턴','2장','도와줄수록 멀어지는 관계','먼저 챙겨 주고 기대하지 않으려 하지만, 상대가 당연하게 여길 때 마음이 크게 다쳐요.','이 패턴은 사주 속 식상과 관성의 균형에서 나옵니다.'],
       ['대응법','6장','거절도 배려라는 연습','부탁을 받으면 바로 답하지 말고 "생각해 보고 알려 줄게"라고 한 번 미뤄 보세요.','이 작은 틈이 지은님을 지켜 주는 울타리가 됩니다.']]},
+ career:{name:'직장·재물운',tag:'나는 어떻게 돈을 벌고,<br>어떤 일이 맞는 사람일까',list:19900,price:9900,time:'2~3분',
+  who:['지금 하는 일이 나랑 맞는지 모르겠어요','열심히 버는데 왜 돈이 안 모일까요?','이직·창업, 나한테 맞는 길일까요?'],then:'타고난 일과 돈의 구조를 알면,<br>무엇에 힘을 쏟을지 보이기 시작해요.',
+  toc:[['일할 때 내가 쓰는 가면','회사 속 나와 진짜 나'],['나에게 맞는 일의 방식','조직형인지 독립형인지'],['돈이 들어오는 길','타고난 돈 버는 방식'],['돈이 새는 습관과 지키는 법','모으는 힘을 키우는 방법'],['앞으로 10년, 일과 돈의 큰 흐름','대운으로 보는 바뀌는 시점'],['일과 돈 앞에서 마음 돌보기','지치지 않고 오래 가는 법']],
+  pv:[['맞는 일','2장','혼자 몰입할 때 빛나는 사람','지은님 사주는 여럿이 맞춰 가는 일보다 혼자 깊이 파고드는 일에서 힘이 나는 구조예요.','기획, 연구, 콘텐츠 제작처럼 결과물이 이름으로 남는 일이 잘 맞습니다.'],
+      ['돈의 길','3장','한 번에 크게보다 꾸준히 쌓는 돈','재성이 일지 가까이에 있어 생활 속에서 차곡차곡 쌓이는 돈의 흐름이에요.','큰 한 방을 노리기보다 고정 수입을 늘리는 쪽이 지은님 사주에 맞습니다.'],
+      ['10년 흐름','5장','다음 대운에서 문이 열려요','지금 대운은 실력을 다지는 시기라 성과가 더디게 느껴질 수 있어요.','서른 중반에 시작되는 다음 대운부터 일과 돈이 함께 커지는 흐름이 들어옵니다.']]},
  love:{name:'연애운 + 2인 궁합',tag:'이어지고 싶다는 간절한 마음,<br>연애운으로 확률 UP',list:59900,price:29900,time:'2~3분',
   who:['그 사람 마음이 궁금해 잠이 안 와요','우리, 잘 맞는 사이일까요?','언제 다가가야 할지 모르겠어요'],then:'두 사람의 여덟 글자를 나란히 놓고,<br>이어질 타이밍을 찾아 보세요.',
   toc:[['나의 연애 성향','사랑할 때 나는 어떤 사람인지'],['상대방의 연애 성향','그 사람이 원하는 사랑의 모양'],['두 사람의 궁합','끌리는 이유와 부딪히는 지점'],['관계가 깊어지는 시기','다가가기 좋은 달'],['서로에게 필요한 말과 행동','오늘 바로 써먹는 한마디']],
@@ -238,7 +244,7 @@ pToc.innerHTML=pr.toc.map(([t,s],i)=>'<li><i>'+HN[i]+'</i><div><b>'+t+'</b><smal
 pvTabs.innerHTML=pr.pv.map((v,i)=>'<button type="button" data-i="'+i+'">'+v[0]+'</button>').join('');
 const showPv=i=>{const v=pr.pv[i];pvChip.textContent=v[1];pvH.textContent=v[2];pvP.textContent=v[3];pvB.textContent=v[4];[...pvTabs.children].forEach((b,j)=>b.classList.toggle('on',j==i))};
 pvTabs.onclick=e=>{if(e.target.dataset.i)showPv(+e.target.dataset.i)};showPv(0);
-pImg.src='https://raw.githubusercontent.com/dlrhkdrb3636-cell/soktteul-saju/site-assets/saju/'+({newyear:'p_new',basic:'p_basic',deep:'p_deep',love:'p_love_couple'}[prod])+'.jpg';document.title='속뜰사주 · '+pr.name;
+pImg.src='https://raw.githubusercontent.com/dlrhkdrb3636-cell/soktteul-saju/site-assets/saju/'+({newyear:'p_new',basic:'p_basic',deep:'p_deep',career:'p_career',love:'p_love_couple'}[prod])+'.jpg';document.title='속뜰사주 · '+pr.name;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){[...pWho.children].forEach((b,i)=>setTimeout(()=>b.classList.add('show'),i*350));io.disconnect()}}),{threshold:.3});io.observe(pWho);
 addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>200),{passive:true});
 const SJ=[['','모름 / 선택 안 함'],['joja','새벽 00:00 ~ 01:29 (조자시)'],['chuk','새벽 01:30 ~ 03:29 (축시)'],['in','새벽 03:30 ~ 05:29 (인시)'],['myo','아침 05:30 ~ 07:29 (묘시)'],['jin','아침 07:30 ~ 09:29 (진시)'],['sa','오전 09:30 ~ 11:29 (사시)'],['o','낮 11:30 ~ 13:29 (오시)'],['mi','오후 13:30 ~ 15:29 (미시)'],['sin','오후 15:30 ~ 17:29 (신시)'],['yu','저녁 17:30 ~ 19:29 (유시)'],['sul','저녁 19:30 ~ 21:29 (술시)'],['hae','밤 21:30 ~ 23:29 (해시)'],['yaja','밤 23:30 ~ 23:59 (야자시)']];
@@ -253,7 +259,7 @@ bd.oninput=()=>fmt(bd);pbd.oninput=()=>fmt(pbd);
 aAll.onchange=()=>{a1.checked=a2.checked=aAll.checked};a1.onchange=a2.onchange=()=>{aAll.checked=a1.checked&&a2.checked};
 const bad=(el,msg)=>{document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));el.classList.add('bad');el.scrollIntoView({behavior:'smooth',block:'center'});err.textContent=msg;return false};
 try{const me=JSON.parse(localStorage.getItem('sdMe')||'null');if(me){nm.value=me.nm||'';bd.value=me.bd||'';sijin.value=me.sj||'';phone.value=me.phone||'';email.value=me.email||'';document.querySelector(`input[name=g][value=${me.g}]`).checked=true;document.querySelector(`input[name=cal][value=${me.cal}]`).checked=true;remember.checked=true}}catch(e){}
-const MORE={newyear:['2027 신년운세','12개월을 한 달씩 미리','p_new'],basic:['기본 사주','나는 어떤 사람일까','p_basic'],deep:['심화 사주','반복되는 관계 패턴','p_deep'],love:['연애운 + 2인 궁합','그 사람과 나의 궁합','p_love_couple']};
+const MORE={newyear:['2027 신년운세','12개월을 한 달씩 미리','p_new'],basic:['기본 사주','나는 어떤 사람일까','p_basic'],deep:['심화 사주','반복되는 관계 패턴','p_deep'],career:['직장·재물운','일과 돈의 타고난 구조','p_career'],love:['연애운 + 2인 궁합','그 사람과 나의 궁합','p_love_couple']};
 pMore.innerHTML=Object.keys(MORE).filter(k=>k!==prod).map(k=>`<a href="/saju/order.html?p=${k}"><img src="https://raw.githubusercontent.com/dlrhkdrb3636-cell/soktteul-saju/site-assets/saju/img/${MORE[k][2]}.jpg" alt=""><div><b>${MORE[k][0]}</b><small>${MORE[k][1]}</small></div><em>${won(P[k].price)} ›</em></a>`).join('');
 let order=null;
 f.onsubmit=async e=>{e.preventDefault();err.textContent='';document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
