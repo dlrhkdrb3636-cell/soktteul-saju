@@ -104,3 +104,24 @@ test('직장·재물운: 대운 흐름을 넘기고, 연도·월 운세가 섞�
   assert.match(prompts[0], /절대 쓰지 않는다/);
   assert.match(prompts[0], /일할 때 내가 쓰는 가면/);
 });
+
+test('MBTI: 기본 풀이에 비교 장과 한 줄 유형이 붙고, 연애운에는 붙지 않는다', async () => {
+  const mk = (n, extra = {}) => {
+    const sections = Array.from({ length: n }, (_, i) => ({ title: `장${i}`, basis: '근거', body: '본문' }));
+    const text = JSON.stringify({ summary: '한 줄', sections, answer: '', ...extra });
+    return { ok: true, json: async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text }] }) };
+  };
+  let prompt = '';
+  const f = async (_u, o) => { prompt = JSON.parse(o.body).messages[0].content; return mk(5, { typeLine: '겉은 ESTJ, 속은 샘물 품은 나무' }); };
+  const r = await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'basic', chart, profile: { name: '광규', mbti: 'ESTJ' } });
+  assert.equal(r.sections.length, 5);
+  assert.equal(r.typeLine, '겉은 ESTJ, 속은 샘물 품은 나무');
+  assert.match(prompt, /사주 속 나 vs MBTI 속 나/);
+  assert.match(prompt, /"MBTI": "ESTJ"/);
+  // MBTI 없으면 기존 4장 그대로
+  const f2 = async (_u, o) => { prompt = JSON.parse(o.body).messages[0].content; return mk(4); };
+  const r2 = await createAiReader({ apiKey: 'k', fetchImpl: f2 })({ product: 'basic', chart, profile: {} });
+  assert.equal(r2.sections.length, 4);
+  assert.equal(r2.typeLine, undefined);
+  assert.doesNotMatch(prompt, /MBTI/);
+});

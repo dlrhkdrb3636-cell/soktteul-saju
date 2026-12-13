@@ -46,6 +46,18 @@ export const CHAPTERS = {
   ],
 };
 
+// MBTI(선택 입력)가 있으면 성격을 다루는 상품에 '사주 vs MBTI' 장을 하나 더 붙인다.
+export const MBTI_TYPES = ['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
+export const MBTI_PRODUCTS = ['basic', 'deep', 'career'];
+const MBTI_CHAPTER = ['사주 속 나 vs MBTI 속 나', '일간·십신·오행 × MBTI'];
+export const chaptersFor = (product, mbti) =>
+  (mbti && MBTI_PRODUCTS.includes(product) ? [...CHAPTERS[product], MBTI_CHAPTER] : CHAPTERS[product]);
+const MBTI_RULE = (mbti) => `\n\n손님이 스스로 고른 MBTI는 ${mbti}이다. 마지막 장 「${MBTI_CHAPTER[0]}」은 이렇게 쓴다.
+- 사주는 '타고난 속마음', MBTI는 '살면서 익힌 지금의 나(가면)'로 본다. 둘이 겹치는 부분(타고난 대로 사는 부분)과 어긋나는 부분(애써 맞추며 사는 부분)을 원국의 글자·십신 근거와 함께 짚는다.
+- 어긋나는 부분이 어떤 실제 장면(사람을 만난 뒤의 피로, 일할 때의 버릇 등)으로 나타나는지 쓰고, 그 간격을 덜 힘들게 쓰는 방법 한두 가지로 마무리한다.
+- MBTI와 사주를 과학적으로 연결하지 않는다. "사주로 보면 당신은 ○○○○ 유형" 같은 단정이나 변환은 쓰지 않는다.
+- "typeLine" 칸에 "겉은 ${mbti}, 속은 ○○" 형태의 20자 안팎 한 줄 유형 이름을 쓴다. ○○은 원국의 오행·일간을 자연물에 빗댄다 (예: 샘물 품은 큰 나무).`;
+
 // '하고 싶은 말'에 위기 신호가 있으면 리포트에 상담기관 안내를 함께 띄운다 (AI 판단과 별개로 코드가 먼저 확인)
 const CRISIS = ['죽고 싶', '죽고싶', '자살', '자해', '사라지고 싶', '사라지고싶', '살기 싫', '살기싫', '끝내고 싶', '끝내고싶'];
 export const hasCrisisSignal = (text) => typeof text === 'string' && CRISIS.some((w) => text.replace(/\s+/g, ' ').includes(w));
@@ -92,10 +104,11 @@ const SYSTEM = `당신은 사주 리포트 서비스 '속뜰사주'의 풀이 �
 ${TONE}`;
 
 function buildPrompt({ product, chart, profile, partner, partnerChart, message, yearFlow, birthYear }) {
-  const chapters = CHAPTERS[product];
+  const mbti = MBTI_PRODUCTS.includes(product) ? profile?.mbti : null;
+  const chapters = chaptersFor(product, mbti);
   const data = {
     상품: PRODUCTS[product].name,
-    손님: { 이름: profile?.name || '손님', 성별: profile?.gender === 'female' ? '여성' : profile?.gender === 'male' ? '남성' : '미입력' },
+    손님: { 이름: profile?.name || '손님', 성별: profile?.gender === 'female' ? '여성' : profile?.gender === 'male' ? '남성' : '미입력', ...(mbti ? { MBTI: mbti } : {}) },
     원국: chart,
     ...(partnerChart ? { 상대방: { 이름: partner?.name || '상대방', 원국: partnerChart } } : {}),
     ...(yearFlow ? { 세운과_월운: yearFlow } : {}),
@@ -112,12 +125,12 @@ ${JSON.stringify(data, null, 1)}
 </계산_결과>
 
 장 구성 (순서와 제목을 그대로):
-${outline}${msgBlock}${product === 'career' ? CAREER_RULE : ''}
+${outline}${msgBlock}${product === 'career' ? CAREER_RULE : ''}${mbti ? MBTI_RULE(mbti) : ''}
 
 각 장 본문은 5~9문장. 월별 흐름 장이 있으면 1~12월을 한 달에 한두 문장씩, 좋은 달은 "○", 조심할 달은 "△"를 달 이름 뒤에 붙인다.
 
 출력 형식:
-{"summary": "가면과 속마음을 담은 한 문장", "sections": [{"title": "장 제목", "basis": "근거로 쓴 글자·십신 요약", "body": "본문"}], "answer": "손님이 남긴 말에 대한 답 또는 빈 문자열"}`;
+{"summary": "가면과 속마음을 담은 한 문장", "sections": [{"title": "장 제목", "basis": "근거로 쓴 글자·십신 요약", "body": "본문"}], "answer": "손님이 남긴 말에 대한 답 또는 빈 문자열"${mbti ? ', "typeLine": "한 줄 유형 이름"' : ''}}`;
 }
 
 function parseReading(text, count) {
@@ -169,7 +182,8 @@ export function createAiReader({
         usage: r.usage,
       };
     }
-    const count = CHAPTERS[input.product].length;
+    const mbti = MBTI_PRODUCTS.includes(input.product) ? input.profile?.mbti : null;
+    const count = chaptersFor(input.product, mbti).length;
     const body = JSON.stringify({
       model,
       max_tokens: maxTokens,
@@ -204,6 +218,7 @@ export function createAiReader({
           summary: j.summary,
           sections: j.sections.map((s) => ({ title: s.title, basis: s.basis || '', body: s.body })),
           answer: input.message ? (j.answer || '') : '',
+          ...(mbti && typeof j.typeLine === 'string' && j.typeLine.trim() ? { typeLine: j.typeLine.trim().slice(0, 40), mbti } : {}),
           crisisNotice: hasCrisisSignal(input.message) ? CRISIS_NOTICE : null,
           usage: data.usage ?? null, // 건당 비용 계산용 (입력·출력 토큰 수)
         };

@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { getChart, getYearFlow } from './pillars.js';
 import { validateBirth } from './validate.js';
 import { PRODUCTS, isProduct } from './products.js';
-import { mockReader } from './reader.js';
+import { mockReader, MBTI_TYPES } from './reader.js';
 
 const MAX_BODY = 10 * 1024;
 
@@ -45,14 +45,19 @@ function readJson(req) {
 
 // 이름·성별 검증. 둘 다 선택 항목이지만, 보내면 형식을 확인한다.
 function parseProfile(p) {
-  if (p === undefined || p === null) return { ok: true, value: { name: '', gender: null } };
+  if (p === undefined || p === null) return { ok: true, value: { name: '', gender: null, mbti: null } };
   if (typeof p !== 'object') return { ok: false, error: '손님 정보가 올바르지 않습니다.' };
   const name = typeof p.name === 'string' ? p.name.trim() : '';
   if ([...name].length > 20) return { ok: false, error: '이름은 20자까지 입력할 수 있습니다.' };
   if (p.gender !== undefined && p.gender !== null && p.gender !== 'male' && p.gender !== 'female') {
     return { ok: false, error: '성별이 올바르지 않습니다.' };
   }
-  return { ok: true, value: { name, gender: p.gender ?? null } };
+  let mbti = null;
+  if (p.mbti !== undefined && p.mbti !== null && p.mbti !== '') {
+    mbti = typeof p.mbti === 'string' ? p.mbti.trim().toUpperCase() : '';
+    if (!MBTI_TYPES.includes(mbti)) return { ok: false, error: 'MBTI가 올바르지 않습니다.' };
+  }
+  return { ok: true, value: { name, gender: p.gender ?? null, mbti } };
 }
 
 // store: 주문 저장소. 지금은 메모리(서버 재시작 시 사라짐). 출시 전에 DB로 교체해야 한다.
