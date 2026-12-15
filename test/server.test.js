@@ -108,5 +108,9 @@ test('하고 싶은 말은 300자까지만 받는다', async () => {
   assert.equal(long.status, 400);
   const bad = await s.call('POST', '/api/orders', { product: 'basic', birth, profile: { gender: 'x' } });
   assert.equal(bad.status, 400);
+  const m1 = await s.call('POST', '/api/orders', { product: 'basic', birth, profile: { mbti: 'estj' } });
+  assert.equal(m1.status, 201);
+  const m2 = await s.call('POST', '/api/orders', { product: 'basic', birth, profile: { mbti: 'ABCD' } });
+  assert.equal(m2.status, 400);
   await s.close();
 });
