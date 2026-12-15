@@ -90,7 +90,7 @@ export async function issuePortoneVirtualAccount({ paymentId, secret, channelKey
   return { ok: false, error: e.message || `가상계좌 발급 실패 (${r.status})`, type: e.type ?? null };
 }
 const VBANKS = new Set(['KOOKMIN', 'SHINHAN', 'WOORI', 'HANA', 'NONGHYUP', 'IBK', 'BUSAN', 'DAEGU', 'KYONGNAM', 'KWANGJU', 'POST', 'STANDARD_CHARTERED', 'SUHYUP', 'JEONBUK']);
-const LIVE_CHANNEL_KEY = 'channel-key-601488b5-328f-43d3-8be5-c589997b7229';
+const LIVE_CHANNEL_KEY = 'channel-key-b9129d06-ffe6-4fd0-8424-36b5ca75f721';
 const safeJson = (t) => { try { return typeof t === 'string' ? JSON.parse(t) : t; } catch { return null; } };
 
 export function createApp({ store = new Map(), reader = mockReader, env = process.env, verifyPayment = verifyPortonePayment, issueVbank = issuePortoneVirtualAccount, db = null } = {}) {
