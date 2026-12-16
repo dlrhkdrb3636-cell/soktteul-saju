@@ -152,7 +152,7 @@ export function createAiReader({
   model = 'claude-sonnet-5-5',
   version = '2023-06-01',
   fetchImpl = fetch,
-  maxTokens = 16000,
+  maxTokens = 32000, // 16000에서 심화·신년 p2가 잘려(12/16 점검) 늘림. 실제 쓴 만큼만 과금된다.
   concurrency = 3,
 } = {}) {
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY가 없습니다.');

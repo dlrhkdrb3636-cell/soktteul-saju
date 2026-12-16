@@ -85,10 +85,10 @@ test('길이 제한에서 잘리면 한 번만 다시 쓰고, 또 잘리면 이�
   assert.equal(g.calls.length, 2);
 });
 
-test('기본 출력 한도는 16000토큰', async () => {
+test('기본 출력 한도는 32000토큰', async () => {
   const f = fakeFetch([{ status: 200, body: okBody(CHAPTERS.basic.length) }]);
   await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'basic', chart });
-  assert.equal(JSON.parse(f.calls[0].init.body).max_tokens, 16000);
+  assert.equal(JSON.parse(f.calls[0].init.body).max_tokens, 32000);
 });
 
 test('직장·재물운: 대운 흐름을 넘기고, 연도·월 운세가 섞이면 다시 쓰게 한다', async () => {
