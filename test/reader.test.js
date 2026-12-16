@@ -74,17 +74,21 @@ test('오행 개수와 대운이 계산된다', () => {
   assert.equal(chart.luck[2].pillar, '임오');
 });
 
-test('길이 제한에서 잘리면 재시도하지 않고 이유를 알린다', async () => {
-  const f = fakeFetch([{ status: 200, body: { content: [{ type: 'text', text: '{"summary":"자르' }], stop_reason: 'max_tokens', usage: { output_tokens: 16000 } } }]);
-  const read = createAiReader({ apiKey: 'k', fetchImpl: f });
-  await assert.rejects(read({ product: 'basic', chart }), /길이 제한/);
-  assert.equal(f.calls.length, 1);
+test('길이 제한에서 잘리면 한 번만 다시 쓰고, 또 잘리면 이유를 알린다', async () => {
+  const cut = { status: 200, body: { content: [{ type: 'text', text: '{"summary":"자르' }], stop_reason: 'max_tokens', usage: { output_tokens: 16000 } } };
+  const f = fakeFetch([cut]);
+  await assert.rejects(createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'basic', chart }), /길이 제한/);
+  assert.equal(f.calls.length, 2);
+  const g = fakeFetch([cut, { status: 200, body: okBody(CHAPTERS.basic.length) }]);
+  const r = await createAiReader({ apiKey: 'k', fetchImpl: g })({ product: 'basic', chart });
+  assert.equal(r.sections.length, CHAPTERS.basic.length);
+  assert.equal(g.calls.length, 2);
 });
 
-test('기본 출력 한도는 16000토큰', async () => {
+test('기본 출력 한도는 32000토큰', async () => {
   const f = fakeFetch([{ status: 200, body: okBody(CHAPTERS.basic.length) }]);
   await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'basic', chart });
-  assert.equal(JSON.parse(f.calls[0].init.body).max_tokens, 16000);
+  assert.equal(JSON.parse(f.calls[0].init.body).max_tokens, 32000);
 });
 
 test('직장·재물운: 대운 흐름을 넘기고, 연도·월 운세가 섞이면 다시 쓰게 한다', async () => {

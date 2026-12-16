@@ -152,7 +152,7 @@ export function createAiReader({
   model = 'claude-sonnet-5-5',
   version = '2023-06-01',
   fetchImpl = fetch,
-  maxTokens = 16000,
+  maxTokens = 32000, // 16000에서 심화·신년 p2가 잘려(12/16 점검) 늘림. 실제 쓴 만큼만 과금된다.
   concurrency = 3,
 } = {}) {
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY가 없습니다.');
@@ -206,9 +206,9 @@ export function createAiReader({
       const data = await res.json();
       const text = (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
       if (data.stop_reason === 'max_tokens') {
-        // 글이 길어 중간에 잘렸다. 같은 조건으로 다시 해도 또 잘리므로 재시도하지 않는다.
+        // 글이 길어 중간에 잘렸다. 가끔 한 번씩 글이 늘어지는 경우라 한 번만 다시 쓴다 (2회 연속이면 실패 처리).
         lastError = new Error(`AI 응답이 길이 제한에서 잘렸습니다 (출력 ${data.usage?.output_tokens ?? '?'}토큰)`);
-        break;
+        continue;
       }
       try {
         const j = parseReading(text, count);
