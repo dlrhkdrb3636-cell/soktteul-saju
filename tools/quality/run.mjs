@@ -66,7 +66,10 @@ function fakeFetch() {
   return async () => ({ ok: true, json: async () => ({ stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 }, content: [{ type: 'text', text: JSON.stringify({ summary: '가면 뒤의 마음을 살펴봐요.', sections: [0, 1, 2, 3, 4, 5].map((i) => ({ title: `T${i}`, basis: '', body: '민준님, 그동안 애쓰셨어요. 정말 그랬죠. 이유가 있어요. 천천히 해 봐요. 괜찮아요. 충분해요.' })), answer: '' }) }] }) });
 }
 
-const apiKey = process.env.ANTHROPIC_API_KEY;
+// 서버(src/index.js)와 같은 방식: 이름이 달라도 값이 sk-ant- 로 시작하면 찾아 쓴다. 값은 절대 출력하지 않는다.
+const env = process.env;
+const keyName = env.ANTHROPIC_API_KEY ? 'ANTHROPIC_API_KEY' : Object.keys(env).find((k) => typeof env[k] === 'string' && env[k].trim().startsWith('sk-ant-'));
+const apiKey = keyName ? env[keyName].trim() : '';
 if (!dry && !apiKey) { console.error('ANTHROPIC_API_KEY가 필요합니다. (점검 도구만 확인하려면 --dry)'); process.exit(2); }
 const reader = createAiReader({ apiKey: dry ? 'dry' : apiKey, ...(process.env.ANTHROPIC_MODEL ? { model: process.env.ANTHROPIC_MODEL } : {}), ...(dry ? { fetchImpl: fakeFetch() } : {}) });
 
