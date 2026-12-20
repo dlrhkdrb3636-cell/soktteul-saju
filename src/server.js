@@ -6,6 +6,7 @@ import { getChart, getYearFlow } from './pillars.js';
 import { validateBirth } from './validate.js';
 import { PRODUCTS, isProduct } from './products.js';
 import { mockReader, MBTI_TYPES } from './reader.js';
+import { createMemoryReviews, parseReview, maskName, newCouponCode, discounted, couponUsable, COUPON_PERCENT, COUPON_DAYS } from './reviews.js';
 
 const MAX_BODY = 10 * 1024;
 
@@ -95,6 +96,10 @@ const safeJson = (t) => { try { return typeof t === 'string' ? JSON.parse(t) : t
 
 export function createApp({ store = new Map(), reader = mockReader, env = process.env, verifyPayment = verifyPortonePayment, issueVbank = issuePortoneVirtualAccount, db = null } = {}) {
   // 주문이 바뀔 때마다 DB에도 저장한다. DB가 잠깐 안 돼도 손님 화면은 멈추지 않게 오류만 기록한다.
+  // 후기·쿠폰 저장소: DB가 후기 기능을 갖고 있으면 DB, 아니면 메모리
+  const rv = db && typeof db.addReview === 'function' ? db : createMemoryReviews();
+  // 주문 금액: 쿠폰을 쓴 주문은 할인된 금액, 아니면 상품 정가 (예전 주문에는 amount가 없다)
+  const amountOf = (o) => o.amount ?? PRODUCTS[o.product].price;
   const persist = (order) => (db ? db.save(order).catch((e) => console.error('DB 저장 실패:', e.message)) : Promise.resolve());
   // 메모리에 없으면(서버 재시작 후) DB에서 불러온다. 재시작 때문에 중단된 생성은 '실패'로 바꿔 다시 시도할 수 있게 한다.
   async function getOrder(id) {
@@ -132,7 +137,7 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
     if (!/^[A-Za-z0-9_-]{8,64}$/.test(paymentId)) return { code: 400, body: { error: '결제 번호가 올바르지 않습니다.' } };
     if (!env.PORTONE_API_SECRET) return { code: 503, body: { error: '결제 확인 설정이 아직 안 되어 있습니다.' } };
     const v = await verifyPayment({ paymentId, secret: env.PORTONE_API_SECRET });
-    const price = PRODUCTS[order.product].price;
+    const price = amountOf(order);
     if (!v.ok) return { code: 502, body: { error: v.error } };
     // 결제 번호가 이 주문 것이고(서버가 정해 준 번호, 또는 결제에 담긴 주문번호가 일치) 금액이 맞아야 한다
     const sameOrder = paymentId === order.paymentId || v.orderId === order.id;
@@ -146,6 +151,8 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
       return { code: 409, body: { error: '결제 금액 또는 주문 정보가 맞지 않습니다.' } };
     }
     order.paymentId = paymentId;
+    // 쿠폰은 결제가 확인된 순간 사용 처리한다 (결제 전에 창을 닫으면 쿠폰은 그대로 남는다)
+    if (order.coupon) await rv.useCoupon(order.coupon, order.id).catch((e) => console.error('쿠폰 사용 처리 실패:', e.message));
     startReading(order);
     return { code: 200, body: { orderId: order.id, status: order.status } };
   }
@@ -216,22 +223,59 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
           // 존재하지 않는 음력 날짜(없는 윤달, 29일까지인 달의 30일 등)
           return send(res, 400, { error: '존재하지 않는 음력 날짜입니다. 음력·윤달 여부를 확인해 주세요.' });
         }
+        // 후기 쿠폰: 있으면 확인하고 할인된 금액으로 주문을 만든다 (사용 처리는 결제 확인 때)
+        let coupon = null;
+        if (body.coupon !== undefined && body.coupon !== null && body.coupon !== '') {
+          const code = typeof body.coupon === 'string' ? body.coupon.trim().toUpperCase() : '';
+          const c = /^SD[A-Z0-9]{8}$/.test(code) ? await rv.getCoupon(code) : null;
+          const u = couponUsable(c);
+          if (!u.ok) return send(res, 400, { error: u.error });
+          coupon = c;
+        }
         const pillars = chart.pillars;
         const id = randomUUID(); // 추측 불가능한 값이라 주문 열람 열쇠로도 쓴다
         store.set(id, {
           id, product: body.product, pillars, chart, partnerChart,
           profile: pr.value, partner, message, birthYear: v.value.year,
           status: 'pending', reading: null, createdAt: Date.now(),
+          amount: coupon ? discounted(PRODUCTS[body.product].price, coupon.percent) : PRODUCTS[body.product].price,
+          coupon: coupon ? coupon.code : null,
         });
         const prod = PRODUCTS[body.product];
         // 결제 번호를 서버가 미리 정해 준다. 결제 확인 때 이 번호의 결제인지로 주문을 맞춘다.
         const paymentId = `sd${id.replace(/-/g, '')}`;
         store.get(id).paymentId = paymentId;
         await persist(store.get(id));
-        return send(res, 201, { orderId: id, status: 'pending', pillars, product: prod.id, orderName: prod.name, amount: prod.price, paymentId });
+        return send(res, 201, { orderId: id, status: 'pending', pillars, product: prod.id, orderName: prod.name, amount: store.get(id).amount, listPrice: prod.price, coupon: coupon ? { code: coupon.code, percent: coupon.percent } : null, paymentId });
       }
 
-      const m = path.match(/^\/api\/orders\/([0-9a-f-]{36})(\/(reading|mock-pay|confirm|retry|vbank))?$/);
+      // 공개 후기 목록 (최신순, 숨긴 후기 제외)
+      if (req.method === 'GET' && path === '/api/reviews') {
+        const list = await rv.listReviews(50);
+        return send(res, 200, { reviews: list.map((r) => ({ id: r.id, product: r.product, productName: PRODUCTS[r.product]?.name ?? '', rating: r.rating, body: r.body, name: r.name, createdAt: r.createdAt })) });
+      }
+
+      // 주문 화면에서 쿠폰 미리 확인 (할인 금액 보여 주기용. 실제 적용은 주문 만들 때 다시 확인)
+      if (req.method === 'POST' && path === '/api/coupons/check') {
+        const body = await readJson(req);
+        if (!isProduct(body.product)) return send(res, 400, { error: '알 수 없는 상품입니다.' });
+        const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
+        const c = /^SD[A-Z0-9]{8}$/.test(code) ? await rv.getCoupon(code) : null;
+        const u = couponUsable(c);
+        if (!u.ok) return send(res, 400, { error: u.error });
+        const price = PRODUCTS[body.product].price;
+        return send(res, 200, { code, percent: c.percent, listPrice: price, amount: discounted(price, c.percent), expiresAt: c.expiresAt });
+      }
+
+      // 관리자: 부적절한 후기 숨기기. 환경변수 ADMIN_TOKEN을 넣어야만 켜진다.
+      const hm = path.match(/^\/api\/admin\/reviews\/(\d+)\/hide$/);
+      if (req.method === 'POST' && hm) {
+        const body = await readJson(req);
+        if (!env.ADMIN_TOKEN || body.token !== env.ADMIN_TOKEN) return send(res, 403, { error: '권한이 없습니다.' });
+        return send(res, 200, { ok: await rv.hideReview(Number(hm[1])) });
+      }
+
+      const m = path.match(/^\/api\/orders\/([0-9a-f-]{36})(\/(reading|mock-pay|confirm|retry|vbank|review))?$/);
       if (m) {
         const order = await getOrder(m[1]);
         if (!order) return send(res, 404, { error: '주문을 찾을 수 없습니다.' });
@@ -260,10 +304,30 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
           const str = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : undefined);
           const customer = { name: { full: str(c.name, 30) || order.profile.name || '고객' }, phoneNumber: str(c.phone, 20)?.replace(/\D/g, '') || undefined, email: str(c.email, 100) || undefined };
           const prod = PRODUCTS[order.product];
-          const r = await issueVbank({ paymentId: order.paymentId, secret: env.PORTONE_API_SECRET, channelKey: env.PORTONE_CHANNEL_KEY || LIVE_CHANNEL_KEY, orderName: prod.name, amount: prod.price, bank: body.bank, customer, orderId: order.id });
+          const r = await issueVbank({ paymentId: order.paymentId, secret: env.PORTONE_API_SECRET, channelKey: env.PORTONE_CHANNEL_KEY || LIVE_CHANNEL_KEY, orderName: prod.name, amount: amountOf(order), bank: body.bank, customer, orderId: order.id });
           if (!r.ok) { console.error('가상계좌 발급 실패:', JSON.stringify({ type: r.type, error: r.error })); return send(res, 502, { error: r.error }); }
           const after = await confirmOrder(order, order.paymentId);
           return send(res, after.code, after.body);
+        }
+
+        // 내 후기 + 받은 쿠폰 보기 (리포트 화면에서 이미 썼는지 확인)
+        if (req.method === 'GET' && m[3] === 'review') {
+          const review = await rv.getReviewByOrder(order.id);
+          const coupon = review ? await rv.getCouponByOrder(order.id) : null;
+          return send(res, 200, { review: review ? { rating: review.rating, body: review.body, name: review.name, createdAt: review.createdAt } : null, coupon: coupon ? { code: coupon.code, percent: coupon.percent, expiresAt: coupon.expiresAt, used: !!coupon.usedBy } : null });
+        }
+
+        // 후기 쓰기: 결제가 확인된 주문만, 주문 하나에 한 번. 쓰자마자 공개하고 다음 구매 10% 쿠폰을 준다.
+        if (req.method === 'POST' && m[3] === 'review') {
+          if (!order.paidAt) return send(res, 403, { error: '결제한 주문만 후기를 쓸 수 있어요.' });
+          const body = await readJson(req);
+          const p = parseReview(body);
+          if (!p.ok) return send(res, 400, { error: p.error });
+          const review = await rv.addReview({ orderId: order.id, product: order.product, rating: p.value.rating, body: p.value.body, name: maskName(order.profile && order.profile.name) });
+          if (!review) return send(res, 409, { error: '이 주문은 이미 후기를 남겼어요.' });
+          const expiresAt = new Date(Date.now() + COUPON_DAYS * 24 * 60 * 60 * 1000).toISOString();
+          const coupon = await rv.addCoupon({ code: newCouponCode(), orderId: order.id, percent: COUPON_PERCENT, expiresAt });
+          return send(res, 201, { review: { rating: review.rating, body: review.body, name: review.name }, coupon: { code: coupon.code, percent: coupon.percent, expiresAt: coupon.expiresAt } });
         }
 
         // 풀이 생성이 실패했을 때 다시 시도 (결제는 이미 확인된 주문만)
