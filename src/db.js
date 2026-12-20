@@ -10,6 +10,9 @@ export function cleanUrl(url) {
   return u.toString();
 }
 
+const rowToReview = (r) => ({ id: r.id, orderId: r.order_id, product: r.product, rating: r.rating, body: r.body, name: r.name, hidden: r.hidden, createdAt: r.created_at });
+const rowToCoupon = (r) => ({ code: r.code, orderId: r.order_id, percent: r.percent, expiresAt: r.expires_at, usedBy: r.used_by, usedAt: r.used_at });
+
 export function createDb(url, { PoolImpl = pg.Pool } = {}) {
   const pool = new PoolImpl({ connectionString: cleanUrl(url), ssl: { rejectUnauthorized: false }, max: 5 });
   return {
@@ -19,6 +22,62 @@ export function createDb(url, { PoolImpl = pg.Pool } = {}) {
         data jsonb NOT NULL,
         created_at timestamptz NOT NULL DEFAULT now(),
         updated_at timestamptz NOT NULL DEFAULT now())`);
+      // 구매자 후기 (주문 하나에 하나) + 후기 보상 쿠폰
+      await pool.query(`CREATE TABLE IF NOT EXISTS reviews (
+        id serial PRIMARY KEY,
+        order_id uuid UNIQUE NOT NULL,
+        product text NOT NULL,
+        rating int NOT NULL,
+        body text NOT NULL,
+        name text NOT NULL,
+        hidden boolean NOT NULL DEFAULT false,
+        created_at timestamptz NOT NULL DEFAULT now())`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS coupons (
+        code text PRIMARY KEY,
+        order_id uuid UNIQUE NOT NULL,
+        percent int NOT NULL,
+        expires_at timestamptz NOT NULL,
+        used_by uuid,
+        used_at timestamptz,
+        created_at timestamptz NOT NULL DEFAULT now())`);
+    },
+    async addReview(r) {
+      const q = await pool.query(
+        `INSERT INTO reviews (order_id, product, rating, body, name) VALUES ($1,$2,$3,$4,$5)
+         ON CONFLICT (order_id) DO NOTHING RETURNING id, created_at`,
+        [r.orderId, r.product, r.rating, r.body, r.name],
+      );
+      if (!q.rows[0]) return null;
+      return { ...r, id: q.rows[0].id, hidden: false, createdAt: q.rows[0].created_at };
+    },
+    async getReviewByOrder(orderId) {
+      const q = await pool.query('SELECT * FROM reviews WHERE order_id = $1', [orderId]);
+      return q.rows[0] ? rowToReview(q.rows[0]) : null;
+    },
+    async listReviews(limit = 50) {
+      const q = await pool.query('SELECT * FROM reviews WHERE hidden = false ORDER BY created_at DESC LIMIT $1', [limit]);
+      return q.rows.map(rowToReview);
+    },
+    async hideReview(id) {
+      const q = await pool.query('UPDATE reviews SET hidden = true WHERE id = $1', [id]);
+      return q.rowCount > 0;
+    },
+    async addCoupon(c) {
+      await pool.query('INSERT INTO coupons (code, order_id, percent, expires_at) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [c.code, c.orderId, c.percent, c.expiresAt]);
+      return { usedBy: null, usedAt: null, ...c };
+    },
+    async getCoupon(code) {
+      const q = await pool.query('SELECT * FROM coupons WHERE code = $1', [code]);
+      return q.rows[0] ? rowToCoupon(q.rows[0]) : null;
+    },
+    async getCouponByOrder(orderId) {
+      const q = await pool.query('SELECT * FROM coupons WHERE order_id = $1', [orderId]);
+      return q.rows[0] ? rowToCoupon(q.rows[0]) : null;
+    },
+    // 동시에 두 번 써지지 않게, 아직 안 쓴 쿠폰일 때만 사용 처리한다
+    async useCoupon(code, orderId) {
+      const q = await pool.query('UPDATE coupons SET used_by = $2, used_at = now() WHERE code = $1 AND used_by IS NULL', [code, orderId]);
+      return q.rowCount > 0;
     },
     async save(order) {
       await pool.query(
