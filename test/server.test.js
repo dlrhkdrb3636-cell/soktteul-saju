@@ -97,6 +97,7 @@ test('연애운은 상대방 정보가 없으면 400, 있으면 두 사람 원�
     partner: { name: '상대', gender: 'female', birth: { year: 1996, month: 3, day: 2, sijin: 'o' } },
   });
   assert.equal(ok.status, 201);
+  assert.equal(ok.json.amount, 19900);
   await s.close();
 });
 
@@ -113,4 +114,17 @@ test('하고 싶은 말은 300자까지만 받는다', async () => {
   const m2 = await s.call('POST', '/api/orders', { product: 'basic', birth, profile: { mbti: 'ABCD' } });
   assert.equal(m2.status, 400);
   await s.close();
+});
+
+test('결혼운은 1인 주문이며 연애운과 가격이 다르다', async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const { products } = (await s.call('GET', '/api/products')).json;
+  for (const [id, list, price] of [['marriage', 14900, 9900], ['love', 29900, 19900]]) {
+    const p = products.find(x => x.id === id);
+    assert.deepEqual([p.listPrice, p.price], [list, price]);
+  }
+  const r = await s.call('POST', '/api/orders', { product: 'marriage', birth });
+  assert.equal(r.status, 201);
+  assert.equal(r.json.amount, 9900);
 });

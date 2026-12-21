@@ -36,6 +36,13 @@ export const CHAPTERS = {
     ['대화가 통하는 방법', '오행 보완 관계'],
     ['앞으로의 연애 흐름', '세운·도화'],
   ],
+  marriage: [
+    ['내가 바라는 결혼 생활', '일간·일지와 오행 분포로 보는 나의 결혼관'],
+    ['나와 잘 맞는 배우자', '일지·십신으로 보는 편안한 관계의 조건, 상대의 신상이나 외모를 단정하지 않는다'],
+    ['인연이 가까워지는 환경', '월주·합충으로 보는 만남의 환경과 내가 해볼 행동'],
+    ['결혼을 생각해 볼 시기', '현재와 다음 대운의 흐름을 비교한다. 근거가 부족하면 시기를 특정하지 않고 결혼 여부나 날짜를 확정하지 않는다'],
+    ['함께 살기 전에 맞춰 볼 것', '오행 균형과 일지로 보는 돈·생활 습관·대화 방식에 관한 구체적인 질문'],
+  ],
   newyear: [
     ['2027 정미년 총운', '세운 정미 × 원국'],
     ['일과 직업', '관성·식상 세운'],
@@ -112,7 +119,7 @@ function buildPrompt({ product, chart, profile, partner, partnerChart, message, 
     원국: chart,
     ...(partnerChart ? { 상대방: { 이름: partner?.name || '상대방', 원국: partnerChart } } : {}),
     ...(yearFlow ? { 세운과_월운: yearFlow } : {}),
-    ...(product === 'career' ? { 대운_흐름: luckNow(chart.luck, birthYear) } : {}),
+    ...(['career', 'marriage'].includes(product) ? { 대운_흐름: luckNow(chart.luck, birthYear) } : {}),
   };
   const outline = chapters.map((c, i) => `${i + 1}장 「${c[0]}」 (근거: ${c[1]})`).join('\n');
   const msgBlock = message

@@ -61,7 +61,7 @@ test('키 오류(401)는 다시 요청하지 않는다', async () => {
 });
 
 test('상품마다 장 구성이 있다', () => {
-  assert.deepEqual(Object.keys(CHAPTERS).sort(), ['basic', 'career', 'deep', 'love', 'newyear']);
+  assert.deepEqual(Object.keys(CHAPTERS).sort(), ['basic', 'career', 'deep', 'love', 'marriage', 'newyear']);
 });
 
 test('위기 신호 감지', () => {
