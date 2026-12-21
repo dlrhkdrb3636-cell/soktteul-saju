@@ -4,6 +4,8 @@
 import { PRODUCTS } from './products.js';
 import { createNewyearWriter } from './newyear.js';
 import { TONE } from './tone.js';
+import { flowRelations } from './myeongri.js';
+import { getYearFlow } from './pillars.js';
 
 // 상품별 장 구성 (디자인 시안의 리포트 구성과 같다)
 export const CHAPTERS = {
@@ -40,7 +42,7 @@ export const CHAPTERS = {
     ['내가 바라는 결혼 생활', '일간·일지와 오행 분포로 보는 나의 결혼관'],
     ['나와 잘 맞는 배우자', '일지·십신으로 보는 편안한 관계의 조건, 상대의 신상이나 외모를 단정하지 않는다'],
     ['인연이 가까워지는 환경', '월주·합충으로 보는 만남의 환경과 내가 해볼 행동'],
-    ['결혼을 생각해 볼 시기', '현재와 다음 대운의 흐름을 비교한다. 근거가 부족하면 시기를 특정하지 않고 결혼 여부나 날짜를 확정하지 않는다'],
+    ['결혼을 생각해 볼 시기', '현재와 다음 대운의 흐름, 앞으로 5년 세운과 일지(배우자 자리)의 합·충을 비교한다. 근거가 부족하면 시기를 특정하지 않고 결혼 여부나 날짜를 확정하지 않는다'],
     ['함께 살기 전에 맞춰 볼 것', '오행 균형과 일지로 보는 돈·생활 습관·대화 방식에 관한 구체적인 질문'],
   ],
   newyear: [
@@ -75,6 +77,13 @@ const CAREER_RULE = `\n\n이 상품은 '타고난 일·돈 구조'와 '10년 단
 - 맞는 일은 직업 이름 하나로 정하지 말고 일하는 방식(조직형·독립형, 사람 상대·혼자 몰입 등)으로 풀고 예시 직군을 두세 개 든다.`;
 const YEARLY = /(20\d\d|올해|내년|금년|\d{1,2}월(?!주))/;
 export const careerHasYearly = (sections) => sections.some((s) => YEARLY.test(`${s.title} ${s.body}`));
+// 결혼운은 앞으로 5년 세운이 원국(특히 일지=배우자 자리)과 맺는 관계를 근거로 시기를 짚는다.
+export const MARRIAGE_YEARS = 5;
+const MARRIAGE_RULE = (years) => `\n\n이 상품은 혼자 보는 결혼운이다. 상대방 정보는 없다.
+- 「결혼을 생각해 볼 시기」 장은 대운 흐름과 주어진 '앞으로_5년_세운'(${years})만 근거로 쓴다. 인연이 강하게 들어오는 해가 있으면 한두 개를 골라 이유(관성·재성 세운, 일지와의 합·충, 도화 등)와 함께 쓰고, 주어지지 않은 연도는 말하지 않는다.
+- "반드시 결혼한다", "○년에 결혼한다"처럼 약속하지 않는다. "인연이 들어오기 쉬운 해", "결혼 이야기가 오가기 좋은 흐름"처럼 쓴다.
+- 배우자는 얼굴·성씨·구체적 직업 하나로 단정하지 않는다. 성향, 나이 차이 경향, 일하는 방식으로 풀고 어울리는 직군 예시를 두세 개 든다.
+- 손님의 성별이 미입력이면 배우자 성별을 가정하지 않는다.`;
 function luckNow(luck, birthYear, now = new Date()) {
   if (!Array.isArray(luck) || !birthYear) return null;
   const age = now.getFullYear() - birthYear + 1;
@@ -110,6 +119,16 @@ const SYSTEM = `당신은 사주 리포트 서비스 '속뜰사주'의 풀이 �
 - 출력은 JSON 하나만. 다른 글자를 앞뒤에 붙이지 않는다.
 ${TONE}`;
 
+const marriageStart = (now = new Date()) => now.getFullYear() + 1;
+export const marriageYearRange = (now) => `${marriageStart(now)}~${marriageStart(now) + MARRIAGE_YEARS - 1}년`;
+export function marriageYears(chart, now) {
+  const from = marriageStart(now);
+  return Array.from({ length: MARRIAGE_YEARS }, (_, i) => {
+    const year = from + i;
+    return { 연도: year, ...flowRelations(chart.pillars, getYearFlow(year).yearPillar) };
+  });
+}
+
 function buildPrompt({ product, chart, profile, partner, partnerChart, message, yearFlow, birthYear }) {
   const mbti = MBTI_PRODUCTS.includes(product) ? profile?.mbti : null;
   const chapters = chaptersFor(product, mbti);
@@ -120,6 +139,7 @@ function buildPrompt({ product, chart, profile, partner, partnerChart, message, 
     ...(partnerChart ? { 상대방: { 이름: partner?.name || '상대방', 원국: partnerChart } } : {}),
     ...(yearFlow ? { 세운과_월운: yearFlow } : {}),
     ...(['career', 'marriage'].includes(product) ? { 대운_흐름: luckNow(chart.luck, birthYear) } : {}),
+    ...(product === 'marriage' ? { 앞으로_5년_세운: marriageYears(chart) } : {}),
   };
   const outline = chapters.map((c, i) => `${i + 1}장 「${c[0]}」 (근거: ${c[1]})`).join('\n');
   const msgBlock = message
@@ -132,7 +152,7 @@ ${JSON.stringify(data, null, 1)}
 </계산_결과>
 
 장 구성 (순서와 제목을 그대로):
-${outline}${msgBlock}${product === 'career' ? CAREER_RULE : ''}${mbti ? MBTI_RULE(mbti) : ''}
+${outline}${msgBlock}${product === 'career' ? CAREER_RULE : ''}${product === 'marriage' ? MARRIAGE_RULE(marriageYearRange()) : ''}${mbti ? MBTI_RULE(mbti) : ''}
 
 각 장 본문은 5~9문장. 월별 흐름 장이 있으면 1~12월을 한 달에 한두 문장씩, 좋은 달은 "○", 조심할 달은 "△"를 달 이름 뒤에 붙인다.
 

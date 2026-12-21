@@ -129,3 +129,30 @@ test('MBTI: 기본 풀이에 비교 장과 한 줄 유형이 붙고, 연애운�
   assert.equal(r2.typeLine, undefined);
   assert.doesNotMatch(prompt, /MBTI/);
 });
+test('결혼운: 가격·목차·5년 세운 근거', async () => {
+  const { PRODUCTS } = await import('../src/products.js');
+  const { getChart } = await import('../src/pillars.js');
+  const { marriageYears, marriageYearRange } = await import('../src/reader.js');
+  assert.equal(PRODUCTS.marriage.price, 9900);
+  assert.equal(PRODUCTS.marriage.listPrice, 14900);
+  assert.equal(PRODUCTS.love.price, 19900);
+  assert.equal(PRODUCTS.love.listPrice, 29900);
+  assert.equal(CHAPTERS.marriage.length, 5);
+  const now = new Date('2026-12-21T00:00:00+09:00');
+  const ys = marriageYears(getChart({ year: 1995, month: 10, day: 6, hour: 9 }, 'male'), now);
+  assert.deepEqual(ys.map((y) => y.연도), [2027, 2028, 2029, 2030, 2031]);
+  assert.equal(ys[0].간지, '정미');
+  assert.ok(ys[0].합충.includes('일지 오미 육합'));
+  assert.equal(marriageYearRange(now), '2027~2031년');
+});
+
+test('결혼운: 프롬프트에 결혼 규칙과 5년 세운이 들어간다', async () => {
+  const { getChart } = await import('../src/pillars.js');
+  let sent = '';
+  const f = async (_u, o) => { sent = JSON.parse(o.body).messages[0].content; return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify({ summary: 's', sections: CHAPTERS.marriage.map(([t]) => ({ title: t, basis: 'b', body: 'x' })), answer: '' }) }] }) }; };
+  const chart = getChart({ year: 1995, month: 10, day: 6, hour: 9 }, 'male');
+  const r = await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'marriage', chart, profile: { name: '광규', gender: 'male' }, message: '', birthYear: 1995 });
+  assert.match(sent, /앞으로_5년_세운/);
+  assert.match(sent, /혼자 보는 결혼운/);
+  assert.equal(r.sections.length, 5);
+});
