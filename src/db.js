@@ -86,6 +86,11 @@ export function createDb(url, { PoolImpl = pg.Pool } = {}) {
         [order.id, JSON.stringify(order)],
       );
     },
+    // 회원에게 묶인 결제 완료 주문 (내 리포트 목록용, 최신순)
+    async listByMember(memberId, limit = 50) {
+      const r = await pool.query(`SELECT data FROM orders WHERE data->>'memberId' = $1 AND data->>'paidAt' IS NOT NULL ORDER BY created_at DESC LIMIT $2`, [memberId, limit]);
+      return r.rows.map((x) => x.data);
+    },
     async load(id) {
       const r = await pool.query('SELECT data FROM orders WHERE id = $1', [id]);
       return r.rows[0]?.data ?? null;
