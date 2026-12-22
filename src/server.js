@@ -6,6 +6,7 @@ import { getChart, getYearFlow } from './pillars.js';
 import { validateBirth } from './validate.js';
 import { PRODUCTS, isProduct } from './products.js';
 import { mockReader, MBTI_TYPES } from './reader.js';
+import { memberSecret, memberFromReq, memberToken, stateToken, verify, safeBack, authorizeUrl, exchangeCode } from './member.js';
 import { createMemoryReviews, parseReview, maskName, newCouponCode, discounted, couponUsable, COUPON_PERCENT, COUPON_DAYS } from './reviews.js';
 
 const MAX_BODY = 10 * 1024;
@@ -94,7 +95,14 @@ const VBANKS = new Set(['KOOKMIN', 'SHINHAN', 'WOORI', 'HANA', 'NONGHYUP', 'IBK'
 const LIVE_CHANNEL_KEY = 'channel-key-b9129d06-ffe6-4fd0-8424-36b5ca75f721';
 const safeJson = (t) => { try { return typeof t === 'string' ? JSON.parse(t) : t; } catch { return null; } };
 
-export function createApp({ store = new Map(), reader = mockReader, env = process.env, verifyPayment = verifyPortonePayment, issueVbank = issuePortoneVirtualAccount, db = null } = {}) {
+export function createApp({ store = new Map(), reader = mockReader, env = process.env, verifyPayment = verifyPortonePayment, issueVbank = issuePortoneVirtualAccount, db = null, cafe24Exchange = exchangeCode } = {}) {
+  // 카페24 회원 연결 설정 (CAFE24_CLIENT_ID·CAFE24_CLIENT_SECRET을 넣어야 켜진다)
+  const MSECRET = memberSecret(env);
+  const MALL = env.CAFE24_MALL_DOMAIN || 'soktteul.shop';
+  const SITE = env.SITE_ORIGIN || 'https://soktteul.shop';
+  const CALLBACK = env.CAFE24_REDIRECT_URI || 'https://soktteul-saju.onrender.com/api/cafe24/callback';
+  const memberOn = () => Boolean(env.CAFE24_CLIENT_ID && env.CAFE24_CLIENT_SECRET && MSECRET);
+  const brief = (o) => ({ id: o.id, product: o.product, productName: PRODUCTS[o.product]?.name ?? '', status: o.status, createdAt: o.createdAt });
   // 주문이 바뀔 때마다 DB에도 저장한다. DB가 잠깐 안 돼도 손님 화면은 멈추지 않게 오류만 기록한다.
   // 후기·쿠폰 저장소: DB가 후기 기능을 갖고 있으면 DB, 아니면 메모리
   const rv = db && typeof db.addReview === 'function' ? db : createMemoryReviews();
@@ -164,7 +172,7 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
       const currentOrigin = ORIGINS.has(req.headers.origin) ? req.headers.origin : null;
       res.corsOrigin = currentOrigin; // 요청마다 따로 기억 (동시 요청끼리 섞이지 않게)
       if (req.method === 'OPTIONS') {
-        res.writeHead(204, currentOrigin ? { 'Access-Control-Allow-Origin': currentOrigin, 'Access-Control-Allow-Methods': 'GET,POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : {});
+        res.writeHead(204, currentOrigin ? { 'Access-Control-Allow-Origin': currentOrigin, 'Access-Control-Allow-Methods': 'GET,POST', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : {});
         return res.end();
       }
 
@@ -184,6 +192,52 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
         const r = await confirmOrder(order, pid);
         console.log('웹훅 결제 확인:', JSON.stringify({ type: body.type, code: r.code, status: r.body.status ?? null }));
         return send(res, 200, { ok: true, status: r.body.status ?? null });
+      }
+
+      // ── 카페24 회원 연결 ──
+      // 1) 손님을 카페24 회원 인증 화면으로 보낸다
+      if (req.method === 'GET' && path === '/api/member/login') {
+        if (!memberOn()) return send(res, 503, { error: '회원 연결 설정이 아직 안 되어 있습니다.' });
+        const loc = authorizeUrl({ mall: MALL, clientId: env.CAFE24_CLIENT_ID, redirectUri: CALLBACK, state: stateToken(safeBack(url.searchParams.get('back')), MSECRET) });
+        res.writeHead(302, { Location: loc, 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+      // 2) 카페24가 돌려보낸 인증 코드로 회원 아이디를 확인하고, 우리 로그인 표를 붙여 사이트로 돌려보낸다
+      if (req.method === 'GET' && path === '/api/cafe24/callback') {
+        const st = verify(url.searchParams.get('state') || '', MSECRET);
+        const back = st ? safeBack(st.b) : '/saju/result.html';
+        const fail = (why) => { console.error('회원 연결 실패:', why); res.writeHead(302, { Location: `${SITE}${back}#sdmErr=1`, 'Cache-Control': 'no-store' }); return res.end(); };
+        if (!memberOn() || !st) return fail('설정 없음 또는 확인값 불일치');
+        const code = url.searchParams.get('code');
+        if (!code) return fail(url.searchParams.get('error') || '코드 없음');
+        try {
+          const memberId = await cafe24Exchange({ mall: MALL, clientId: env.CAFE24_CLIENT_ID, clientSecret: env.CAFE24_CLIENT_SECRET, code, redirectUri: CALLBACK });
+          res.writeHead(302, { Location: `${SITE}${back}#sdm=${memberToken(memberId, MSECRET)}`, 'Cache-Control': 'no-store' });
+          return res.end();
+        } catch (e) { return fail(e.message); }
+      }
+      // 3) 내 리포트 목록: 로그인 표의 회원에게 묶인 결제 완료 주문
+      if (req.method === 'GET' && path === '/api/member/orders') {
+        const mid = MSECRET ? memberFromReq(req, MSECRET) : null;
+        if (!mid) return send(res, 401, { error: '로그인이 필요합니다.' });
+        const map = new Map();
+        if (db && typeof db.listByMember === 'function') for (const o of await db.listByMember(mid).catch(() => [])) map.set(o.id, o);
+        for (const o of store.values()) if (o.memberId === mid && o.paidAt) map.set(o.id, o);
+        const list = [...map.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(brief);
+        return send(res, 200, { orders: list });
+      }
+      // 4) 이 기기에 있던 결제 주문을 내 계정에 붙이기 (주문 번호를 아는 사람만 붙일 수 있다)
+      if (req.method === 'POST' && path === '/api/member/claim') {
+        const mid = MSECRET ? memberFromReq(req, MSECRET) : null;
+        if (!mid) return send(res, 401, { error: '로그인이 필요합니다.' });
+        const body = await readJson(req);
+        const ids = Array.isArray(body.orderIds) ? body.orderIds.filter((x) => typeof x === 'string' && /^[0-9a-f-]{36}$/.test(x)).slice(0, 30) : [];
+        let added = 0;
+        for (const id of ids) {
+          const o = await getOrder(id);
+          if (o && o.paidAt && !o.memberId) { o.memberId = mid; await persist(o); added += 1; }
+        }
+        return send(res, 200, { added });
       }
 
       if (req.method === 'GET' && path === '/api/products') return send(res, 200, { products: Object.values(PRODUCTS) });
@@ -240,6 +294,7 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
           status: 'pending', reading: null, createdAt: Date.now(),
           amount: coupon ? discounted(PRODUCTS[body.product].price, coupon.percent) : PRODUCTS[body.product].price,
           coupon: coupon ? coupon.code : null,
+          memberId: MSECRET ? memberFromReq(req, MSECRET) : null,
         });
         const prod = PRODUCTS[body.product];
         // 결제 번호를 서버가 미리 정해 준다. 결제 확인 때 이 번호의 결제인지로 주문을 맞춘다.
