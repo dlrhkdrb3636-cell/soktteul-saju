@@ -47,3 +47,33 @@ test('무료 코드: 결제 없이 바로 풀이, 한 번만 쓸 수 있다', as
   for (let i = 0; i < 50; i++) { r = await s.call('GET', `/api/orders/${o.json.orderId}/reading`); if (r.status === 200) break; await new Promise((z) => setTimeout(z, 20)); }
   assert.equal(r.status, 200);
 });
+
+test('관리자 무료 코드 조회: 비밀값이 맞을 때만, 연락처는 빼고', async (t) => {
+  const server = createApp({ env: { ADMIN_TOKEN: 'adm-secret' }, freeCodes: [{ h: hashCode('SFADMN2345'), product: 'basic', exp: new Date(Date.now() + 864e5).toISOString(), memo: '점검' }] });
+  await new Promise((r) => server.listen(0, r));
+  t.after(() => new Promise((r) => server.close(r)));
+  const base = `http://localhost:${server.address().port}`;
+  const post = async (p, b) => { const r = await fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); return { status: r.status, json: await r.json() }; };
+  assert.equal((await post('/api/admin/freecodes', { token: 'wrong' })).status, 403);
+  assert.equal((await post('/api/admin/freecodes', {})).status, 403);
+  const o = await post('/api/orders', { product: 'basic', birth, profile: { name: '홍길동', gender: 'male' }, customer: { phone: '01012345678', email: 'a@b.co' }, coupon: 'SFADMN2345' });
+  assert.equal(o.status, 201);
+  const r = await post('/api/admin/freecodes', { token: 'adm-secret' });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.rows.length, 1);
+  assert.equal(r.json.rows[0].orderId, o.json.orderId);
+  assert.equal(r.json.rows[0].memo, '점검');
+  assert.equal(r.json.rows[0].name, '홍길동');
+  assert.ok(!JSON.stringify(r.json).includes('01012345678') && !JSON.stringify(r.json).includes('a@b.co'));
+  const page = await fetch(base + '/admin/freecodes');
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /무료 코드 사용 현황/);
+});
+
+test('관리자 비밀값이 없으면 조회가 꺼져 있다', async (t) => {
+  const server = createApp({ env: {}, freeCodes: [] });
+  await new Promise((r) => server.listen(0, r));
+  t.after(() => new Promise((r) => server.close(r)));
+  const r = await fetch(`http://localhost:${server.address().port}/api/admin/freecodes`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: '' }) });
+  assert.equal(r.status, 403);
+});

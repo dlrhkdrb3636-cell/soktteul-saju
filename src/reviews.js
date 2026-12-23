@@ -72,7 +72,8 @@ export function createMemoryReviews() {
     async getCoupon(code) { return coupons.get(code) ?? null; },
     async getCouponByOrder(orderId) { return [...coupons.values()].find((c) => c.orderId === orderId) ?? null; },
     async isFreeCodeUsed(hash) { return freeUsed.has(hash); },
-    async useFreeCode(hash, orderId) { if (freeUsed.has(hash)) return false; freeUsed.set(hash, orderId); return true; },
+    async useFreeCode(hash, orderId) { if (freeUsed.has(hash)) return false; freeUsed.set(hash, { orderId, usedAt: new Date().toISOString() }); return true; },
+    async listFreeCodeUses() { return [...freeUsed].map(([hash, u]) => ({ hash, ...u })).reverse(); },
     async useCoupon(code, orderId) {
       const c = coupons.get(code);
       if (!c || c.usedBy) return false;
