@@ -56,6 +56,7 @@ export function couponUsable(c, now = Date.now()) {
 export function createMemoryReviews() {
   const reviews = [];
   const coupons = new Map();
+  const freeUsed = new Map();
   let seq = 0;
   return {
     async addReview(r) {
@@ -70,6 +71,8 @@ export function createMemoryReviews() {
     async addCoupon(c) { coupons.set(c.code, { usedBy: null, usedAt: null, ...c }); return coupons.get(c.code); },
     async getCoupon(code) { return coupons.get(code) ?? null; },
     async getCouponByOrder(orderId) { return [...coupons.values()].find((c) => c.orderId === orderId) ?? null; },
+    async isFreeCodeUsed(hash) { return freeUsed.has(hash); },
+    async useFreeCode(hash, orderId) { if (freeUsed.has(hash)) return false; freeUsed.set(hash, orderId); return true; },
     async useCoupon(code, orderId) {
       const c = coupons.get(code);
       if (!c || c.usedBy) return false;

@@ -40,6 +40,20 @@ export function createDb(url, { PoolImpl = pg.Pool } = {}) {
         used_by uuid,
         used_at timestamptz,
         created_at timestamptz NOT NULL DEFAULT now())`);
+      // 무료 코드 사용 기록 (코드 원문 대신 해시만)
+      await pool.query(`CREATE TABLE IF NOT EXISTS free_code_uses (
+        hash text PRIMARY KEY,
+        order_id uuid NOT NULL,
+        used_at timestamptz NOT NULL DEFAULT now())`);
+    },
+    async isFreeCodeUsed(hash) {
+      const q = await pool.query('SELECT 1 FROM free_code_uses WHERE hash = $1', [hash]);
+      return q.rowCount > 0;
+    },
+    // 동시에 두 번 써지지 않게, 처음 쓰는 경우에만 기록된다
+    async useFreeCode(hash, orderId) {
+      const q = await pool.query('INSERT INTO free_code_uses (hash, order_id) VALUES ($1, $2) ON CONFLICT (hash) DO NOTHING', [hash, orderId]);
+      return q.rowCount > 0;
     },
     async addReview(r) {
       const q = await pool.query(
