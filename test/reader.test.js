@@ -176,3 +176,17 @@ test('1인 연애운: 가격·목차·1년 월운 근거·규칙', async () => {
   assert.match(sent, /혼자 보는 연애운/);
   assert.equal(r.sections.length, 5);
 });
+
+test('심화 사주는 길게 쓰는 규칙과 넉넉한 토큰 한도로 요청한다', async () => {
+  const { getChart } = await import('../src/pillars.js');
+  let body;
+  const f = async (_u, o) => { body = JSON.parse(o.body); return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify({ summary: 's', sections: CHAPTERS.deep.map(([t]) => ({ title: t, basis: 'b', body: 'x' })), answer: '' }) }] }) }; };
+  const chart = getChart({ year: 1995, month: 10, day: 6, hour: 9 }, 'male');
+  await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'deep', chart, profile: { name: '광규' }, message: '', birthYear: 1995 });
+  assert.match(body.messages[0].content, /16~22문장/);
+  assert.equal(body.max_tokens, 64000);
+  assert.match(body.system, /내부 사정을 손님에게 말하지 않는다/);
+  await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'basic', chart, profile: { name: '광규' }, message: '', birthYear: 1995 }).catch(() => {}); // 응답 장 수는 무시, 요청만 본다
+  assert.match(body.messages[0].content, /5~9문장/);
+  assert.equal(body.max_tokens, 32000);
+});
