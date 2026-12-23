@@ -51,6 +51,10 @@ export function createDb(url, { PoolImpl = pg.Pool } = {}) {
       return q.rowCount > 0;
     },
     // 동시에 두 번 써지지 않게, 처음 쓰는 경우에만 기록된다
+    async listFreeCodeUses() {
+      const q = await pool.query('SELECT hash, order_id, used_at FROM free_code_uses ORDER BY used_at DESC LIMIT 200');
+      return q.rows.map((r) => ({ hash: r.hash, orderId: r.order_id, usedAt: new Date(r.used_at).toISOString() }));
+    },
     async useFreeCode(hash, orderId) {
       const q = await pool.query('INSERT INTO free_code_uses (hash, order_id) VALUES ($1, $2) ON CONFLICT (hash) DO NOTHING', [hash, orderId]);
       return q.rowCount > 0;

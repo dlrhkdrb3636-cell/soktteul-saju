@@ -1,7 +1,7 @@
 // 풀이 서버 뼈대 (의존성 없이 Node 기본 http만 사용).
 // 핵심 규칙: 결제가 확인되기 전에는 풀이를 절대 내주지 않는다.
 import http from 'node:http';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual, createHash } from 'node:crypto';
 import { getChart, getYearFlow } from './pillars.js';
 import { validateBirth } from './validate.js';
 import { PRODUCTS, isProduct } from './products.js';
@@ -14,6 +14,22 @@ const MAX_BODY = 10 * 1024;
 
 // 카페24 쇼핑몰 화면에서 이 서버를 부르므로, 우리 도메인만 허용한다.
 const ORIGINS = new Set(['https://soktteul.shop', 'https://www.soktteul.shop', 'https://bnm3628.cafe24.com', 'https://m.soktteul.shop']);
+
+// 관리자 비밀값 비교 (길이가 달라도 시간 차이로 새지 않게 해시끼리 비교)
+function adminOk(secret, given) {
+  if (!secret || typeof given !== 'string' || !given) return false;
+  const a = createHash('sha256').update(secret).digest(), b = createHash('sha256').update(given).digest();
+  return timingSafeEqual(a, b);
+}
+const ADMIN_PAGE = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>무료 코드 조회</title>
+<style>body{font-family:system-ui,sans-serif;background:#0f1626;color:#eee;margin:0;padding:20px;max-width:900px;margin:auto}input,button{font-size:16px;padding:10px;border-radius:8px;border:1px solid #445}button{background:#d0483c;color:#fff;border:0}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}td,th{padding:8px;border-bottom:1px solid #334;text-align:left}a{color:#f3cf8e}.n{color:#889}</style></head><body>
+<h2>무료 코드 사용 현황</h2><form id="f"><input id="t" type="password" placeholder="관리자 비밀값" autocomplete="off"> <button>조회</button></form><p id="e" class="n"></p><table id="tb"></table>
+<script>const f=document.getElementById('f'),t=document.getElementById('t'),e=document.getElementById('e'),tb=document.getElementById('tb');
+try{t.value=sessionStorage.getItem('sdAdm')||''}catch(x){}
+const d=s=>s?new Date(s).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'';const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+f.onsubmit=async ev=>{ev.preventDefault();e.textContent='불러오는 중…';const r=await fetch('/api/admin/freecodes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:t.value})});const j=await r.json();if(!r.ok){e.textContent=j.error;return}try{sessionStorage.setItem('sdAdm',t.value)}catch(x){}
+e.textContent='코드 '+j.rows.length+'개 · 사용 '+j.rows.filter(x=>x.usedAt).length+'개';
+tb.innerHTML='<tr><th>상품</th><th>메모</th><th>사용</th><th>이름</th><th>상태</th><th>리포트</th></tr>'+j.rows.map(x=>'<tr><td>'+esc(x.product)+'</td><td>'+esc(x.memo)+'</td><td>'+(x.usedAt?d(x.usedAt):'<span class=n>미사용 · '+d(x.exp).slice(0,12)+' 만료</span>')+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.status)+'</td><td>'+(x.orderId?'<a target=_blank href="https://soktteul.shop/saju/result.html?id='+x.orderId+'">열기</a>':'')+'</td></tr>').join('')}</script></body></html>`;
 
 function send(res, status, data) {
   const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -341,6 +357,26 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
         if (!u.ok) return send(res, 400, { error: u.error });
         const price = PRODUCTS[body.product].price;
         return send(res, 200, { code, percent: c.percent, listPrice: price, amount: discounted(price, c.percent), expiresAt: c.expiresAt });
+      }
+
+      // 관리자: 무료 코드(테스트·지인용)로 만든 주문만 조회한다. 전화번호·이메일은 내보내지 않는다.
+      if (req.method === 'GET' && path === '/admin/freecodes') {
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' });
+        return res.end(ADMIN_PAGE);
+      }
+      if (req.method === 'POST' && path === '/api/admin/freecodes') {
+        const body = await readJson(req);
+        if (!adminOk(env.ADMIN_TOKEN, body.token)) return send(res, 403, { error: '권한이 없습니다.' });
+        const uses = new Map((await rv.listFreeCodeUses()).map((u) => [u.hash, u]));
+        const rows = [];
+        for (const c of freeCodes) {
+          const u = uses.get(c.h);
+          const o = u ? await getOrder(u.orderId) : null;
+          rows.push({ product: PRODUCTS[c.product]?.name ?? c.product, memo: c.memo || '', issued: c.issued, exp: c.exp,
+            usedAt: u?.usedAt ?? null, orderId: u?.orderId ?? null, name: o?.profile?.name ?? null, status: o?.status ?? null });
+        }
+        rows.sort((a, b) => String(b.usedAt || b.issued).localeCompare(String(a.usedAt || a.issued)));
+        return send(res, 200, { rows });
       }
 
       // 관리자: 부적절한 후기 숨기기. 환경변수 ADMIN_TOKEN을 넣어야만 켜진다.
