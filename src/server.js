@@ -7,6 +7,7 @@ import { validateBirth } from './validate.js';
 import { PRODUCTS, isProduct } from './products.js';
 import { mockReader, MBTI_TYPES } from './reader.js';
 import { memberSecret, memberFromReq, memberToken, stateToken, verify, safeBack, authorizeUrl, exchangeCode } from './member.js';
+import { FREE_RE, checkFreeCode, loadFreeCodes } from './freecode.js';
 import { createMemoryReviews, parseReview, maskName, newCouponCode, discounted, couponUsable, COUPON_PERCENT, COUPON_DAYS } from './reviews.js';
 
 const MAX_BODY = 10 * 1024;
@@ -95,7 +96,7 @@ const VBANKS = new Set(['KOOKMIN', 'SHINHAN', 'WOORI', 'HANA', 'NONGHYUP', 'IBK'
 const LIVE_CHANNEL_KEY = 'channel-key-b9129d06-ffe6-4fd0-8424-36b5ca75f721';
 const safeJson = (t) => { try { return typeof t === 'string' ? JSON.parse(t) : t; } catch { return null; } };
 
-export function createApp({ store = new Map(), reader = mockReader, env = process.env, verifyPayment = verifyPortonePayment, issueVbank = issuePortoneVirtualAccount, db = null, cafe24Exchange = exchangeCode } = {}) {
+export function createApp({ store = new Map(), reader = mockReader, env = process.env, verifyPayment = verifyPortonePayment, issueVbank = issuePortoneVirtualAccount, db = null, cafe24Exchange = exchangeCode, freeCodes = loadFreeCodes() } = {}) {
   // 카페24 회원 연결 설정 (CAFE24_CLIENT_ID·CAFE24_CLIENT_SECRET을 넣어야 켜진다)
   const MSECRET = memberSecret(env);
   const MALL = env.CAFE24_MALL_DOMAIN || 'soktteul.shop';
@@ -279,8 +280,15 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
         }
         // 후기 쿠폰: 있으면 확인하고 할인된 금액으로 주문을 만든다 (사용 처리는 결제 확인 때)
         let coupon = null;
-        if (body.coupon !== undefined && body.coupon !== null && body.coupon !== '') {
-          const code = typeof body.coupon === 'string' ? body.coupon.trim().toUpperCase() : '';
+        let free = null;
+        const rawCode = typeof body.coupon === 'string' ? body.coupon.trim().toUpperCase() : '';
+        if (FREE_RE.test(rawCode)) {
+          const f = checkFreeCode(rawCode, body.product, freeCodes);
+          if (!f.ok) return send(res, 400, { error: f.error });
+          if (await rv.isFreeCodeUsed(f.hash)) return send(res, 400, { error: '이미 사용한 코드예요.' });
+          free = f;
+        } else if (body.coupon !== undefined && body.coupon !== null && body.coupon !== '') {
+          const code = rawCode;
           const c = /^SD[A-Z0-9]{8}$/.test(code) ? await rv.getCoupon(code) : null;
           const u = couponUsable(c);
           if (!u.ok) return send(res, 400, { error: u.error });
@@ -292,7 +300,8 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
           id, product: body.product, pillars, chart, partnerChart,
           profile: pr.value, partner, message, birthYear: v.value.year,
           status: 'pending', reading: null, createdAt: Date.now(),
-          amount: coupon ? discounted(PRODUCTS[body.product].price, coupon.percent) : PRODUCTS[body.product].price,
+          amount: free ? 0 : coupon ? discounted(PRODUCTS[body.product].price, coupon.percent) : PRODUCTS[body.product].price,
+          free: free ? true : undefined,
           coupon: coupon ? coupon.code : null,
           memberId: MSECRET ? memberFromReq(req, MSECRET) : null,
         });
@@ -300,6 +309,12 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
         // 결제 번호를 서버가 미리 정해 준다. 결제 확인 때 이 번호의 결제인지로 주문을 맞춘다.
         const paymentId = `sd${id.replace(/-/g, '')}`;
         store.get(id).paymentId = paymentId;
+        // 무료 코드: 처음 쓰는 경우에만 사용 처리하고 결제 없이 바로 풀이를 시작한다
+        if (free) {
+          if (!(await rv.useFreeCode(free.hash, id))) { store.delete(id); return send(res, 400, { error: '이미 사용한 코드예요.' }); }
+          startReading(store.get(id));
+          return send(res, 201, { orderId: id, status: store.get(id).status, pillars, product: prod.id, orderName: prod.name, amount: 0, listPrice: prod.price, free: true });
+        }
         await persist(store.get(id));
         return send(res, 201, { orderId: id, status: 'pending', pillars, product: prod.id, orderName: prod.name, amount: store.get(id).amount, listPrice: prod.price, coupon: coupon ? { code: coupon.code, percent: coupon.percent } : null, paymentId });
       }
@@ -315,6 +330,12 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
         const body = await readJson(req);
         if (!isProduct(body.product)) return send(res, 400, { error: '알 수 없는 상품입니다.' });
         const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
+        if (FREE_RE.test(code)) {
+          const f = checkFreeCode(code, body.product, freeCodes);
+          if (!f.ok) return send(res, 400, { error: f.error });
+          if (await rv.isFreeCodeUsed(f.hash)) return send(res, 400, { error: '이미 사용한 코드예요.' });
+          return send(res, 200, { code, percent: 100, listPrice: PRODUCTS[body.product].price, amount: 0, free: true });
+        }
         const c = /^SD[A-Z0-9]{8}$/.test(code) ? await rv.getCoupon(code) : null;
         const u = couponUsable(c);
         if (!u.ok) return send(res, 400, { error: u.error });
