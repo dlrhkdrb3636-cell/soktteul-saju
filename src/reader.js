@@ -38,6 +38,13 @@ export const CHAPTERS = {
     ['대화가 통하는 방법', '오행 보완 관계'],
     ['앞으로의 연애 흐름', '세운·도화'],
   ],
+  lovesolo: [
+    ['연애할 때 내가 쓰는 가면', '일간·월주'],
+    ['나를 끌어당기는 사람, 내가 끌리는 사람', '일지(배우자 자리)·관성·재성'],
+    ['연애에서 반복되는 패턴', '합·충·십성'],
+    ['인연이 가까워지는 시기', '대운·앞으로 1년 월운 × 일지'],
+    ['지금 연애를 위한 마음 돌보기', '오행 분포'],
+  ],
   marriage: [
     ['내가 바라는 결혼 생활', '일간·일지와 오행 분포로 보는 나의 결혼관'],
     ['나와 잘 맞는 배우자', '일지·십신으로 보는 편안한 관계의 조건, 상대의 신상이나 외모를 단정하지 않는다'],
@@ -84,6 +91,16 @@ const MARRIAGE_RULE = (years) => `\n\n이 상품은 혼자 보는 결혼운이�
 - "반드시 결혼한다", "○년에 결혼한다"처럼 약속하지 않는다. "인연이 들어오기 쉬운 해", "결혼 이야기가 오가기 좋은 흐름"처럼 쓴다.
 - 배우자는 얼굴·성씨·구체적 직업 하나로 단정하지 않는다. 성향, 나이 차이 경향, 일하는 방식으로 풀고 어울리는 직군 예시를 두세 개 든다.
 - 손님의 성별이 미입력이면 배우자 성별을 가정하지 않는다.`;
+// 1인 연애운: 상대 없이 혼자 보는 연애. 시기는 다음 해 열두 달 월운이 원국과 맺는 관계로만 짚는다.
+const LOVESOLO_RULE = (year) => `\n\n이 상품은 혼자 보는 연애운이다. 상대방 정보는 없다.
+- 「인연이 가까워지는 시기」 장은 대운 흐름과 주어진 '앞으로_1년_월운'(${year}년)만 근거로, 인연이 들어오기 쉬운 달을 두세 개 골라 이유(관성·재성 월운, 일지와의 합, 도화 등)와 함께 쓴다. 주어지지 않은 달은 말하지 않는다.
+- "○월에 반드시 연인이 생긴다"처럼 약속하지 않는다. "인연이 가까워지기 쉬운 달"처럼 쓴다.
+- 지금 만나는 사람이나 짝사랑 상대가 있는지 단정하지 않는다. '하고 싶은 말'에 적혀 있을 때만 그 상황에 맞춰 쓴다.
+- 손님의 성별이 미입력이면 상대 성별을 가정하지 않는다.`;
+export function loveSoloMonths(chart, now = new Date()) {
+  const f = getYearFlow(now.getFullYear() + 1);
+  return { 연도: f.year, 세운: { 간지: f.yearPillar, ...flowRelations(chart.pillars, f.yearPillar) }, 월운: f.months.map((m) => ({ 월: m.month, ...flowRelations(chart.pillars, m.pillar) })) };
+}
 function luckNow(luck, birthYear, now = new Date()) {
   if (!Array.isArray(luck) || !birthYear) return null;
   const age = now.getFullYear() - birthYear + 1;
@@ -138,7 +155,8 @@ function buildPrompt({ product, chart, profile, partner, partnerChart, message, 
     원국: chart,
     ...(partnerChart ? { 상대방: { 이름: partner?.name || '상대방', 원국: partnerChart } } : {}),
     ...(yearFlow ? { 세운과_월운: yearFlow } : {}),
-    ...(['career', 'marriage'].includes(product) ? { 대운_흐름: luckNow(chart.luck, birthYear) } : {}),
+    ...(['career', 'marriage', 'lovesolo'].includes(product) ? { 대운_흐름: luckNow(chart.luck, birthYear) } : {}),
+    ...(product === 'lovesolo' ? { 앞으로_1년_월운: loveSoloMonths(chart) } : {}),
     ...(product === 'marriage' ? { 앞으로_5년_세운: marriageYears(chart) } : {}),
   };
   const outline = chapters.map((c, i) => `${i + 1}장 「${c[0]}」 (근거: ${c[1]})`).join('\n');
@@ -152,7 +170,7 @@ ${JSON.stringify(data, null, 1)}
 </계산_결과>
 
 장 구성 (순서와 제목을 그대로):
-${outline}${msgBlock}${product === 'career' ? CAREER_RULE : ''}${product === 'marriage' ? MARRIAGE_RULE(marriageYearRange()) : ''}${mbti ? MBTI_RULE(mbti) : ''}
+${outline}${msgBlock}${product === 'career' ? CAREER_RULE : ''}${product === 'marriage' ? MARRIAGE_RULE(marriageYearRange()) : ''}${product === 'lovesolo' ? LOVESOLO_RULE(new Date().getFullYear() + 1) : ''}${mbti ? MBTI_RULE(mbti) : ''}
 
 각 장 본문은 5~9문장. 월별 흐름 장이 있으면 1~12월을 한 달에 한두 문장씩, 좋은 달은 "○", 조심할 달은 "△"를 달 이름 뒤에 붙인다.
 

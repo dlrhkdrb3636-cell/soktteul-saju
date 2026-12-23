@@ -61,7 +61,7 @@ test('키 오류(401)는 다시 요청하지 않는다', async () => {
 });
 
 test('상품마다 장 구성이 있다', () => {
-  assert.deepEqual(Object.keys(CHAPTERS).sort(), ['basic', 'career', 'deep', 'love', 'marriage', 'newyear']);
+  assert.deepEqual(Object.keys(CHAPTERS).sort(), ['basic', 'career', 'deep', 'love', 'lovesolo', 'marriage', 'newyear']);
 });
 
 test('위기 신호 감지', () => {
@@ -154,5 +154,25 @@ test('결혼운: 프롬프트에 결혼 규칙과 5년 세운이 들어간다', 
   const r = await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'marriage', chart, profile: { name: '광규', gender: 'male' }, message: '', birthYear: 1995 });
   assert.match(sent, /앞으로_5년_세운/);
   assert.match(sent, /혼자 보는 결혼운/);
+  assert.equal(r.sections.length, 5);
+});
+
+test('1인 연애운: 가격·목차·1년 월운 근거·규칙', async () => {
+  const { PRODUCTS } = await import('../src/products.js');
+  const { getChart } = await import('../src/pillars.js');
+  const { loveSoloMonths } = await import('../src/reader.js');
+  assert.equal(PRODUCTS.lovesolo.price, 5900);
+  assert.equal(PRODUCTS.lovesolo.listPrice, 9900);
+  assert.equal(CHAPTERS.lovesolo.length, 5);
+  const chart = getChart({ year: 1995, month: 10, day: 6, hour: 9 }, 'male');
+  const m = loveSoloMonths(chart, new Date('2026-12-23T00:00:00+09:00'));
+  assert.equal(m.연도, 2027);
+  assert.equal(m.월운.length, 12);
+  assert.equal(m.월운[0].간지, '신축');
+  let sent = '';
+  const f = async (_u, o) => { sent = JSON.parse(o.body).messages[0].content; return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify({ summary: 's', sections: CHAPTERS.lovesolo.map(([t]) => ({ title: t, basis: 'b', body: 'x' })), answer: '' }) }] }) }; };
+  const r = await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'lovesolo', chart, profile: { name: '광규', gender: 'male' }, message: '', birthYear: 1995 });
+  assert.match(sent, /앞으로_1년_월운/);
+  assert.match(sent, /혼자 보는 연애운/);
   assert.equal(r.sections.length, 5);
 });
