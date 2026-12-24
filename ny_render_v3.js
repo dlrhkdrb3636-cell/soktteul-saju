@@ -86,7 +86,7 @@ function sajuSection(r,o){const d=r.data||{},a=d.분석||{},t=a.원국표,name=(
  if(a.올해_대운&&a.올해_대운.pillar)h+=`<h5>지금 지나고 있는 10년의 흐름</h5><div class="easy"><b>${a.올해_대운.age}세</b>부터 시작된 10년 흐름 속에 있어요. 10년마다 바뀌는 큰 계절 같은 흐름이에요.</div>`;
  return h+'</section>'}
 
-function renderNewyear(r,o){const c=r.chapters||{};const name=(o&&o.name)||'';document.getElementById('topName').textContent=name?name+'님의 풀이':'';
+function renderNewyear(r,o){window.__nyR=true;const c=r.chapters||{};const name=(o&&o.name)||'';document.getElementById('topName').textContent=name?name+'님의 풀이':'';
  let h=`<section class="hero"><div class="ttl">2027 신년운세</div><h1>${esc(name?name+'님의 정미년':'당신의 정미년')}</h1><div class="who"><img src="${FACE}" alt=""><div class="bub">${esc(r.summary||'')}</div></div></section>`;
  const parts=[];if(c.prologue)parts.push([NT[0],val(c.prologue)]);
  ['ch1','ch2','ch3','ch4','ch5','ch6'].forEach((k,i)=>{if(!c[k])return;const x={...c[k]};let top='';
@@ -100,4 +100,4 @@ function renderNewyear(r,o){const c=r.chapters||{};const name=(o&&o.name)||'';do
  parts.slice(1).forEach((p,i)=>h+=section(i+1,p[0],'',p[1],i<1));
  if(r.crisisNotice)h+=`<section class="card">${para3(r.crisisNotice)}</section>`;
  h+=tail();app.innerHTML=h}
-function section(i,title,basis,body,open){return `<details class="sec" id="s${i}"${open?' open':''}><summary><span class="num">${i===0?'序':i}</span><h3>${esc(title)}</h3><span class="arr">▾</span></summary><div class="body">${body}</div></details>`}
+function section(i,title,basis,body,open){return `<details class="sec" id="s${i}"${open?' open':''}><summary><span class="num">${window.__nyR?(i===0?'序':i):(NUM[i]||i+1)}</span><h3>${esc(title)}</h3><span class="arr">▾</span></summary><div class="body">${body}</div></details>`}
