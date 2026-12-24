@@ -1,7 +1,7 @@
 /* ===== 신년운세 리포트 화면 v3 (속뜰) ===== */
 (function(){
 const st=document.createElement('style');st.id='ny3css';st.textContent=`
-.sec .body p{margin:0 0 14px;font-size:16.5px;line-height:1.95}
+.sec .body p,.card p,.answer p{text-wrap:pretty}.sec .body p{margin:0 0 20px;font-size:16.5px;line-height:1.9}
 .body h4{display:flex;align-items:center;gap:8px;color:var(--navy);font:700 17px 'Gowun Batang',serif;margin:26px 0 10px;padding-top:18px;border-top:1px dashed var(--line)}
 .body h4:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--red);flex:none}
 .body h4.q{border:0;padding:0;margin:20px 0 8px}
@@ -35,7 +35,7 @@ const GAN={갑:['목','甲'],을:['목','乙'],병:['화','丙'],정:['화','丁
 const JI={자:['수','子'],축:['토','丑'],인:['목','寅'],묘:['목','卯'],진:['토','辰'],사:['화','巳'],오:['화','午'],미:['토','未'],신:['금','申'],유:['금','酉'],술:['토','戌'],해:['수','亥']};
 const EASY={목:'자라고 뻗어 나가는 힘 — 시작, 성장, 고집',화:'밝히고 드러내는 힘 — 표현, 열정, 조급함',토:'받쳐 주고 버티는 힘 — 안정, 믿음, 중재',금:'자르고 정리하는 힘 — 결단, 원칙, 마무리',수:'스며들고 생각하는 힘 — 지혜, 감수성, 걱정'};
 /* 긴 문단은 3문장씩 나눠 읽기 쉽게 */
-function para3(t){return String(t??'').split(/\n+/).map(s=>s.trim()).filter(Boolean).flatMap(p=>{const ss=p.match(/[^.!?。]+(?:[.!?。]+["'”’)]*|$)\s*/g)||[p];if(ss.length<=3)return[p];const out=[];for(let i=0;i<ss.length;i+=3)out.push(ss.slice(i,i+3).join('').trim());return out}).map(x=>'<p>'+esc(x)+'</p>').join('')}
+function para3(t){return String(t??'').split(/\n+/).map(s=>s.trim()).filter(Boolean).flatMap(p=>{const ss=(p.match(/[^.!?。]+(?:[.!?。]+["'”’)]*|$)\s*/g)||[p]).map(x=>x.trim()).filter(Boolean);const out=[];for(let i=0;i<ss.length;i+=3)out.push(ss.slice(i,i+3));return out}).map(g=>'<p>'+g.map(esc).join('<br>')+'</p>').join('')}
 const GRADE_KEYS=new Set(['grade']);
 function monthCards(arr,bad){return arr.map(x=>typeof x==='number'?`<div class="mon${bad?' bad':''}"><div class="m">${x}월</div></div>`:`<div class="mon${bad?' bad':''}"><div class="m">${esc(x.month)}월</div><p>${esc(x.why||'')}</p></div>`).join('')}
 function val(v,k){if(v==null||v==='')return'';
