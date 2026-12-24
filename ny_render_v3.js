@@ -25,6 +25,7 @@ const st=document.createElement('style');st.id='ny3css';st.textContent=`
 .rows div{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-bottom:1px solid #efe6d6;font-size:15px}.rows div.hi{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);border:0}.rows b{font-weight:700}.rows span{color:var(--gray)!important}
 .yg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.yg div{background:#fbf6ec;border-radius:14px;padding:12px 4px}.yg small{display:block;font-size:12.5px;color:var(--gray)!important}.yg .c{width:52px;height:52px;margin:8px auto 6px;border-radius:50%;display:grid;place-items:center;font:700 22px 'Noto Serif KR',serif;border:2px solid}.yg p{margin:0;font-size:12.5px;color:var(--gray)!important;line-height:1.45}
 .scale{display:flex;justify-content:space-between;align-items:center;position:relative;margin:16px 4px 6px}.scale:before{content:'';position:absolute;left:8px;right:8px;top:9px;height:3px;background:#ecd9d3}.scale div{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--gray)!important}.scale i{width:20px;height:20px;border-radius:50%;display:block}.scale div.on{color:var(--navy)!important;font-weight:700}.scale div.on i{box-shadow:0 0 0 4px rgba(168,50,45,.18);transform:scale(1.25)}
+.kick{margin:28px 0 0;padding-top:18px;border-top:1px dashed var(--line);font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--red)!important}.body h4.nt{border:0;padding:0;margin:4px 0 10px;font-size:18px}.body h4.nt:before{display:none}
 .easy{background:#fbf6ec;border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.75;margin:10px 0 0}
 `;document.getElementById('ny3css')?.remove();document.head.appendChild(st);
 })();
@@ -52,7 +53,7 @@ function val(v,k){if(v==null||v==='')return'';
  if(k==='letter')return `<div class="letter"><h4>${esc(v.title||'')}</h4>${para3(v.body)}</div>`;
  if(v.title&&v.body)return `<h4>${esc(v.title)}</h4>${v.subtitle?`<p><b>${esc(v.subtitle)}</b></p>`:''}${para3(v.body)}`;
  if(v.phrase)return `<div class="quote">“${esc(v.phrase)}”</div>${para3(v.reason)}`;
- return Object.entries(v).map(([kk,vv])=>{const lab=L[kk]!==undefined?L[kk]:'';return (lab?`<h4>${esc(lab)}</h4>`:'')+val(vv,kk)}).join('')}
+ return Object.entries(v).map(([kk,vv])=>{const lab=L[kk]!==undefined?L[kk]:'';if(lab&&vv&&typeof vv==='object'&&!Array.isArray(vv)&&vv.title&&vv.body)return `<div class="kick">${esc(lab)}</div><h4 class="nt">${esc(vv.title)}</h4>${vv.subtitle?`<p><b>${esc(vv.subtitle)}</b></p>`:''}${para3(vv.body)}`;return (lab?`<h4>${esc(lab)}</h4>`:'')+val(vv,kk)}).join('')}
 Object.assign(L,{grade:'',line:'',month:'',why:'',label:'',when:'',body:'',title:'',reason:'',phrase:'',q:'',a:'',preview:'',gradeTitle:'',gradeDesc:'',categories:'분야별 운세 등급',goodMonths:'좋은 달',cautionMonths:'조심할 달',timing:'인연이 오는 시기와 장소',places:'',months:'',flow:'올해의 흐름',partner:'올해 만날 사람',opportunity:'나에게 찾아오는 기회',caution:'조심해야 할 일과 사람',exam:'시험·합격운',contract:'문서·계약운',overall:'',check:'점검할 것',boost:'계약운을 높이는 법',advice:'올해의 조언',decisions:'중요한 결정 시기',decisionsBody:'',helper:'도움이 되는 사람',avoid:'멀리할 사람',subtitle:'',answers:'',letter:'',closing:'',crisis:'찾아올 수 있는 위기',sentence:'이달의 한 문장'});
 
 function sajuSection(r,o){const d=r.data||{},a=d.분석||{},t=a.원국표,name=(o&&o.name)||'';if(!t)return'';
@@ -78,11 +79,11 @@ function sajuSection(r,o){const d=r.data||{},a=d.분석||{},t=a.원국표,name=(
  h+=`<div class="rows">${ks.map(k=>`<div class="${k===top?'hi':''}"><b style="color:${EL[k][2]}">${EL[k][0]} ${EL[k][3]}</b><span><b style="color:var(--ink)">${rat[k]?.비율??0}%</b> · ${esc(rat[k]?.판정||'')}</span></div>`).join('')}</div>`;
  h+=`<div class="easy"><b>${EL[top][0]} 기운이 가장 강해요.</b> ${EASY[top]}</div>`;
  const y=a.용신||{};
- if(y.용신){const c3=[['용신','꼭 필요한 기운',y.용신,'부족해서 채우면 좋아요'],['희신','도와주는 기운',y.희신,'용신을 거들어 줘요'],['기신','조심할 기운',y.기신,'넘치면 지치기 쉬워요']];
+ if(y.용신){const c3=[['용신','꼭 필요한 기운',y.용신,'부족해서 채우면 좋아요'],['희신','도와주는 기운',y.희신,'필요한 기운을 거들어 줘요'],['기신','조심할 기운',y.기신,'넘치면 지치기 쉬워요']];
   h+=`<h5>나에게 필요한 기운</h5><div class="yg">${c3.map(([n,s,k,p])=>{const e=EL[k]||['?','','#999','?'];return `<div><small>${s}</small><div class="c" style="color:${e[2]};border-color:${e[2]}">${e[3]}</div><b style="color:${e[2]}">${e[0]}</b><p>${p}</p></div>`}).join('')}</div>`}
  const s=a.신강신약;if(s&&s.levels){const easy={극약:'기운이 아주 약해 도움을 받으면 힘이 나요',태약:'기운이 많이 약한 편이에요',신약:'기운이 조금 약한 편이에요',중화:'기운이 고르게 균형 잡혀 있어요',신강:'기운이 센 편이에요',태강:'기운이 아주 센 편이에요',극왕:'기운이 매우 강해 넘치기 쉬워요'};const cols7=['#f6cfc9','#efb2a9','#e7978c','#de7c70','#d26255','#bd4a3e','#a8322d'];
   h+=`<h5>타고난 기운의 크기</h5><div class="scale">${s.levels.map((l,i)=>`<div class="${l===s.level?'on':''}"><i style="background:${cols7[i]}"></i>${l}</div>`).join('')}</div><div class="easy"><b>${esc(s.level)}</b> — ${easy[s.level]||''}</div>`}
- if(a.올해_대운&&a.올해_대운.pillar)h+=`<h5>지금 지나고 있는 10년의 흐름</h5><div class="easy">${a.올해_대운.age}세부터 시작된 <b>${esc(a.올해_대운.pillar)}</b> 시기를 지나고 있어요. 10년마다 바뀌는 큰 계절 같은 흐름이에요.</div>`;
+ if(a.올해_대운&&a.올해_대운.pillar)h+=`<h5>지금 지나고 있는 10년의 흐름</h5><div class="easy"><b>${a.올해_대운.age}세</b>부터 시작된 10년 흐름 속에 있어요. 10년마다 바뀌는 큰 계절 같은 흐름이에요.</div>`;
  return h+'</section>'}
 
 function renderNewyear(r,o){const c=r.chapters||{};const name=(o&&o.name)||'';document.getElementById('topName').textContent=name?name+'님의 풀이':'';
@@ -99,4 +100,4 @@ function renderNewyear(r,o){const c=r.chapters||{};const name=(o&&o.name)||'';do
  parts.slice(1).forEach((p,i)=>h+=section(i+1,p[0],'',p[1],i<1));
  if(r.crisisNotice)h+=`<section class="card">${para3(r.crisisNotice)}</section>`;
  h+=tail();app.innerHTML=h}
-function section(i,title,basis,body,open){return `<details class="sec" id="s${i}"${open?' open':''}><summary><span class="num">${NUM[i]||i+1}</span><h3>${esc(title)}</h3><span class="arr">▾</span></summary><div class="body">${body}</div></details>`}
+function section(i,title,basis,body,open){return `<details class="sec" id="s${i}"${open?' open':''}><summary><span class="num">${i===0?'序':i}</span><h3>${esc(title)}</h3><span class="arr">▾</span></summary><div class="body">${body}</div></details>`}
