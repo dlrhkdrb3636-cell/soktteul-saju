@@ -11,9 +11,8 @@ const MAX_BODY = 500;
 export function maskName(name) {
   const s = [...String(name || '').trim()];
   if (s.length === 0) return '구매자';
-  if (s.length === 1) return s[0];
-  if (s.length === 2) return `${s[0]}*`;
-  return s[0] + '*'.repeat(s.length - 2) + s[s.length - 1];
+  // 12/29 대표 지시: 성만 보이고 나머지는 xx (예: 이광규 → 이xx)
+  return `${s[0]}xx`;
 }
 
 // 후기 내용 검사: 별점 1~5, 10~500자, 주소·전화번호·이메일은 받지 않는다 (광고·개인정보 노출 방지)

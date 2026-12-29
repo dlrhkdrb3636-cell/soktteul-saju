@@ -338,7 +338,7 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
       // 공개 후기 목록 (최신순, 숨긴 후기 제외)
       if (req.method === 'GET' && path === '/api/reviews') {
         const list = await rv.listReviews(50);
-        return send(res, 200, { reviews: list.map((r) => ({ id: r.id, product: r.product, productName: PRODUCTS[r.product]?.name ?? '', rating: r.rating, body: r.body, name: r.name, createdAt: r.createdAt })) });
+        return send(res, 200, { reviews: list.map((r) => ({ id: r.id, product: r.product, productName: PRODUCTS[r.product]?.name ?? '', rating: r.rating, body: r.body, name: maskName(r.name), createdAt: r.createdAt })) });
       }
 
       // 주문 화면에서 쿠폰 미리 확인 (할인 금액 보여 주기용. 실제 적용은 주문 만들 때 다시 확인)
