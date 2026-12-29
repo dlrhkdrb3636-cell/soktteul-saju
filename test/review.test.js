@@ -61,19 +61,19 @@ test('쿠폰을 쓰면 할인된 금액으로 주문되고, 결제 확인 때 �
   await s.call('POST', `/api/orders/${o1.json.orderId}/mock-pay`);
   const code = (await s.call('POST', `/api/orders/${o1.json.orderId}/review`, good)).json.coupon.code;
 
-  assert.equal((await s.call('POST', '/api/coupons/check', { product: 'newyear', code })).json.amount, 26910);
+  assert.equal((await s.call('POST', '/api/coupons/check', { product: 'newyear', code })).json.amount, 13410);
   assert.equal((await s.call('POST', '/api/coupons/check', { product: 'basic', code: 'SDAAAAAAAA' })).status, 400);
   assert.equal((await s.call('POST', '/api/orders', { ...basic, coupon: 'SDZZZZZZZZ' })).status, 400);
 
   const o2 = await s.call('POST', '/api/orders', { ...basic, product: 'newyear', coupon: code.toLowerCase() });
   assert.equal(o2.status, 201);
-  assert.equal(o2.json.amount, 26910);
-  assert.equal(o2.json.listPrice, 29900);
+  assert.equal(o2.json.amount, 13410);
+  assert.equal(o2.json.listPrice, 14900);
   const id2 = o2.json.orderId;
   // 정가로 결제된 건 금액 불일치
-  ret = { ok: true, status: 'PAID', total: 29900, orderId: id2 };
+  ret = { ok: true, status: 'PAID', total: 14900, orderId: id2 };
   assert.equal((await s.call('POST', `/api/orders/${id2}/confirm`, { paymentId: o2.json.paymentId })).status, 409);
-  ret = { ok: true, status: 'PAID', total: 26910, orderId: id2 };
+  ret = { ok: true, status: 'PAID', total: 13410, orderId: id2 };
   assert.equal((await s.call('POST', `/api/orders/${id2}/confirm`, { paymentId: o2.json.paymentId })).status, 200);
   // 사용한 쿠폰은 다시 못 쓴다
   assert.equal((await s.call('POST', '/api/orders', { ...basic, coupon: code })).status, 400);

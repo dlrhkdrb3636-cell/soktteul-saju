@@ -18,19 +18,19 @@ test('포트원 조회 결과가 PAID·금액·주문번호 모두 맞을 때만
   let ret;
   const s = await start(async () => ret);
   const o = await s.call('POST', '/api/orders', order);
-  assert.equal(o.json.amount, 29900);
+  assert.equal(o.json.amount, 14900);
   const id = o.json.orderId;
   ret = { ok: true, status: 'PAID', total: 100, orderId: id };
   assert.equal((await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: 'pay_12345678' })).status, 409);
-  ret = { ok: true, status: 'READY', total: 29900, orderId: id };
+  ret = { ok: true, status: 'READY', total: 14900, orderId: id };
   assert.equal((await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: 'pay_12345678' })).status, 402);
-  ret = { ok: true, status: 'PAID', total: 29900, orderId: 'other' };
+  ret = { ok: true, status: 'PAID', total: 14900, orderId: 'other' };
   assert.equal((await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: 'pay_12345678' })).status, 409);
   // 서버가 정해 준 결제 번호면 결제에 주문번호가 안 담겨 있어도 맞는 주문으로 본다
   assert.ok(o.json.paymentId.startsWith('sd'));
   ret = { ok: true, status: 'PAID', total: 100, orderId: null };
   assert.equal((await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: o.json.paymentId })).status, 409);
-  ret = { ok: true, status: 'PAID', total: 29900, orderId: id };
+  ret = { ok: true, status: 'PAID', total: 14900, orderId: id };
   const ok = await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: 'pay_12345678' });
   assert.equal(ok.json.status, 'generating');
   let r;
@@ -40,7 +40,7 @@ test('포트원 조회 결과가 PAID·금액·주문번호 모두 맞을 때만
 });
 
 test('결제 확인 키가 없으면 결제를 확인하지 않는다', async () => {
-  const s = await start(async () => ({ ok: true, status: 'PAID', total: 29900 }), {});
+  const s = await start(async () => ({ ok: true, status: 'PAID', total: 14900 }), {});
   const o = await s.call('POST', '/api/orders', order);
   assert.equal((await s.call('POST', `/api/orders/${o.json.orderId}/confirm`, { paymentId: 'pay_12345678' })).status, 503);
   await s.close();
@@ -61,7 +61,7 @@ test('무통장입금은 입금 전엔 계좌를 알려 주고, 입금 뒤 다�
   const o = await s.call('POST', '/api/orders', order);
   const id = o.json.orderId;
   const va = { bank: 'KOOKMIN', accountNumber: '12345678901234', remitteeName: '에디프라', expiredAt: '2026-12-04T14:59:59Z' };
-  ret = { ok: true, status: 'VIRTUAL_ACCOUNT_ISSUED', total: 29900, orderId: id, virtualAccount: va };
+  ret = { ok: true, status: 'VIRTUAL_ACCOUNT_ISSUED', total: 14900, orderId: id, virtualAccount: va };
   const w = await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: o.json.paymentId });
   assert.equal(w.status, 202);
   assert.equal(w.json.status, 'awaiting_deposit');
@@ -70,7 +70,7 @@ test('무통장입금은 입금 전엔 계좌를 알려 주고, 입금 뒤 다�
   // 금액이 다르면 계좌 정보도 주지 않는다
   ret = { ok: true, status: 'VIRTUAL_ACCOUNT_ISSUED', total: 100, orderId: id, virtualAccount: va };
   assert.equal((await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: o.json.paymentId })).status, 402);
-  ret = { ok: true, status: 'PAID', total: 29900, orderId: id };
+  ret = { ok: true, status: 'PAID', total: 14900, orderId: id };
   const ok = await s.call('POST', `/api/orders/${id}/confirm`, { paymentId: o.json.paymentId });
   assert.equal(ok.json.status, 'generating');
   await s.close();
@@ -83,7 +83,7 @@ test('포트원 웹훅이 오면 포트원에 다시 확인한 뒤 결제된 주
   const id = o.json.orderId;
   const pid = o.json.paymentId;
   // 아직 입금 전(가상계좌 발급)이면 풀이를 시작하지 않는다
-  ret = { ok: true, status: 'VIRTUAL_ACCOUNT_ISSUED', total: 29900, orderId: id, virtualAccount: { accountNumber: '1' } };
+  ret = { ok: true, status: 'VIRTUAL_ACCOUNT_ISSUED', total: 14900, orderId: id, virtualAccount: { accountNumber: '1' } };
   let w = await s.call('POST', '/api/portone/webhook', { type: 'Transaction.VirtualAccountIssued', data: { paymentId: pid } });
   assert.equal(w.status, 200);
   assert.equal((await s.call('GET', `/api/orders/${id}`)).json.status, 'pending');
@@ -91,7 +91,7 @@ test('포트원 웹훅이 오면 포트원에 다시 확인한 뒤 결제된 주
   assert.equal((await s.call('POST', '/api/portone/webhook', { data: { paymentId: 'other_123456' } })).json.skipped, true);
   assert.equal((await s.call('POST', '/api/portone/webhook', { nope: 1 })).json.skipped, true);
   // 입금되어 PAID가 되면 웹훅만으로 풀이 시작
-  ret = { ok: true, status: 'PAID', total: 29900, orderId: id };
+  ret = { ok: true, status: 'PAID', total: 14900, orderId: id };
   w = await s.call('POST', '/api/portone/webhook', { type: 'Transaction.Paid', data: { paymentId: pid } });
   assert.equal(w.json.status, 'generating');
   await s.close();
@@ -100,7 +100,7 @@ test('포트원 웹훅이 오면 포트원에 다시 확인한 뒤 결제된 주
 test('무통장입금: 은행만 고르면 서버가 가상계좌를 바로 발급하고 계좌를 돌려준다', async () => {
   let ret = { ok: false, error: '없음' };
   const calls = [];
-  const issue = async (a) => { calls.push(a); ret = { ok: true, status: 'VIRTUAL_ACCOUNT_ISSUED', total: 29900, orderId: a.orderId, virtualAccount: { bank: a.bank, accountNumber: '123' } }; return issueRet; };
+  const issue = async (a) => { calls.push(a); ret = { ok: true, status: 'VIRTUAL_ACCOUNT_ISSUED', total: 14900, orderId: a.orderId, virtualAccount: { bank: a.bank, accountNumber: '123' } }; return issueRet; };
   let issueRet = { ok: true };
   const server = createApp({ env: { PORTONE_API_SECRET: 'x' }, verifyPayment: async () => ret, issueVbank: issue });
   await new Promise((r) => server.listen(0, r));
@@ -112,7 +112,7 @@ test('무통장입금: 은행만 고르면 서버가 가상계좌를 바로 발�
   const v = await call(`/api/orders/${id}/vbank`, { bank: 'KOOKMIN', customer: { name: '지은', phone: '010-1234-5678' } });
   assert.equal(v.status, 202);
   assert.equal(v.json.virtualAccount.accountNumber, '123');
-  assert.equal(calls[0].amount, 29900);
+  assert.equal(calls[0].amount, 14900);
   assert.equal(calls[0].paymentId, o.json.paymentId);
   assert.equal(calls[0].customer.phoneNumber, '01012345678');
   // 다시 눌러도 새로 발급하지 않고 같은 계좌를 돌려준다
