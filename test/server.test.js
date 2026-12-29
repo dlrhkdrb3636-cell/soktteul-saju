@@ -120,7 +120,7 @@ test('결혼운은 1인 주문이며 연애운과 가격이 다르다', async (t
   const s = await start();
   t.after(s.close);
   const { products } = (await s.call('GET', '/api/products')).json;
-  for (const [id, list, price] of [['marriage', 7400, 4900], ['love', 14900, 9900]]) {
+  for (const [id, list, price] of [['marriage', 9800, 4900], ['love', 19800, 9900]]) {
     const p = products.find(x => x.id === id);
     assert.deepEqual([p.listPrice, p.price], [list, price]);
   }
