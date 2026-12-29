@@ -49,7 +49,7 @@ test('형식이 틀린 답은 한 번 다시 요청하고, 두 번 다 틀리면
   const f1 = fakeFetch([bad, { status: 200, body: okBody(CHAPTERS.basic.length) }]);
   const r = await createAiReader({ apiKey: 'k', fetchImpl: f1 })({ product: 'basic', chart, profile: {} });
   assert.equal(r.sections.length, CHAPTERS.basic.length);
-  assert.equal(f1.calls.length, 2);
+  assert.equal(f1.calls.length, 3); // 기본은 2묶음: 한 묶음만 다시 요청
   const f2 = fakeFetch([bad, bad]);
   await assert.rejects(createAiReader({ apiKey: 'k', fetchImpl: f2 })({ product: 'basic', chart, profile: {} }));
 });
@@ -57,7 +57,7 @@ test('형식이 틀린 답은 한 번 다시 요청하고, 두 번 다 틀리면
 test('키 오류(401)는 다시 요청하지 않는다', async () => {
   const f = fakeFetch([{ status: 401, body: {} }]);
   await assert.rejects(createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'basic', chart, profile: {} }));
-  assert.equal(f.calls.length, 1);
+  assert.equal(f.calls.length, 2); // 묶음마다 한 번씩, 다시 요청 없음
 });
 
 test('상품마다 장 구성이 있다', () => {
@@ -78,11 +78,11 @@ test('길이 제한에서 잘리면 한 번만 다시 쓰고, 또 잘리면 이�
   const cut = { status: 200, body: { content: [{ type: 'text', text: '{"summary":"자르' }], stop_reason: 'max_tokens', usage: { output_tokens: 16000 } } };
   const f = fakeFetch([cut]);
   await assert.rejects(createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'basic', chart }), /길이 제한/);
-  assert.equal(f.calls.length, 2);
+  assert.equal(f.calls.length, 4); // 2묶음 × 2번
   const g = fakeFetch([cut, { status: 200, body: okBody(CHAPTERS.basic.length) }]);
   const r = await createAiReader({ apiKey: 'k', fetchImpl: g })({ product: 'basic', chart });
   assert.equal(r.sections.length, CHAPTERS.basic.length);
-  assert.equal(g.calls.length, 2);
+  assert.equal(g.calls.length, 3);
 });
 
 test('기본 출력 한도는 32000토큰', async () => {
@@ -179,11 +179,11 @@ test('심화 사주는 길게 쓰는 규칙과 넉넉한 토큰 한도로 요청
   const f = async (_u, o) => { body = JSON.parse(o.body); return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify({ summary: 's', sections: CHAPTERS.deep.map(([t]) => ({ title: t, basis: 'b', body: 'x' })), answer: '' }) }] }) }; };
   const chart = getChart({ year: 1995, month: 10, day: 6, hour: 9 }, 'male');
   await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'deep', chart, profile: { name: '광규' }, message: '', birthYear: 1995 });
-  assert.match(body.messages[0].content, /16~22문장/);
+  assert.match(body.messages[0].content, /400~650자/);
   assert.equal(body.max_tokens, 64000);
   assert.match(body.system, /내부 사정을 손님에게 말하지 않는다/);
   await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'basic', chart, profile: { name: '광규' }, message: '', birthYear: 1995 }).catch(() => {}); // 응답 장 수는 무시, 요청만 본다
-  assert.match(body.messages[0].content, /12~16문장/);
+  assert.match(body.messages[0].content, /300~500자/);
   assert.equal(body.max_tokens, 32000);
 });
 
@@ -198,4 +198,50 @@ test('예언 규칙: 흐리는 말 대신 단정, 곧·내년·몇 년 뒤로 �
   assert.match(body.messages[0].content, /앞으로 나에게 생길 일/);
   assert.match(body.messages[0].content, /앞으로_5년_세운/);
   assert.doesNotMatch(body.system, /하기 쉬운", "~하면 좋은"처럼 쓴다/);
+});
+
+test('12/30 개편: 장을 나눠 동시에 쓰고, 소제목·시기·할 일 칸을 받아 합친다', async () => {
+  const { SPECS } = await import('../src/specs.js');
+  const { splitParts } = await import('../src/reader.js');
+  for (const [k, v] of Object.entries(CHAPTERS)) if (k !== 'newyear') for (const [t] of v) assert.ok(SPECS[t], `${k} ${t} 지시서 없음`);
+  assert.equal(CHAPTERS.love.length, 9);
+  assert.deepEqual(splitParts(5), [[0, 1, 2], [3, 4]]);
+  assert.deepEqual(splitParts(9), [[0, 1, 2], [3, 4, 5], [6, 7, 8]]);
+  const prompts = [];
+  const f = async (_u, o) => {
+    const p = JSON.parse(o.body).messages[0].content; prompts.push(p);
+    const titles = [...p.matchAll(/\d+장 「([^」]+)」 — /g)].map((m) => m[1]);
+    const sections = titles.map((t) => ({ title: t, basis: 'b', headline: '핵심', body: '도입', points: [{ title: '소제목', body: '내용' }, { title: '', body: '버림' }], timing: [{ when: '2027년', what: '승진' }], tips: ['산책'] }));
+    return { ok: true, json: async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ summary: prompts.length === 1 ? '첫 묶음 요약' : '', sections, answer: '고민 답' }) }], usage: { input_tokens: 100, output_tokens: 1000 } }) };
+  };
+  const r = await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'career', chart, profile: { name: '광규' }, message: '이직 고민', birthYear: 1995 });
+  assert.equal(prompts.length, 3);
+  assert.equal(r.format, 'cards-v1');
+  assert.deepEqual(r.sections.map((s) => s.title), CHAPTERS.career.map(([t]) => t));
+  assert.equal(r.sections[0].points.length, 1); // 빈 소제목은 버린다
+  assert.deepEqual(r.sections[4].timing, [{ when: '2027년', what: '승진' }]);
+  assert.deepEqual(r.sections[0].tips, ['산책']);
+  assert.deepEqual(r.usage, { input_tokens: 300, output_tokens: 3000 });
+  assert.equal(r.answer, '고민 답');
+  assert.match(prompts[0], /타고난 돈 버는 방식/);
+  assert.match(prompts.join(''), /'n월'/); // 내년 장은 달마다 칸
+  assert.ok(prompts.slice(0, 2).every((p) => /"answer"는 빈 문자열/.test(p))); // 고민 답은 마지막 묶음만
+});
+
+test('예전 리포트(본문만)도 그대로 읽힌다', async () => {
+  const f = fakeFetch([{ status: 200, body: okBody(CHAPTERS.basic.length) }]);
+  const r = await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'basic', chart, profile: {} });
+  assert.equal(r.sections[0].body, '본문');
+  assert.equal(r.sections[0].points, undefined);
+});
+
+test('연애운+2인궁합: 9장, 두 사람의 월운·5년 세운을 함께 준다', async () => {
+  const p2 = getChart({ year: 2000, month: 9, day: 9, hour: 12 }, 'female');
+  const prompts = [];
+  const f = async (_u, o) => { prompts.push(JSON.parse(o.body).messages[0].content); return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify({ summary: 's', sections: CHAPTERS.love.map(([t]) => ({ title: t, basis: 'b', body: 'x' })), answer: '' }) }] }) }; };
+  const r = await createAiReader({ apiKey: 'k', fetchImpl: f })({ product: 'love', chart, partnerChart: p2, partner: { name: '도영' }, profile: { name: '광규' }, birthYear: 1995 });
+  assert.equal(r.sections.length, 9);
+  assert.match(prompts[0], /상대방_앞으로_5년_세운/);
+  assert.match(prompts[0], /상대방_앞으로_1년_월운/);
+  assert.match(prompts.join(''), /이 관계, 결혼까지 갈까/);
 });

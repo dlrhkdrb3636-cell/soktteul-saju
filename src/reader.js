@@ -6,6 +6,7 @@ import { createNewyearWriter } from './newyear.js';
 import { TONE } from './tone.js';
 import { flowRelations } from './myeongri.js';
 import { getYearFlow } from './pillars.js';
+import { SPECS, specText } from './specs.js';
 
 // 상품별 장 구성 (디자인 시안의 리포트 구성과 같다)
 export const CHAPTERS = {
@@ -38,6 +39,10 @@ export const CHAPTERS = {
     ['서로에게 끌리는 이유', '일간 관계·합'],
     ['자주 부딪히는 지점', '충·형·오행 상극'],
     ['대화가 통하는 방법', '오행 보완 관계'],
+    ['두 사람의 속마음', '두 사람의 일지(마음 자리)·십신 관계'],
+    ['내년, 두 사람의 달별 흐름', '앞으로_1년_월운 × 두 사람의 원국'],
+    ['고비가 오는 시기와 넘는 법', '앞으로_5년_세운 × 두 사람의 일지 충·형'],
+    ['이 관계, 결혼까지 갈까', '앞으로_5년_세운 × 일지 합·재성·관성'],
     ['앞으로 두 사람에게 생길 일', '대운_흐름 × 앞으로_5년_세운: 내년 고비와 좋은 달, 2~3년 뒤 관계가 어떻게 되어 있을지, 결혼 이야기가 나오는 해'],
   ],
   lovesolo: [
@@ -139,9 +144,7 @@ const SYSTEM = `당신은 사주 리포트 서비스 '속뜰사주'의 풀이 �
 ${TONE}`;
 
 // 심화 사주는 9,900원 상품이라 기본 사주보다 확실히 길고 구체적으로 쓴다 (12/23 대표 피드백: 내용이 너무 짧다)
-const DEEP_LENGTH = `각 장 본문은 16~22문장, 4~5문단으로 쓰고 문단 사이는 줄바꿈(\\n)으로 나눈다. 장마다 손님이 실제로 겪을 법한 구체적인 장면(일터, 사람들 앞, 집, 연애 등)을 3개 이상 들고, 그때 해 볼 수 있는 행동을 한 가지씩 붙인다. 같은 말을 되풀이해 분량을 채우지 않는다.`;
-// 12/26 대표 지시: 분량을 늘리고 예언 장은 더 길게 (토큰이 늘어도 됨)
-const BASE_LENGTH = `각 장 본문은 12~16문장, 3~5문단. 제목에 '생길 일', '시기', '타이밍'이 들어간 예언 장은 18~24문장, 5~6문단으로 연도·달마다 구체적인 사건을 쓴다. 같은 말을 되풀이해 분량을 채우지 않는다.`;
+const DEEP_LENGTH = `심화 상품이라 points의 body는 400~650자로 더 길게 쓰고, 장마다 손님이 실제로 겪을 법한 구체적인 장면(일터, 사람들 앞, 집, 연애 등)을 3개 이상 든다.`;
 const marriageStart = (now = new Date()) => now.getFullYear() + 1;
 export const marriageYearRange = (now) => `${marriageStart(now)}~${marriageStart(now) + MARRIAGE_YEARS - 1}년`;
 export function marriageYears(chart, now) {
@@ -152,9 +155,11 @@ export function marriageYears(chart, now) {
   });
 }
 
-function buildPrompt({ product, chart, profile, partner, partnerChart, message, yearFlow, birthYear }) {
+function buildPrompt({ product, chart, profile, partner, partnerChart, message, yearFlow, birthYear }, part = null) {
   const mbti = MBTI_PRODUCTS.includes(product) ? profile?.mbti : null;
   const chapters = chaptersFor(product, mbti);
+  const idx = part ? part.idx : chapters.map((_, i) => i);
+  const first = idx[0] === 0, last = idx[idx.length - 1] === chapters.length - 1;
   const data = {
     상품: PRODUCTS[product].name,
     손님: { 이름: profile?.name || '손님', 성별: profile?.gender === 'female' ? '여성' : profile?.gender === 'male' ? '남성' : '미입력', ...(mbti ? { MBTI: mbti } : {}) },
@@ -162,12 +167,14 @@ function buildPrompt({ product, chart, profile, partner, partnerChart, message, 
     ...(partnerChart ? { 상대방: { 이름: partner?.name || '상대방', 원국: partnerChart } } : {}),
     ...(yearFlow ? { 세운과_월운: yearFlow } : {}),
     대운_흐름: luckNow(chart.luck, birthYear),
-    ...(['lovesolo', 'career'].includes(product) ? { 앞으로_1년_월운: loveSoloMonths(chart) } : {}),
+    ...(['lovesolo', 'career', 'love'].includes(product) ? { 앞으로_1년_월운: loveSoloMonths(chart) } : {}),
     앞으로_5년_세운: marriageYears(chart),
+    ...(partnerChart ? { 상대방_앞으로_5년_세운: marriageYears(partnerChart), 상대방_앞으로_1년_월운: loveSoloMonths(partnerChart) } : {}),
   };
-  const outline = chapters.map((c, i) => `${i + 1}장 「${c[0]}」 (근거: ${c[1]})`).join('\n');
+  const outline = idx.map((i) => `${specText(chapters[i][0], i + 1)}\n  · basis: 근거로 쓴 글자·십신 요약 (${chapters[i][1]})`).join('\n\n');
+  const others = part ? `\n\n(참고: 리포트 전체 장은 ${chapters.map((c) => `「${c[0]}」`).join(' ')} 이다. 이번에는 위 ${idx.length}개 장만 쓰고, 다른 장과 같은 내용을 되풀이하지 않는다.)` : '';
   const msgBlock = message
-    ? `\n\n<손님이_남긴_말>\n${message}\n</손님이_남긴_말>\n위 내용은 손님의 고민이다. 마지막에 "answer" 칸으로 이 고민에 원국을 근거로 답한다.`
+    ? `\n\n<손님이_남긴_말>\n${message}\n</손님이_남긴_말>\n위 내용은 손님의 고민이다. ${last ? '"answer" 칸에 이 고민에 원국을 근거로 600~1,000자로 답한다. 답 안에서도 언제 무엇이 어떻게 될지 단정해서 말한다.' : '이번에 쓰는 장에서 고민과 이어지는 부분이 있으면 함께 짚고, "answer"는 빈 문자열로 둔다.'}`
     : '\n\n손님이 남긴 말이 없으니 "answer"는 빈 문자열로 둔다.';
   return `아래 계산 결과로 리포트를 써 주세요.
 
@@ -175,20 +182,35 @@ function buildPrompt({ product, chart, profile, partner, partnerChart, message, 
 ${JSON.stringify(data, null, 1)}
 </계산_결과>
 
-장 구성 (순서와 제목을 그대로):
-${outline}${msgBlock}${product === 'career' ? CAREER_RULE(new Date().getFullYear() + 1) : ''}${product === 'marriage' ? MARRIAGE_RULE(marriageYearRange()) : ''}${product === 'lovesolo' ? LOVESOLO_RULE(new Date().getFullYear() + 1) : ''}${mbti ? MBTI_RULE(mbti) : ''}
+이번에 쓸 장 ${idx.length}개 (순서와 제목을 그대로, 장마다 아래 칸을 모두 채운다):
+${outline}${others}${msgBlock}${product === 'career' ? CAREER_RULE(new Date().getFullYear() + 1) : ''}${product === 'marriage' ? MARRIAGE_RULE(marriageYearRange()) : ''}${product === 'lovesolo' ? LOVESOLO_RULE(new Date().getFullYear() + 1) : ''}${mbti && last ? MBTI_RULE(mbti) : ''}
 
-${product === 'deep' ? DEEP_LENGTH : BASE_LENGTH} 월별 흐름 장이 있으면 1~12월을 한 달에 한두 문장씩, 좋은 달은 "○", 조심할 달은 "△"를 달 이름 뒤에 붙인다.
+${product === 'deep' ? DEEP_LENGTH : ''} 각 칸은 위 글자 수를 지킨다. 같은 말을 되풀이해 분량을 채우지 않는다.
 
 출력 형식:
-{"summary": "가면과 속마음을 담은 한 문장", "sections": [{"title": "장 제목", "basis": "근거로 쓴 글자·십신 요약", "body": "본문"}], "answer": "손님이 남긴 말에 대한 답 또는 빈 문자열"${mbti ? ', "typeLine": "한 줄 유형 이름"' : ''}}`;
+{"summary": "${first ? '가면과 속마음, 앞으로의 핵심 예언을 담은 한 문장' : ''}", "sections": [{"title": "장 제목", "basis": "근거 요약", "headline": "핵심 한 문장", "body": "도입 본문", "points": [{"title": "소제목", "body": "본문"}], "timing": [{"when": "시기", "what": "생길 일"}], "tips": ["할 일"]}], "answer": "손님이 남긴 말에 대한 답 또는 빈 문자열"${mbti && last ? ', "typeLine": "한 줄 유형 이름"' : ''}}
+timing 칸이 없는 장은 "timing": [] 로 둔다.`;
 }
 
-function parseReading(text, count) {
+const str = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+// 장 하나를 정리한다 (빈 칸·이상한 값은 버린다)
+function cleanSection(s) {
+  const out = { title: s.title, basis: str(s.basis, 300), body: s.body };
+  const h = str(s.headline, 120); if (h) out.headline = h;
+  const pts = (Array.isArray(s.points) ? s.points : []).map((p) => ({ title: str(p?.title, 60), body: str(p?.body, 3000) })).filter((p) => p.title && p.body);
+  if (pts.length) out.points = pts;
+  const tm = (Array.isArray(s.timing) ? s.timing : []).map((t) => ({ when: str(t?.when, 30), what: str(t?.what, 600) })).filter((t) => t.when && t.what);
+  if (tm.length) out.timing = tm;
+  const tips = (Array.isArray(s.tips) ? s.tips : []).map((t) => str(t, 120)).filter(Boolean).slice(0, 5);
+  if (tips.length) out.tips = tips;
+  return out;
+}
+function parseReading(text, count, total = count, offset = 0) {
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
   if (start < 0 || end < start) throw new Error('AI 응답에 JSON이 없습니다.');
   const j = JSON.parse(text.slice(start, end + 1));
+  if (Array.isArray(j.sections) && j.sections.length !== count && j.sections.length === total) j.sections = j.sections.slice(offset, offset + count);
   if (typeof j.summary !== 'string' || !Array.isArray(j.sections) || j.sections.length !== count) {
     throw new Error('AI 응답의 장 구성이 맞지 않습니다.');
   }
@@ -234,48 +256,64 @@ export function createAiReader({
       };
     }
     const mbti = MBTI_PRODUCTS.includes(input.product) ? input.profile?.mbti : null;
-    const count = chaptersFor(input.product, mbti).length;
-    const body = JSON.stringify({
-      model,
-      max_tokens: input.product === 'deep' ? Math.max(maxTokens, 64000) : maxTokens, // 긴 심화 풀이가 잘리지 않게
-      system: SYSTEM,
-      messages: [{ role: 'user', content: buildPrompt(input) }],
-    });
-    let lastError;
-    // 형식이 어긋난 답이 오면 한 번만 다시 요청한다 (그래도 실패하면 서버가 재생성·환불 흐름으로 넘긴다)
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const res = await fetchImpl('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'x-api-key': apiKey, 'anthropic-version': version, 'content-type': 'application/json' },
-        body,
-      });
-      if (!res.ok) {
-        lastError = new Error(`AI 요청 실패 (${res.status})`);
-        if (res.status >= 400 && res.status < 500 && res.status !== 429) break; // 키·요청 문제는 다시 해도 같다
-        continue;
+    const total = chaptersFor(input.product, mbti).length;
+    // 12/30: 신년운세처럼 장을 2~3묶음으로 나눠 동시에 쓴다 (장마다 더 길고 꼼꼼하게, 기다리는 시간은 그대로)
+    const parts = splitParts(total);
+    const tokens = input.product === 'deep' ? Math.max(maxTokens, 64000) : maxTokens;
+    const writePart = async (idx) => {
+      const body = JSON.stringify({ model, max_tokens: tokens, system: SYSTEM, messages: [{ role: 'user', content: buildPrompt(input, parts.length > 1 ? { idx } : null) }] });
+      let lastError;
+      // 형식이 어긋난 답이 오면 한 번만 다시 요청한다 (그래도 실패하면 서버가 재생성·환불 흐름으로 넘긴다)
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const res = await fetchImpl('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'x-api-key': apiKey, 'anthropic-version': version, 'content-type': 'application/json' },
+          body,
+        });
+        if (!res.ok) {
+          lastError = new Error(`AI 요청 실패 (${res.status})`);
+          if (res.status >= 400 && res.status < 500 && res.status !== 429) break; // 키·요청 문제는 다시 해도 같다
+          continue;
+        }
+        const data = await res.json();
+        const text = (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
+        if (data.stop_reason === 'max_tokens') {
+          lastError = new Error(`AI 응답이 길이 제한에서 잘렸습니다 (출력 ${data.usage?.output_tokens ?? '?'}토큰)`);
+          continue;
+        }
+        try {
+          return { j: parseReading(text, idx.length, total, idx[0]), usage: data.usage ?? null };
+        } catch (e) {
+          lastError = new Error(`${e.message} (멈춘 이유: ${data.stop_reason ?? '?'}, 출력 ${data.usage?.output_tokens ?? '?'}토큰)`);
+        }
       }
-      const data = await res.json();
-      const text = (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
-      if (data.stop_reason === 'max_tokens') {
-        // 글이 길어 중간에 잘렸다. 가끔 한 번씩 글이 늘어지는 경우라 한 번만 다시 쓴다 (2회 연속이면 실패 처리).
-        lastError = new Error(`AI 응답이 길이 제한에서 잘렸습니다 (출력 ${data.usage?.output_tokens ?? '?'}토큰)`);
-        continue;
-      }
-      try {
-        const j = parseReading(text, count);
-        return {
-          product: PRODUCTS[input.product].name,
-          summary: j.summary,
-          sections: j.sections.map((s) => ({ title: s.title, basis: s.basis || '', body: s.body })),
-          answer: input.message ? (j.answer || '') : '',
-          ...(mbti && typeof j.typeLine === 'string' && j.typeLine.trim() ? { typeLine: j.typeLine.trim().slice(0, 40), mbti } : {}),
-          crisisNotice: hasCrisisSignal(input.message) ? CRISIS_NOTICE : null,
-          usage: data.usage ?? null, // 건당 비용 계산용 (입력·출력 토큰 수)
-        };
-      } catch (e) {
-        lastError = new Error(`${e.message} (멈춘 이유: ${data.stop_reason ?? '?'}, 출력 ${data.usage?.output_tokens ?? '?'}토큰)`);
-      }
-    }
-    throw lastError;
+      throw lastError;
+    };
+    const results = await Promise.all(parts.map(writePart));
+    const first = results[0].j, last = results[results.length - 1].j;
+    const usage = results.some((r) => r.usage) ? results.reduce((u, r) => ({
+      input_tokens: u.input_tokens + (r.usage?.input_tokens || 0),
+      output_tokens: u.output_tokens + (r.usage?.output_tokens || 0),
+    }), { input_tokens: 0, output_tokens: 0 }) : null;
+    return {
+      product: PRODUCTS[input.product].name,
+      format: 'cards-v1',
+      summary: first.summary,
+      sections: results.flatMap((r) => r.j.sections.map(cleanSection)),
+      answer: input.message ? (last.answer || '') : '',
+      ...(mbti && typeof last.typeLine === 'string' && last.typeLine.trim() ? { typeLine: last.typeLine.trim().slice(0, 40), mbti } : {}),
+      crisisNotice: hasCrisisSignal(input.message) ? CRISIS_NOTICE : null,
+      usage, // 건당 비용 계산용 (묶음 합계)
+    };
   };
+}
+// 장 수에 따라 묶음을 나눈다: 5장 이하 2묶음, 6장 이상 3묶음 (앞 묶음이 조금 더 많게)
+export function splitParts(total) {
+  const n = total <= 5 ? 2 : 3;
+  const out = []; let i = 0;
+  for (let k = 0; k < n; k++) {
+    const size = Math.ceil((total - i) / (n - k));
+    out.push(Array.from({ length: size }, (_, j) => i + j)); i += size;
+  }
+  return out;
 }
