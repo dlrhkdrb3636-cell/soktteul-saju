@@ -17,8 +17,8 @@ const basic = { product: 'basic', birth: { year: 1995, month: 10, day: 6, hour: 
 const good = { rating: 5, body: '생각보다 훨씬 자세하고 따뜻하게 풀어 줘서 좋았어요.' };
 
 test('이름 가리기와 후기 검사', () => {
-  assert.equal(maskName('김재희'), '김*희');
-  assert.equal(maskName('지은'), '지*');
+  assert.equal(maskName('김재희'), '김xx');
+  assert.equal(maskName('지은'), '지xx');
   assert.equal(maskName(''), '구매자');
   assert.equal(parseReview({ rating: 0, body: good.body }).ok, false);
   assert.equal(parseReview({ rating: 5, body: '짧아요' }).ok, false);
@@ -37,7 +37,7 @@ test('결제 전에는 후기를 못 쓰고, 결제 후 한 번 쓰면 바로 �
   await s.call('POST', `/api/orders/${id}/mock-pay`);
   const r = await s.call('POST', `/api/orders/${id}/review`, good);
   assert.equal(r.status, 201);
-  assert.equal(r.json.review.name, '김*희');
+  assert.equal(r.json.review.name, '김xx');
   assert.equal(r.json.coupon.percent, 10);
   assert.match(r.json.coupon.code, /^SD[A-Z0-9]{8}$/);
   assert.equal((await s.call('POST', `/api/orders/${id}/review`, good)).status, 409);
