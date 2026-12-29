@@ -128,3 +128,17 @@ test('결혼운은 1인 주문이며 연애운과 가격이 다르다', async (t
   assert.equal(r.status, 201);
   assert.equal(r.json.amount, 4900);
 });
+
+test('연애운+2인궁합 주문은 상대방 원국도 돌려준다 (리포트 화면에 두 사람 표를 그리기 위해)', async () => {
+  const s = await start();
+  const birth = { year: 1995, month: 10, day: 6, hour: 9, minute: 30 };
+  const o = await s.call('POST', '/api/orders', { product: 'love', birth, profile: { name: '광규', gender: 'male' }, partner: { name: '도영', gender: 'female', birth: { year: 2000, month: 9, day: 9, hour: 9, minute: 20 } } });
+  assert.equal(o.status, 201);
+  const g = await s.call('GET', '/api/orders/' + o.json.orderId);
+  assert.equal(g.json.partnerName, '도영');
+  assert.equal(g.json.partnerPillars.day, '경오');
+  const b = await s.call('POST', '/api/orders', { product: 'basic', birth });
+  const g2 = await s.call('GET', '/api/orders/' + b.json.orderId);
+  assert.equal(g2.json.partnerPillars, undefined);
+  await s.close();
+});
