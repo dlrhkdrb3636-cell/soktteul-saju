@@ -129,10 +129,10 @@ test('결혼운: 가격·목차·5년 세운 근거', async () => {
   const { PRODUCTS } = await import('../src/products.js');
   const { getChart } = await import('../src/pillars.js');
   const { marriageYears, marriageYearRange } = await import('../src/reader.js');
-  assert.equal(PRODUCTS.marriage.price, 9900);
-  assert.equal(PRODUCTS.marriage.listPrice, 14900);
-  assert.equal(PRODUCTS.love.price, 19900);
-  assert.equal(PRODUCTS.love.listPrice, 29900);
+  assert.equal(PRODUCTS.marriage.price, 4900);
+  assert.equal(PRODUCTS.marriage.listPrice, 7400);
+  assert.equal(PRODUCTS.love.price, 9900);
+  assert.equal(PRODUCTS.love.listPrice, 14900);
   assert.equal(CHAPTERS.marriage.length, 5);
   const now = new Date('2026-12-21T00:00:00+09:00');
   const ys = marriageYears(getChart({ year: 1995, month: 10, day: 6, hour: 9 }, 'male'), now);
@@ -157,8 +157,8 @@ test('1인 연애운: 가격·목차·1년 월운 근거·규칙', async () => {
   const { PRODUCTS } = await import('../src/products.js');
   const { getChart } = await import('../src/pillars.js');
   const { loveSoloMonths } = await import('../src/reader.js');
-  assert.equal(PRODUCTS.lovesolo.price, 5900);
-  assert.equal(PRODUCTS.lovesolo.listPrice, 9900);
+  assert.equal(PRODUCTS.lovesolo.price, 3900);
+  assert.equal(PRODUCTS.lovesolo.listPrice, 5900);
   assert.equal(CHAPTERS.lovesolo.length, 5);
   const chart = getChart({ year: 1995, month: 10, day: 6, hour: 9 }, 'male');
   const m = loveSoloMonths(chart, new Date('2026-12-23T00:00:00+09:00'));
