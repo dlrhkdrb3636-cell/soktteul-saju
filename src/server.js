@@ -393,7 +393,7 @@ export function createApp({ store = new Map(), reader = mockReader, env = proces
         if (!order) return send(res, 404, { error: '주문을 찾을 수 없습니다.' });
 
         if (req.method === 'GET' && !m[2]) {
-          return send(res, 200, { orderId: order.id, status: order.status, product: order.product, pillars: order.pillars, name: order.profile.name });
+          return send(res, 200, { orderId: order.id, status: order.status, product: order.product, pillars: order.pillars, name: order.profile.name, ...(order.partnerChart ? { partnerPillars: order.partnerChart.pillars, partnerName: order.partner?.name || '상대방' } : {}) });
         }
 
         // 실제 결제 확인: 포트원에 결제 건을 조회해 상태(PAID)·금액·주문번호가 모두 맞을 때만 풀이를 시작한다.
